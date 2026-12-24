@@ -9,12 +9,16 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 import yfinance as yf
 
-# Daftar cadangan + emiten IPO baru/prioritas agar selalu ikut diproses
+# Daftar cadangan prioritas (termasuk IPO baru 2025+ seperti ASPR)
 EXTRA_TICKERS = [
-    "ECII", "BUVA", "BBCA", "BBRI", "TLKM", "BRIS", "ANTM", "ADRO",
+    "ECII", "BUVA", "ASPR", "BBCA", "BBRI", "TLKM", "BRIS", "ANTM", "ADRO",
     "MDKA", "PGEO", "CUAN", "PTPP", "INET", "KPIG", "DOOH", "VKTR",
 ]
 
+IDX_PROFILES_URL = (
+    "https://www.idx.co.id/primary/ListedCompany/GetCompanyProfiles"
+    "?emitenType=s&start=0&length=9999"
+)
 GITHUB_SECTORS_API = (
     "https://api.github.com/repos/wildangunawan/Dataset-Saham-IDX/"
     "contents/List%20Emiten/Sectors"
@@ -34,8 +38,36 @@ def clean(val, decimals=2):
         return None
 
 
-def fetch_idx_tickers():
-    tickers = set(EXTRA_TICKERS)
+def fetch_idx_official():
+    tickers = set()
+    try:
+        req = urllib.request.Request(
+            IDX_PROFILES_URL,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0.0.0 Safari/537.36"
+                ),
+                "Accept": "application/json, text/plain, */*",
+                "Referer": "https://www.idx.co.id/",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        rows = payload.get("data", []) if isinstance(payload, dict) else []
+        for row in rows:
+            code = str(row.get("KodeEmiten", "")).strip().upper()
+            if 3 <= len(code) <= 6 and code.isalnum():
+                tickers.add(code)
+        print(f"[IDX Resmi] Berhasil dapat {len(tickers)} emiten")
+    except Exception as e:
+        print(f"[IDX Resmi] Gagal/diblokir ({e}) — lanjut pakai cadangan")
+    return tickers
+
+
+def fetch_github_fallback():
+    tickers = set()
     try:
         req = urllib.request.Request(
             GITHUB_SECTORS_API,
@@ -56,7 +88,6 @@ def fetch_idx_tickers():
                 with urllib.request.urlopen(csv_req, timeout=20) as cr:
                     raw = cr.read().decode("utf-8", errors="ignore")
                 df_list = pd.read_csv(io.StringIO(raw))
-                # Cari kolom kode emiten (umumnya 'code' atau kolom pertama)
                 col = None
                 for c in df_list.columns:
                     if str(c).strip().lower() in ("code", "kode", "ticker", "symbol"):
@@ -71,9 +102,18 @@ def fetch_idx_tickers():
                             tickers.add(t)
             except Exception as e:
                 print(f"[WARN] Gagal baca {name}: {e}")
+        print(f"[GitHub Cadangan] Berhasil dapat {len(tickers)} emiten")
     except Exception as e:
-        print(f"[WARN] Gagal ambil daftar sektor BEI: {e}")
+        print(f"[GitHub Cadangan] Gagal: {e}")
+    return tickers
 
+
+def fetch_all_tickers():
+    tickers = set(EXTRA_TICKERS)
+    official = fetch_idx_official()
+    tickers.update(official)
+    if len(official) < 500:
+        tickers.update(fetch_github_fallback())
     sorted_list = sorted(tickers)
     print(f"Total kode emiten terkumpul: {len(sorted_list)}")
     return sorted_list
@@ -250,7 +290,7 @@ def analyze_df(ticker: str, hist: pd.DataFrame):
 def main():
     wib = timezone(timedelta(hours=7))
     now_wib = datetime.now(wib).strftime("%Y-%m-%d %H:%M WIB")
-    tickers = fetch_idx_tickers()
+    tickers = fetch_all_tickers()
     results = {}
 
     for start in range(0, len(tickers), CHUNK_SIZE):
