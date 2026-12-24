@@ -132,12 +132,26 @@
     .stat .k { font-size: 11px; color: var(--muted); }
     .stat .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
     .price-big { font-size: 28px; font-weight: 800; }
-    .decision-box {
-      padding: 12px;
-      border-radius: 10px;
+    .verdict-box {
+      padding: 14px;
+      border-radius: 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .verdict-box.go { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.09); }
+    .verdict-box.wait { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.09); }
+    .verdict-box.skip { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.09); }
+    .verdict-title { font-size: 19px; font-weight: 800; }
+    .score-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
     }
     .green { color: var(--green); }
     .red { color: var(--red); }
@@ -159,7 +173,7 @@
     <input id="ticker" type="text" placeholder="Ketik kode saham BEI..." maxlength="6" autocapitalize="characters" />
     <div id="chipList" class="chips"></div>
 
-    <label>Mode Trading</label>
+    <label>Mode Trading (ketuk untuk langsung ubah analisis)</label>
     <div class="modes">
       <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
       <button type="button" class="mode-btn active" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
@@ -192,7 +206,31 @@
     </div>
 
     <div class="card">
-      <h2>2. Indikator Teknikal (Harian)</h2>
+      <h2 id="verdictHeading">2. Kesimpulan Teknikal (Skip / Lanjut)</h2>
+      <div id="verdictBox" class="verdict-box">
+        <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
+        <div id="verdictTitle" class="verdict-title">-</div>
+        <span id="verdictScore" class="score-pill">Skor: -/100</span>
+        <div id="verdictSub" style="font-size:12px; color:#e2e8f0; margin-top:8px;">-</div>
+      </div>
+
+      <div id="planCard" class="result-grid hidden">
+        <div class="stat"><div class="k">Area Entry Ideal</div><div class="v" id="planEntry">-</div></div>
+        <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="planSL">-</div></div>
+        <div class="stat"><div class="k">Target Profit 1 (TP1)</div><div class="v green" id="planTP1">-</div></div>
+        <div class="stat"><div class="k">Target Profit 2 (TP2)</div><div class="v green" id="planTP2">-</div></div>
+        <div class="stat"><div class="k">Risk / Reward</div><div class="v" id="planRR">-</div></div>
+        <div class="stat"><div class="k">Pembatalan Skenario</div><div class="v yellow" id="planInv" style="font-size:12px;">-</div></div>
+      </div>
+
+      <div id="resNotes" class="note"></div>
+      <div class="note" style="border-left-color:var(--red);">
+        <strong>Broker Summary / Running Trade / Order Book:</strong> Belum tersedia. Skor hanya mengukur teknikal harian (bukan probabilitas profit & bukan kepastian akumulasi bandar).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Indikator Teknikal (Harian)</h2>
       <div class="result-grid">
         <div class="stat"><div class="k">MA5 / MA20</div><div class="v" id="indMA">-</div></div>
         <div class="stat"><div class="k">EMA9 / EMA20</div><div class="v" id="indEMA">-</div></div>
@@ -200,18 +238,6 @@
         <div class="stat"><div class="k">ATR (14)</div><div class="v" id="indATR">-</div></div>
         <div class="stat"><div class="k">BB Up / Mid / Low</div><div class="v" id="indBB" style="font-size:12px;">-</div></div>
         <div class="stat"><div class="k">BBW</div><div class="v" id="indBBW">-</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>3. Ringkasan & Skenario AI (Konservatif)</h2>
-      <div class="decision-box">
-        <div style="font-size:11px; color:var(--muted);">Keputusan Awal</div>
-        <div id="resDecision" style="font-size:17px; font-weight:800; margin-top:2px;">-</div>
-      </div>
-      <div id="resNotes" class="note"></div>
-      <div class="note" style="border-left-color:var(--red);">
-        <strong>Broker Summary / Running Trade / Order Book:</strong> Belum tersedia. Sistem tidak mengarang data bandar atau niat transaksi.
       </div>
     </div>
   </section>
@@ -260,20 +286,25 @@
   </section>
 
   <footer>
-    Ojol Investor Stock Analyzer • MVP v0.3 (Seluruh BEI • Rp0)<br />
+    Ojol Investor Stock Analyzer • MVP v0.5 (Scalping / Intraday / Swing • Rp0)<br />
     Data harian Yahoo Finance (.JK) • Bukan ajakan membeli atau menjual saham.
   </footer>
 
   <script>
-    const PINNED = ["ECII", "BUVA", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM", "MDKA"];
+    const PINNED = ["ECII", "BUVA", "ASPR", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM"];
     let selectedMode = "Swing (2–10 Hari)";
     let db = null;
+    let currentTicker = null;
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         selectedMode = btn.dataset.mode;
+        if (currentTicker) {
+          document.getElementById("ticker").value = currentTicker;
+          analisaSaham();
+        }
       });
     });
 
@@ -290,6 +321,129 @@
       if (v >= 1e6) return (v / 1e6).toFixed(1) + " jt";
       if (v >= 1e3) return (v / 1e3).toFixed(1) + " rb";
       return String(v);
+    }
+
+    function evaluateByMode(s, mode) {
+      const i = s.indicators || {};
+      const close = s.close;
+      const ma5 = i.ma5;
+      const ma20 = i.ma20;
+      const rsi = i.rsi14;
+      const rvol = s.rvol;
+      const atr = i.atr14 || close * 0.03;
+      const atrPct = close > 0 ? (atr / close) * 100 : 0;
+      const bbUp = i.bb_upper;
+      const bbMid = i.bb_middle;
+
+      let score = 0;
+      const reasons = [];
+      let entry, sl, tp1, tp2, invText;
+      let overextended = false;
+
+      if (mode === "Scalping") {
+        // Prioritas: likuiditas/volume spike, volatilitas ATR%, dan harga di atas MA5
+        if (rvol !== null && rvol >= 2.5) { score += 35; reasons.push(`Volume meledak (${rvol}x MA20) — ramai untuk keluar-masuk cepat.`); }
+        else if (rvol !== null && rvol >= 1.5) { score += 26; reasons.push(`Volume cukup ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.0) { score += 14; reasons.push(`Volume rata-rata (${rvol}x MA20) — agak pas-pasan buat scalping.`); }
+        else { score += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20) — risiko susah jual/slippage.`); }
+
+        if (atrPct >= 3.5) { score += 25; reasons.push(`Volatilitas tinggi (ATR ${atrPct.toFixed(1)}%) — ruang gerak cukup lebar.`); }
+        else if (atrPct >= 2.0) { score += 18; reasons.push(`Volatilitas sedang (ATR ${atrPct.toFixed(1)}%).`); }
+        else { score += 5; reasons.push(`Volatilitas sempit (ATR ${atrPct.toFixed(1)}%) — kurang ideal buat scalping.`); }
+
+        if (ma5 && close > ma5) { score += 20; reasons.push("Harga di atas MA5 (momentum cepat positif)."); }
+        else { score += 4; reasons.push("Harga di bawah MA5 (momentum cepat lemah)."); }
+
+        if (rsi !== null && rsi >= 50 && rsi <= 72) { score += 20; reasons.push(`RSI ${rsi} aktif mendukung dorongan beli.`); }
+        else if (rsi !== null && rsi > 72) { score += 8; overextended = true; reasons.push(`RSI ${rsi} sangat panas — rawan bantingan cepat.`); }
+        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} masih kurang bertenaga.`); }
+
+        entry = close;
+        const risk = Math.max(1, Math.round(atr * 0.6));
+        sl = Math.max(1, entry - risk);
+        tp1 = Math.round(entry + risk * 1.2);
+        tp2 = Math.round(entry + risk * 2.0);
+        invText = `Cut loss ketat jika turun < ${sl}`;
+      } else if (mode === "Intraday") {
+        // Prioritas: tren MA5/MA20, RVOL >= 1.2, RSI sehat, di atas BB Mid
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Momentum intraday kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { score += 20; reasons.push("Harga bertahan di atas MA20."); }
+        else { score += 4; reasons.push("Harga di bawah MA20 (tekanan jual masih dominan)."); }
+
+        if (rvol !== null && rvol >= 1.8) { score += 25; reasons.push(`Volume kuat (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.2) { score += 18; reasons.push(`Volume di atas rata-rata (${rvol}x MA20).`); }
+        else { score += 6; reasons.push(`Volume kurang mendukung (${rvol ?? "-"}x MA20).`); }
+
+        if (rsi !== null && rsi >= 48 && rsi <= 70) { score += 25; reasons.push(`RSI ${rsi} ideal untuk trading harian.`); }
+        else if (rsi !== null && rsi > 70) { score += 10; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — hati-hati profit taking.`); }
+        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} masih lemah.`); }
+
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { score += 20; reasons.push("Harga bergerak di jalur atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { score += 8; overextended = true; reasons.push("Harga di luar Bollinger Upper — rawan balik arah."); }
+        else { score += 8; reasons.push("Harga di bawah garis tengah Bollinger Band."); }
+
+        entry = Math.round(Math.min(close, close > ma5 && ma5 ? Math.round((close + ma5) / 2) : close));
+        const risk = Math.max(1, Math.round(atr * 1.0));
+        sl = Math.max(1, entry - risk);
+        tp1 = Math.round(entry + risk * 1.5);
+        tp2 = Math.round(entry + risk * 2.2);
+        invText = `Batal jika breakdown < ${sl}`;
+      } else {
+        // Swing 2–10 Hari
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Tren swing kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { score += 20; reasons.push("Tren mulai pulih: harga di atas MA20."); }
+        else if (ma5 && ma20 && ma5 > ma20) { score += 12; reasons.push("MA5 di atas MA20, harga sedang pullback."); }
+        else { reasons.push("Tren lemah: harga di bawah MA20."); }
+
+        if (rvol !== null && rvol >= 2.0) { score += 25; reasons.push(`Volume sangat ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.2) { score += 18; reasons.push(`Volume mendukung (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 0.8) { score += 10; reasons.push(`Volume normal (${rvol}x MA20).`); }
+        else { score += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20).`); }
+
+        if (rsi !== null && rsi >= 50 && rsi <= 68) { score += 25; reasons.push(`RSI ${rsi} sehat (momentum naik, belum panas).`); }
+        else if (rsi !== null && rsi >= 40 && rsi < 50) { score += 16; reasons.push(`RSI ${rsi} netral cenderung menguat.`); }
+        else if (rsi !== null && rsi > 68 && rsi < 75) { score += 12; overextended = true; reasons.push(`RSI ${rsi} mulai panas — rawan koreksi.`); }
+        else if (rsi !== null && rsi >= 75) { score += 5; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — jangan kejar harga.`); }
+        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} lemah, tunggu konfirmasi reversal.`); }
+
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { score += 20; reasons.push("Harga sehat di paruh atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { score += 6; overextended = true; reasons.push("Penutupan di luar Bollinger Upper — rawan pullback."); }
+        else { score += 10; reasons.push("Harga masih di paruh bawah Bollinger Band."); }
+
+        const p = s.plan_swing || {};
+        entry = p.entry || close;
+        sl = p.sl || Math.max(1, Math.round(entry - atr * 1.5));
+        const risk = Math.max(1, entry - sl);
+        tp1 = p.tp1 || Math.round(entry + risk * 1.5);
+        tp2 = p.tp2 || Math.round(entry + risk * 2.5);
+        invText = `Batal jika close harian < ${sl}`;
+      }
+
+      let label, cls, summary, showPlan;
+      if (score >= 75 && !overextended) {
+        label = "LANJUT / LAYAK ENTRY";
+        cls = "go";
+        summary = `Secara teknikal harian cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`;
+        showPlan = true;
+      } else if (score >= 55 || (score >= 70 && overextended)) {
+        label = "TUNGGU PULLBACK / KONFIRMASI";
+        cls = "wait";
+        summary = overextended
+          ? `Momentum ${mode} kencang tapi harga sudah terlalu panas. Tunggu koreksi sehat ke area entry.`
+          : `Sinyal ${mode} belum kompak. Tunggu konfirmasi volume atau penembusan MA/resistance.`;
+        showPlan = true;
+      } else {
+        label = "SKIP DULU";
+        cls = "skip";
+        summary = `Data teknikal harian belum mendukung untuk mode ${mode}. Lebih aman cari kandidat lain.`;
+        showPlan = false;
+      }
+
+      if (mode !== "Swing (2–10 Hari)") {
+        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Cek bid/offer & running trade real-time di sekuritas sebelum entry.");
+      }
+
+      return { score, label, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
     }
 
     async function loadData() {
@@ -331,9 +485,8 @@
         box.classList.remove("hidden");
         return;
       }
-
       if (!db || !db.stocks) {
-        box.textContent = "Data otomatis belum berhasil dimuat. Pastikan workflow Update BEI Stock Data sudah centang hijau.";
+        box.textContent = "Data otomatis belum berhasil dimuat.";
         box.classList.remove("hidden");
         sec.classList.add("hidden");
         return;
@@ -341,16 +494,13 @@
 
       const s = db.stocks[ticker];
       if (!s) {
-        box.textContent = `Kode ${ticker} tidak ditemukan di ${db.count} emiten pada database saat ini. Cek ejaan kode atau pastikan saham aktif di Yahoo Finance (${ticker}.JK).`;
+        box.textContent = `Kode ${ticker} tidak ditemukan di ${db.count} emiten pada database saat ini. Cek ejaan kode atau pastikan aktif di Yahoo Finance (${ticker}.JK).`;
         box.classList.remove("hidden");
         sec.classList.add("hidden");
         return;
       }
 
-      if (selectedMode !== "Swing (2–10 Hari)") {
-        box.innerHTML = `Mode <strong>${selectedMode}</strong>: data yang tampil masih <strong>harian (End-of-Day/Delayed)</strong>. Untuk entry intraday/scalping, cek harga & order book real-time di aplikasi sekuritasmu.`;
-        box.classList.remove("hidden");
-      }
+      currentTicker = ticker;
 
       document.getElementById("resTicker").textContent = s.ticker + " (" + s.symbol + ")";
       document.getElementById("resMeta").textContent = `Candle: ${s.date} • ${db.source}`;
@@ -374,19 +524,42 @@
       document.getElementById("indBB").textContent = `${i.bb_upper ?? "-"} / ${i.bb_middle ?? "-"} / ${i.bb_lower ?? "-"}`;
       document.getElementById("indBBW").textContent = i.bbw ?? "-";
 
-      const decEl = document.getElementById("resDecision");
-      decEl.textContent = s.decision;
-      decEl.className = s.decision.includes("Layak") ? "green" : s.decision.includes("Hindari") ? "red" : "yellow";
+      const ev = evaluateByMode(s, selectedMode);
+      const vb = document.getElementById("verdictBox");
+      vb.className = "verdict-box " + ev.cls;
+      document.getElementById("verdictHeading").textContent = `2. Kesimpulan Mode ${selectedMode}`;
+      document.getElementById("verdictModeLabel").textContent = `Keputusan Teknikal • ${selectedMode}`;
+      const vt = document.getElementById("verdictTitle");
+      vt.textContent = ev.label;
+      vt.className = "verdict-title " + (ev.cls === "go" ? "green" : ev.cls === "wait" ? "yellow" : "red");
+      document.getElementById("verdictScore").textContent = `Skor ${selectedMode}: ${ev.score}/100`;
+      document.getElementById("verdictSub").textContent = ev.summary;
 
-      const notesHtml = (s.notes || []).map((n) => `<li>${n}</li>`).join("");
-      document.getElementById("resNotes").innerHTML =
-        `<strong>Pembatalan skenario:</strong> ${s.plan_swing.invalidation}` +
-        (notesHtml ? `<ul>${notesHtml}</ul>` : "");
+      const riskPerShare = Math.max(1, ev.entry - ev.sl);
+      const rr1 = ((ev.tp1 - ev.entry) / riskPerShare).toFixed(2) + "x";
+      const rr2 = ((ev.tp2 - ev.entry) / riskPerShare).toFixed(2) + "x";
 
-      document.getElementById("entry").value = s.plan_swing.entry;
-      document.getElementById("sl").value = s.plan_swing.sl;
-      document.getElementById("tp1").value = s.plan_swing.tp1;
-      document.getElementById("tp2").value = s.plan_swing.tp2;
+      const planCard = document.getElementById("planCard");
+      if (ev.showPlan) {
+        const entryLow = Math.max(1, Math.round(ev.entry * 0.99));
+        document.getElementById("planEntry").textContent = `${entryLow} – ${ev.entry}`;
+        document.getElementById("planSL").textContent = ev.sl;
+        document.getElementById("planTP1").textContent = ev.tp1;
+        document.getElementById("planTP2").textContent = ev.tp2;
+        document.getElementById("planRR").textContent = `${rr1} / ${rr2}`;
+        document.getElementById("planInv").textContent = ev.invText;
+        planCard.classList.remove("hidden");
+      } else {
+        planCard.classList.add("hidden");
+      }
+
+      const reasonsHtml = ev.reasons.map((r) => `<li>${r}</li>`).join("");
+      document.getElementById("resNotes").innerHTML = `<strong>Alasan Analisis (${selectedMode}):</strong><ul>${reasonsHtml}</ul>`;
+
+      document.getElementById("entry").value = ev.entry;
+      document.getElementById("sl").value = ev.sl;
+      document.getElementById("tp1").value = ev.tp1;
+      document.getElementById("tp2").value = ev.tp2;
       hitungPlan();
 
       sec.classList.remove("hidden");
