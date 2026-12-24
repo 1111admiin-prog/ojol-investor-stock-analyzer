@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ojol Investor Stock Analyzer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2540;
+      --border: #263452;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    header {
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { opacity: 0.85; }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card-2);
+      border-left: 3px solid var(--yellow);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat .k {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stat .v {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .yellow { color: var(--yellow); }
+    .hidden { display: none; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 16px 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">OJOL INVESTOR</div>
+    <div class="subtitle">Stock Analyzer • Bursa Efek Indonesia (Lapis 2 & 3)</div>
+    <span class="badge">MVP v0.1 • Sumber Data Otomatis Belum Terhubung</span>
+  </header>
+
+  <section class="card">
+    <h2>1. Pilih Saham & Mode Trading</h2>
+    <label for="ticker">Kode Emiten BEI</label>
+    <input id="ticker" type="text" placeholder="Contoh: ECII" maxlength="6" autocapitalize="characters" />
+
+    <label>Mode Trading</label>
+    <div class="modes">
+      <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
+      <button type="button" class="mode-btn active" data-mode="Intraday">Intraday</button>
+      <button type="button" class="mode-btn" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="tampilkanRingkasan()">Analisa Saham</button>
+
+    <div id="statusBox" class="note hidden"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Status Modul Data</h2>
+    <div class="result-grid">
+      <div class="stat">
+        <div class="k">Harga & OHLCV</div>
+        <div class="v yellow">Menunggu API</div>
+      </div>
+      <div class="stat">
+        <div class="k">Broker Summary</div>
+        <div class="v red">Belum Tersedia</div>
+      </div>
+      <div class="stat">
+        <div class="k">Running Trade</div>
+        <div class="v red">Belum Tersedia</div>
+      </div>
+      <div class="stat">
+        <div class="k">Order Book</div>
+        <div class="v red">Belum Tersedia</div>
+      </div>
+    </div>
+    <div class="note">
+      Prinsip sistem: tidak ada angka harga, broker flow, atau sinyal bandar yang dikarang. Semua analisis otomatis baru aktif setelah sumber data sah terhubung.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Kalkulator Trading Plan (Risk Management)</h2>
+    <div class="row">
+      <div>
+        <label for="modal">Modal Trading (Rp)</label>
+        <input id="modal" type="number" placeholder="1000000" value="1000000" />
+      </div>
+      <div>
+        <label for="riskPct">Batas Risiko (%)</label>
+        <input id="riskPct" type="number" step="0.5" placeholder="2" value="2" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="entry">Harga Entry</label>
+        <input id="entry" type="number" placeholder="Misal: 161" />
+      </div>
+      <div>
+        <label for="sl">Stop Loss (SL)</label>
+        <input id="sl" type="number" placeholder="Misal: 152" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="tp1">Target Profit 1 (TP1)</label>
+        <input id="tp1" type="number" placeholder="Misal: 175" />
+      </div>
+      <div>
+        <label for="tp2">Target Profit 2 (TP2)</label>
+        <input id="tp2" type="number" placeholder="Misal: 190" />
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Posisi & Risk/Reward</button>
+
+    <div id="planResult" class="result-grid hidden">
+      <div class="stat">
+        <div class="k">Maks. Risiko</div>
+        <div class="v red" id="outRisk">-</div>
+      </div>
+      <div class="stat">
+        <div class="k">Rekomendasi Lot</div>
+        <div class="v" id="outLot">-</div>
+      </div>
+      <div class="stat">
+        <div class="k">Nilai Pembelian</div>
+        <div class="v" id="outValue">-</div>
+      </div>
+      <div class="stat">
+        <div class="k">R/R (TP1 / TP2)</div>
+        <div class="v green" id="outRR">-</div>
+      </div>
+    </div>
+    <div id="planWarn" class="note hidden"></div>
+  </section>
+
+  <footer>
+    Ojol Investor Stock Analyzer • MVP Gratis (Rp0)<br />
+    Bukan ajakan membeli atau menjual saham.
+  </footer>
+
+  <script>
+    let selectedMode = "Intraday";
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    function rupiah(n) {
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
+
+    function tampilkanRingkasan() {
+      const ticker = document.getElementById("ticker").value.trim().toUpperCase();
+      const box = document.getElementById("statusBox");
+      if (!ticker) {
+        box.textContent = "Masukkan kode emiten BEI terlebih dahulu (contoh: ECII).";
+        box.classList.remove("hidden");
+        return;
+      }
+      box.innerHTML =
+        "<strong>" + ticker + "</strong> • Mode: <strong>" + selectedMode + "</strong><br>" +
+        "Status: Data harga otomatis & broker summary belum terhubung pada MVP v0.1. " +
+        "Gunakan Kalkulator Trading Plan di bawah dengan harga aktual dari aplikasi sekuritasmu.";
+      box.classList.remove("hidden");
+    }
+
+    function hitungPlan() {
+      const modal = Number(document.getElementById("modal").value);
+      const riskPct = Number(document.getElementById("riskPct").value);
+      const entry = Number(document.getElementById("entry").value);
+      const sl = Number(document.getElementById("sl").value);
+      const tp1 = Number(document.getElementById("tp1").value);
+      const tp2 = Number(document.getElementById("tp2").value);
+
+      const warn = document.getElementById("planWarn");
+      const res = document.getElementById("planResult");
+      warn.classList.add("hidden");
+      res.classList.add("hidden");
+
+      if (!modal || !riskPct || !entry || !sl) {
+        warn.textContent = "Isi Modal, Batas Risiko, Harga Entry, dan Stop Loss terlebih dahulu.";
+        warn.classList.remove("hidden");
+        return;
+      }
+      if (sl >= entry) {
+        warn.textContent = "Stop Loss harus lebih kecil dari Harga Entry untuk skenario beli.";
+        warn.classList.remove("hidden");
+        return;
+      }
+
+      const maxRiskRp = modal * (riskPct / 100);
+      const riskPerShare = entry - sl;
+      const riskPerLot = riskPerShare * 100;
+      const rawLot = Math.floor(maxRiskRp / riskPerLot);
+      const maxLotByModal = Math.floor(modal / (entry * 100));
+      const finalLot = Math.min(rawLot, maxLotByModal);
+      const buyValue = finalLot * entry * 100;
+
+      const rr1 = tp1 > entry ? ((tp1 - entry) / riskPerShare).toFixed(2) + "x" : "-";
+      const rr2 = tp2 > entry ? ((tp2 - entry) / riskPerShare).toFixed(2) + "x" : "-";
+
+      document.getElementById("outRisk").textContent = rupiah(maxRiskRp);
+      document.getElementById("outLot").textContent = finalLot + " lot";
+      document.getElementById("outValue").textContent = rupiah(buyValue);
+      document.getElementById("outRR").textContent = rr1 + " / " + rr2;
+      res.classList.remove("hidden");
+
+      if (finalLot === 0) {
+        warn.textContent = "Risiko per lot melebihi batas risiko modal. Kurangi jarak SL atau sesuaikan modal.";
+        warn.classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
