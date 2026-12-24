@@ -1,0 +1,737 @@
+{
+  "updated_at": "2026-12-25 04:31 WIB",
+  "source": "Yahoo Finance (.JK)",
+  "data_status": "End-of-Day / Delayed (Harian)",
+  "count": 15,
+  "stocks": {
+    "ECII": {
+      "ticker": "ECII",
+      "symbol": "ECII.JK",
+      "date": "2026-12-23",
+      "open": 168.0,
+      "high": 182.0,
+      "low": 140.0,
+      "close": 161.0,
+      "prev_close": 135.0,
+      "change_pct": 19.26,
+      "volume": 35127300,
+      "vol_ma20": 3494970,
+      "rvol": 10.05,
+      "indicators": {
+        "ma5": 119.4,
+        "ma20": 120.45,
+        "ema9": 123.22,
+        "ema20": 122.22,
+        "rsi14": 72.91,
+        "bb_upper": 148.06,
+        "bb_middle": 120.45,
+        "bb_lower": 92.84,
+        "bbw": 0.458,
+        "atr14": 12.5
+      },
+      "structure": {
+        "trend": "Bullish / Rebound",
+        "support_20": 99.0,
+        "resistance_20": 182.0
+      },
+      "plan_swing": {
+        "entry": 161,
+        "sl": 142,
+        "tp1": 190,
+        "tp2": 208,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 142."
+      },
+      "decision": "Layak Dipantau",
+      "notes": [
+        "Volume tinggi (10.05x rata-rata MA20) — indikasi minat transaksi meningkat, belum membuktikan akumulasi bandar.",
+        "RSI 72.9 di area panas/jenuh beli — rawan koreksi, hindari kejar harga terlalu tinggi.",
+        "Harga penutupan di atas Bollinger Upper — rawan pullback ke dalam band."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "BBCA": {
+      "ticker": "BBCA",
+      "symbol": "BBCA.JK",
+      "date": "2026-12-23",
+      "open": 5950.0,
+      "high": 6050.0,
+      "low": 5950.0,
+      "close": 5950.0,
+      "prev_close": 5975.0,
+      "change_pct": -0.42,
+      "volume": 97035900,
+      "vol_ma20": 138472900,
+      "rvol": 0.7,
+      "indicators": {
+        "ma5": 5895.0,
+        "ma20": 5935.0,
+        "ema9": 5896.21,
+        "ema20": 5854.76,
+        "rsi14": 54.71,
+        "bb_upper": 6228.08,
+        "bb_middle": 5935.0,
+        "bb_lower": 5641.92,
+        "bbw": 0.099,
+        "atr14": 171.45
+      },
+      "structure": {
+        "trend": "Bullish / Rebound",
+        "support_20": 5600.0,
+        "resistance_20": 6200.0
+      },
+      "plan_swing": {
+        "entry": 5950,
+        "sl": 5693,
+        "tp1": 6336,
+        "tp2": 6592,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 5693."
+      },
+      "decision": "Menunggu Konfirmasi",
+      "notes": [
+        "RSI 54.7 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "BBRI": {
+      "ticker": "BBRI",
+      "symbol": "BBRI.JK",
+      "date": "2026-12-23",
+      "open": 2990.0,
+      "high": 3020.0,
+      "low": 2980.0,
+      "close": 2990.0,
+      "prev_close": 2970.0,
+      "change_pct": 0.67,
+      "volume": 143867200,
+      "vol_ma20": 192622200,
+      "rvol": 0.75,
+      "indicators": {
+        "ma5": 2972.0,
+        "ma20": 3009.0,
+        "ema9": 2971.03,
+        "ema20": 2983.71,
+        "rsi14": 50.26,
+        "bb_upper": 3177.32,
+        "bb_middle": 3009.0,
+        "bb_lower": 2840.68,
+        "bbw": 0.112,
+        "atr14": 81.62
+      },
+      "structure": {
+        "trend": "Sideways / Konsolidasi",
+        "support_20": 2790.0,
+        "resistance_20": 3150.0
+      },
+      "plan_swing": {
+        "entry": 2990,
+        "sl": 2868,
+        "tp1": 3173,
+        "tp2": 3295,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 2868."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "RSI 50.3 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "TLKM": {
+      "ticker": "TLKM",
+      "symbol": "TLKM.JK",
+      "date": "2026-12-23",
+      "open": 2170.0,
+      "high": 2200.0,
+      "low": 2160.0,
+      "close": 2180.0,
+      "prev_close": 2160.0,
+      "change_pct": 0.93,
+      "volume": 33528800,
+      "vol_ma20": 128808550,
+      "rvol": 0.26,
+      "indicators": {
+        "ma5": 2164.0,
+        "ma20": 2116.5,
+        "ema9": 2153.46,
+        "ema20": 2130.42,
+        "rsi14": 55.45,
+        "bb_upper": 2217.29,
+        "bb_middle": 2116.5,
+        "bb_lower": 2015.71,
+        "bbw": 0.095,
+        "atr14": 67.56
+      },
+      "structure": {
+        "trend": "Uptrend Jangka Pendek",
+        "support_20": 1990.0,
+        "resistance_20": 2210.0
+      },
+      "plan_swing": {
+        "entry": 2164,
+        "sl": 2063,
+        "tp1": 2316,
+        "tp2": 2416,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 2063."
+      },
+      "decision": "Menunggu Konfirmasi",
+      "notes": [
+        "Volume relatif sepi (0.26x MA20).",
+        "RSI 55.5 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "BRIS": {
+      "ticker": "BRIS",
+      "symbol": "BRIS.JK",
+      "date": "2026-12-23",
+      "open": 1065.0,
+      "high": 1075.0,
+      "low": 1050.0,
+      "close": 1050.0,
+      "prev_close": 1065.0,
+      "change_pct": -1.41,
+      "volume": 18449500,
+      "vol_ma20": 38877050,
+      "rvol": 0.47,
+      "indicators": {
+        "ma5": 1068.0,
+        "ma20": 1123.5,
+        "ema9": 1083.18,
+        "ema20": 1108.76,
+        "rsi14": 38.52,
+        "bb_upper": 1222.71,
+        "bb_middle": 1123.5,
+        "bb_lower": 1024.29,
+        "bbw": 0.177,
+        "atr14": 43.99
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 1045.0,
+        "resistance_20": 1245.0
+      },
+      "plan_swing": {
+        "entry": 1050,
+        "sl": 984,
+        "tp1": 1149,
+        "tp2": 1215,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 984."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.47x MA20).",
+        "RSI 38.5 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "ANTM": {
+      "ticker": "ANTM",
+      "symbol": "ANTM.JK",
+      "date": "2026-12-23",
+      "open": 2530.0,
+      "high": 2570.0,
+      "low": 2520.0,
+      "close": 2530.0,
+      "prev_close": 2530.0,
+      "change_pct": 0.0,
+      "volume": 21816400,
+      "vol_ma20": 40768485,
+      "rvol": 0.54,
+      "indicators": {
+        "ma5": 2544.0,
+        "ma20": 2672.0,
+        "ema9": 2582.03,
+        "ema20": 2635.91,
+        "rsi14": 37.16,
+        "bb_upper": 2873.84,
+        "bb_middle": 2672.0,
+        "bb_lower": 2470.16,
+        "bbw": 0.151,
+        "atr14": 78.1
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 2520.0,
+        "resistance_20": 2850.0
+      },
+      "plan_swing": {
+        "entry": 2530,
+        "sl": 2413,
+        "tp1": 2706,
+        "tp2": 2822,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 2413."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.54x MA20).",
+        "RSI 37.2 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "ADRO": {
+      "ticker": "ADRO",
+      "symbol": "ADRO.JK",
+      "date": "2026-12-23",
+      "open": 2370.0,
+      "high": 2390.0,
+      "low": 2370.0,
+      "close": 2370.0,
+      "prev_close": 2370.0,
+      "change_pct": 0.0,
+      "volume": 22498700,
+      "vol_ma20": 34912550,
+      "rvol": 0.64,
+      "indicators": {
+        "ma5": 2364.0,
+        "ma20": 2441.5,
+        "ema9": 2375.55,
+        "ema20": 2399.22,
+        "rsi14": 45.31,
+        "bb_upper": 2661.1,
+        "bb_middle": 2441.5,
+        "bb_lower": 2221.9,
+        "bbw": 0.18,
+        "atr14": 56.92
+      },
+      "structure": {
+        "trend": "Sideways / Konsolidasi",
+        "support_20": 2280.0,
+        "resistance_20": 2630.0
+      },
+      "plan_swing": {
+        "entry": 2370,
+        "sl": 2285,
+        "tp1": 2498,
+        "tp2": 2582,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 2285."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.64x MA20).",
+        "RSI 45.3 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "MDKA": {
+      "ticker": "MDKA",
+      "symbol": "MDKA.JK",
+      "date": "2026-12-23",
+      "open": 1820.0,
+      "high": 1860.0,
+      "low": 1820.0,
+      "close": 1825.0,
+      "prev_close": 1820.0,
+      "change_pct": 0.27,
+      "volume": 9641900,
+      "vol_ma20": 28271245,
+      "rvol": 0.34,
+      "indicators": {
+        "ma5": 1840.0,
+        "ma20": 1928.25,
+        "ema9": 1861.69,
+        "ema20": 1905.0,
+        "rsi14": 39.98,
+        "bb_upper": 2128.18,
+        "bb_middle": 1928.25,
+        "bb_lower": 1728.32,
+        "bbw": 0.207,
+        "atr14": 90.07
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 1745.0,
+        "resistance_20": 2270.0
+      },
+      "plan_swing": {
+        "entry": 1825,
+        "sl": 1690,
+        "tp1": 2028,
+        "tp2": 2162,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 1690."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.34x MA20).",
+        "RSI 40.0 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "PGEO": {
+      "ticker": "PGEO",
+      "symbol": "PGEO.JK",
+      "date": "2026-12-23",
+      "open": 785.0,
+      "high": 800.0,
+      "low": 780.0,
+      "close": 795.0,
+      "prev_close": 785.0,
+      "change_pct": 1.27,
+      "volume": 24932700,
+      "vol_ma20": 17483785,
+      "rvol": 1.43,
+      "indicators": {
+        "ma5": 786.0,
+        "ma20": 842.0,
+        "ema9": 805.72,
+        "ema20": 835.16,
+        "rsi14": 35.24,
+        "bb_upper": 920.36,
+        "bb_middle": 842.0,
+        "bb_lower": 763.64,
+        "bbw": 0.186,
+        "atr14": 29.96
+      },
+      "structure": {
+        "trend": "Sideways / Konsolidasi",
+        "support_20": 770.0,
+        "resistance_20": 900.0
+      },
+      "plan_swing": {
+        "entry": 795,
+        "sl": 750,
+        "tp1": 862,
+        "tp2": 908,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 750."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "RSI 35.2 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "CUAN": {
+      "ticker": "CUAN",
+      "symbol": "CUAN.JK",
+      "date": "2026-12-23",
+      "open": 362.0,
+      "high": 370.0,
+      "low": 338.0,
+      "close": 338.0,
+      "prev_close": 358.0,
+      "change_pct": -5.59,
+      "volume": 274810600,
+      "vol_ma20": 177242735,
+      "rvol": 1.55,
+      "indicators": {
+        "ma5": 330.4,
+        "ma20": 352.0,
+        "ema9": 335.41,
+        "ema20": 349.12,
+        "rsi14": 43.51,
+        "bb_upper": 413.44,
+        "bb_middle": 352.0,
+        "bb_lower": 290.56,
+        "bbw": 0.349,
+        "atr14": 27.96
+      },
+      "structure": {
+        "trend": "Sideways / Konsolidasi",
+        "support_20": 302.0,
+        "resistance_20": 426.0
+      },
+      "plan_swing": {
+        "entry": 338,
+        "sl": 296,
+        "tp1": 401,
+        "tp2": 443,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 296."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "RSI 43.5 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "PTPP": {
+      "ticker": "PTPP",
+      "symbol": "PTPP.JK",
+      "date": "2026-12-23",
+      "open": 161.0,
+      "high": 161.0,
+      "low": 161.0,
+      "close": 161.0,
+      "prev_close": 161.0,
+      "change_pct": 0.0,
+      "volume": 0,
+      "vol_ma20": null,
+      "rvol": null,
+      "indicators": {
+        "ma5": 161.0,
+        "ma20": 161.0,
+        "ema9": 161.0,
+        "ema20": 161.08,
+        "rsi14": 19.42,
+        "bb_upper": 161.0,
+        "bb_middle": 161.0,
+        "bb_lower": 161.0,
+        "bbw": 0.0,
+        "atr14": 0.11
+      },
+      "structure": {
+        "trend": "Sideways / Konsolidasi",
+        "support_20": 161.0,
+        "resistance_20": 161.0
+      },
+      "plan_swing": {
+        "entry": 161,
+        "sl": 161,
+        "tp1": 162,
+        "tp2": 164,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 161."
+      },
+      "decision": "Menunggu Konfirmasi",
+      "notes": [
+        "RSI 19.4 di area jenuh jual — pantau konfirmasi pantulan sebelum entry."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "INET": {
+      "ticker": "INET",
+      "symbol": "INET.JK",
+      "date": "2026-12-23",
+      "open": 147.0,
+      "high": 149.0,
+      "low": 144.0,
+      "close": 145.0,
+      "prev_close": 148.0,
+      "change_pct": -2.03,
+      "volume": 67341000,
+      "vol_ma20": 120518790,
+      "rvol": 0.56,
+      "indicators": {
+        "ma5": 148.0,
+        "ma20": 163.5,
+        "ema9": 151.23,
+        "ema20": 159.91,
+        "rsi14": 33.26,
+        "bb_upper": 192.86,
+        "bb_middle": 163.5,
+        "bb_lower": 134.14,
+        "bbw": 0.359,
+        "atr14": 9.41
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 142.0,
+        "resistance_20": 190.0
+      },
+      "plan_swing": {
+        "entry": 145,
+        "sl": 131,
+        "tp1": 166,
+        "tp2": 180,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 131."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.56x MA20).",
+        "RSI 33.3 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "KPIG": {
+      "ticker": "KPIG",
+      "symbol": "KPIG.JK",
+      "date": "2026-12-23",
+      "open": 29.0,
+      "high": 30.0,
+      "low": 28.0,
+      "close": 29.0,
+      "prev_close": 29.0,
+      "change_pct": 0.0,
+      "volume": 30760200,
+      "vol_ma20": 27822770,
+      "rvol": 1.11,
+      "indicators": {
+        "ma5": 28.6,
+        "ma20": 28.35,
+        "ema9": 28.2,
+        "ema20": 28.24,
+        "rsi14": 51.45,
+        "bb_upper": 31.41,
+        "bb_middle": 28.35,
+        "bb_lower": 25.29,
+        "bbw": 0.216,
+        "atr14": 1.76
+      },
+      "structure": {
+        "trend": "Uptrend Jangka Pendek",
+        "support_20": 25.0,
+        "resistance_20": 32.0
+      },
+      "plan_swing": {
+        "entry": 29,
+        "sl": 26,
+        "tp1": 34,
+        "tp2": 36,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 26."
+      },
+      "decision": "Menunggu Konfirmasi",
+      "notes": [
+        "RSI 51.5 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "DOOH": {
+      "ticker": "DOOH",
+      "symbol": "DOOH.JK",
+      "date": "2026-12-23",
+      "open": 158.0,
+      "high": 162.0,
+      "low": 153.0,
+      "close": 158.0,
+      "prev_close": 158.0,
+      "change_pct": 0.0,
+      "volume": 26524100,
+      "vol_ma20": 56993000,
+      "rvol": 0.47,
+      "indicators": {
+        "ma5": 160.6,
+        "ma20": 187.2,
+        "ema9": 166.63,
+        "ema20": 181.39,
+        "rsi14": 31.24,
+        "bb_upper": 234.86,
+        "bb_middle": 187.2,
+        "bb_lower": 139.54,
+        "bbw": 0.509,
+        "atr14": 15.28
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 152.0,
+        "resistance_20": 226.0
+      },
+      "plan_swing": {
+        "entry": 158,
+        "sl": 135,
+        "tp1": 192,
+        "tp2": 216,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 135."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "Volume relatif sepi (0.47x MA20).",
+        "RSI 31.2 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    },
+    "VKTR": {
+      "ticker": "VKTR",
+      "symbol": "VKTR.JK",
+      "date": "2026-12-23",
+      "open": 224.0,
+      "high": 230.0,
+      "low": 216.0,
+      "close": 218.0,
+      "prev_close": 222.0,
+      "change_pct": -1.8,
+      "volume": 115636900,
+      "vol_ma20": 155101550,
+      "rvol": 0.75,
+      "indicators": {
+        "ma5": 222.8,
+        "ma20": 274.2,
+        "ema9": 237.61,
+        "ema20": 262.97,
+        "rsi14": 32.37,
+        "bb_upper": 351.48,
+        "bb_middle": 274.2,
+        "bb_lower": 196.92,
+        "bbw": 0.564,
+        "atr14": 25.38
+      },
+      "structure": {
+        "trend": "Downtrend Jangka Pendek",
+        "support_20": 214.0,
+        "resistance_20": 346.0
+      },
+      "plan_swing": {
+        "entry": 218,
+        "sl": 180,
+        "tp1": 275,
+        "tp2": 313,
+        "invalidation": "Skenario batal jika penutupan harian turun di bawah 180."
+      },
+      "decision": "Hindari / Tunggu Reversal",
+      "notes": [
+        "RSI 32.4 di area netral."
+      ],
+      "broker_flow": {
+        "broker_summary": null,
+        "running_trade": null,
+        "order_book": null,
+        "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung."
+      }
+    }
+  }
+}
