@@ -1,30 +1,25 @@
+import io
 import json
 import math
 import os
+import time
+import urllib.request
 from datetime import datetime, timezone, timedelta
 
 import pandas as pd
 import yfinance as yf
 
-# Starter watchlist BEI (fokus ECII + campuran lapis 2/3 & likuid)
-# Nanti bisa ditambah bebas sesuai kebutuhan.
-WATCHLIST = [
-    "ECII",
-    "BBCA",
-    "BBRI",
-    "TLKM",
-    "BRIS",
-    "ANTM",
-    "ADRO",
-    "MDKA",
-    "PGEO",
-    "CUAN",
-    "PTPP",
-    "INET",
-    "KPIG",
-    "DOOH",
-    "VKTR",
+# Daftar cadangan + emiten IPO baru/prioritas agar selalu ikut diproses
+EXTRA_TICKERS = [
+    "ECII", "BUVA", "BBCA", "BBRI", "TLKM", "BRIS", "ANTM", "ADRO",
+    "MDKA", "PGEO", "CUAN", "PTPP", "INET", "KPIG", "DOOH", "VKTR",
 ]
+
+GITHUB_SECTORS_API = (
+    "https://api.github.com/repos/wildangunawan/Dataset-Saham-IDX/"
+    "contents/List%20Emiten/Sectors"
+)
+CHUNK_SIZE = 50
 
 
 def clean(val, decimals=2):
@@ -37,6 +32,51 @@ def clean(val, decimals=2):
         return round(f, decimals)
     except Exception:
         return None
+
+
+def fetch_idx_tickers():
+    tickers = set(EXTRA_TICKERS)
+    try:
+        req = urllib.request.Request(
+            GITHUB_SECTORS_API,
+            headers={"User-Agent": "ojol-investor-stock-analyzer"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            items = json.loads(resp.read().decode("utf-8"))
+
+        for item in items:
+            name = item.get("name", "")
+            dl_url = item.get("download_url")
+            if not (name.endswith(".csv") and dl_url):
+                continue
+            try:
+                csv_req = urllib.request.Request(
+                    dl_url, headers={"User-Agent": "ojol-investor-stock-analyzer"}
+                )
+                with urllib.request.urlopen(csv_req, timeout=20) as cr:
+                    raw = cr.read().decode("utf-8", errors="ignore")
+                df_list = pd.read_csv(io.StringIO(raw))
+                # Cari kolom kode emiten (umumnya 'code' atau kolom pertama)
+                col = None
+                for c in df_list.columns:
+                    if str(c).strip().lower() in ("code", "kode", "ticker", "symbol"):
+                        col = c
+                        break
+                if col is None and len(df_list.columns) > 0:
+                    col = df_list.columns[0]
+                if col is not None:
+                    for val in df_list[col].dropna():
+                        t = str(val).strip().upper().replace(".JK", "")
+                        if 3 <= len(t) <= 6 and t.isalnum():
+                            tickers.add(t)
+            except Exception as e:
+                print(f"[WARN] Gagal baca {name}: {e}")
+    except Exception as e:
+        print(f"[WARN] Gagal ambil daftar sektor BEI: {e}")
+
+    sorted_list = sorted(tickers)
+    print(f"Total kode emiten terkumpul: {len(sorted_list)}")
+    return sorted_list
 
 
 def calc_rsi(close: pd.Series, period: int = 14) -> pd.Series:
@@ -62,13 +102,14 @@ def calc_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     return tr.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
 
 
-def analyze_ticker(ticker: str):
-    symbol = f"{ticker}.JK"
-    hist = yf.Ticker(symbol).history(period="6mo", interval="1d", auto_adjust=False)
-    if hist is None or hist.empty or len(hist) < 25:
+def analyze_df(ticker: str, hist: pd.DataFrame):
+    if hist is None or hist.empty:
+        return None
+    needed = ["Open", "High", "Low", "Close", "Volume"]
+    if not all(c in hist.columns for c in needed):
         return None
 
-    df = hist.copy().dropna(subset=["Open", "High", "Low", "Close", "Volume"])
+    df = hist[needed].copy().dropna()
     if len(df) < 25:
         return None
 
@@ -89,8 +130,10 @@ def analyze_ticker(ticker: str):
 
     close_p = float(last["Close"])
     prev_close = float(prev["Close"])
-    change_pct = ((close_p - prev_close) / prev_close) * 100 if prev_close else 0
+    if close_p <= 0 or prev_close <= 0:
+        return None
 
+    change_pct = ((close_p - prev_close) / prev_close) * 100
     ma5 = float(last["MA5"])
     ma20 = float(last["MA20"])
     vol = float(last["Volume"])
@@ -107,7 +150,6 @@ def analyze_ticker(ticker: str):
     support_20 = float(recent20["Low"].min())
     resistance_20 = float(recent20["High"].max())
 
-    # Klasifikasi tren sederhana berbasis posisi harga vs MA5 & MA20
     if close_p > ma5 > ma20:
         trend = "Uptrend Jangka Pendek"
     elif close_p > ma20:
@@ -117,25 +159,23 @@ def analyze_ticker(ticker: str):
     else:
         trend = "Sideways / Konsolidasi"
 
-    # Peringatan momentum sederhana (bukan sinyal pasti)
     notes = []
     if rvol is not None and rvol >= 2.0:
-        notes.append(f"Volume tinggi ({rvol:.2f}x rata-rata MA20) — indikasi minat transaksi meningkat, belum membuktikan akumulasi bandar.")
+        notes.append(f"Volume tinggi ({rvol:.2f}x MA20) — indikasi minat naik, belum membuktikan akumulasi bandar.")
     elif rvol is not None and rvol < 0.7:
         notes.append(f"Volume relatif sepi ({rvol:.2f}x MA20).")
 
     if rsi is not None:
         if rsi >= 70:
-            notes.append(f"RSI {rsi:.1f} di area panas/jenuh beli — rawan koreksi, hindari kejar harga terlalu tinggi.")
+            notes.append(f"RSI {rsi:.1f} di area panas/jenuh beli — rawan koreksi.")
         elif rsi <= 30:
-            notes.append(f"RSI {rsi:.1f} di area jenuh jual — pantau konfirmasi pantulan sebelum entry.")
+            notes.append(f"RSI {rsi:.1f} di area jenuh jual — pantau konfirmasi pantulan.")
         else:
             notes.append(f"RSI {rsi:.1f} di area netral.")
 
     if bb_up is not None and close_p > bb_up:
-        notes.append("Harga penutupan di atas Bollinger Upper — rawan pullback ke dalam band.")
+        notes.append("Penutupan di atas Bollinger Upper — rawan pullback.")
 
-    # Rencana swing sederhana berbasis MA20/ATR (hanya sebagai referensi awal)
     entry_ideal = round(min(close_p, ma5 if ma5 > ma20 else close_p))
     if atr and atr > 0:
         sl = max(1, round(entry_ideal - 1.5 * atr))
@@ -148,7 +188,6 @@ def analyze_ticker(ticker: str):
         tp1 = round(entry_ideal + 1.5 * risk)
         tp2 = round(entry_ideal + 2.5 * risk)
 
-    # Keputusan awal konservatif (tanpa mengarang data bandar)
     if rsi is not None and rsi >= 75:
         status = "Menunggu Pullback"
     elif close_p > ma20 and rvol is not None and rvol >= 1.2:
@@ -162,7 +201,7 @@ def analyze_ticker(ticker: str):
 
     return {
         "ticker": ticker,
-        "symbol": symbol,
+        "symbol": f"{ticker}.JK",
         "date": last_date,
         "open": clean(last["Open"], 0),
         "high": clean(last["High"], 0),
@@ -211,18 +250,42 @@ def analyze_ticker(ticker: str):
 def main():
     wib = timezone(timedelta(hours=7))
     now_wib = datetime.now(wib).strftime("%Y-%m-%d %H:%M WIB")
+    tickers = fetch_idx_tickers()
     results = {}
 
-    for ticker in WATCHLIST:
+    for start in range(0, len(tickers), CHUNK_SIZE):
+        chunk = tickers[start:start + CHUNK_SIZE]
+        symbols = [f"{t}.JK" for t in chunk]
+        print(f"Batch {start + 1}-{start + len(chunk)} / {len(tickers)}")
         try:
-            data = analyze_ticker(ticker)
-            if data:
-                results[ticker] = data
-                print(f"[OK] {ticker} -> {data['close']} ({data['date']})")
-            else:
-                print(f"[SKIP] {ticker}: data tidak cukup")
+            batch = yf.download(
+                symbols,
+                period="3mo",
+                interval="1d",
+                group_by="ticker",
+                auto_adjust=False,
+                progress=False,
+                threads=True,
+            )
+            if batch is None or batch.empty:
+                continue
+
+            for t, sym in zip(chunk, symbols):
+                try:
+                    if len(symbols) == 1:
+                        sub = batch
+                    else:
+                        if sym not in batch.columns.get_level_values(0):
+                            continue
+                        sub = batch[sym]
+                    item = analyze_df(t, sub)
+                    if item:
+                        results[t] = item
+                except Exception:
+                    continue
         except Exception as e:
-            print(f"[ERR] {ticker}: {e}")
+            print(f"[ERR] Batch gagal: {e}")
+        time.sleep(0.5)
 
     os.makedirs("data", exist_ok=True)
     payload = {
@@ -233,7 +296,7 @@ def main():
         "stocks": results,
     }
     with open("data/stocks.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Saved {len(results)} stocks to data/stocks.json")
 
 
