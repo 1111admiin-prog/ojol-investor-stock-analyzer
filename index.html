@@ -87,7 +87,7 @@
       color: var(--accent);
       border-color: var(--accent);
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
     .chip {
       padding: 5px 10px;
       font-size: 12px;
@@ -155,15 +155,15 @@
 
   <section class="card">
     <h2>1. Pilih Saham & Mode Trading</h2>
-    <label for="ticker">Kode Emiten BEI</label>
-    <input id="ticker" type="text" placeholder="Contoh: ECII" maxlength="6" autocapitalize="characters" />
+    <label for="ticker">Ketik Kode Emiten BEI (contoh: ECII, BUVA)</label>
+    <input id="ticker" type="text" placeholder="Ketik kode saham BEI..." maxlength="6" autocapitalize="characters" />
     <div id="chipList" class="chips"></div>
 
     <label>Mode Trading</label>
     <div class="modes">
       <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
-      <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
       <button type="button" class="mode-btn active" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
+      <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
     </div>
 
     <button type="button" class="btn-primary" onclick="analisaSaham()">Analisa Saham</button>
@@ -260,11 +260,12 @@
   </section>
 
   <footer>
-    Ojol Investor Stock Analyzer • MVP v0.2 (Rp0)<br />
+    Ojol Investor Stock Analyzer • MVP v0.3 (Seluruh BEI • Rp0)<br />
     Data harian Yahoo Finance (.JK) • Bukan ajakan membeli atau menjual saham.
   </footer>
 
   <script>
+    const PINNED = ["ECII", "BUVA", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM", "MDKA"];
     let selectedMode = "Swing (2–10 Hari)";
     let db = null;
 
@@ -274,6 +275,10 @@
         btn.classList.add("active");
         selectedMode = btn.dataset.mode;
       });
+    });
+
+    document.getElementById("ticker").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") analisaSaham();
     });
 
     function rupiah(n) {
@@ -298,7 +303,7 @@
 
         const chips = document.getElementById("chipList");
         chips.innerHTML = "";
-        Object.keys(db.stocks).forEach((t) => {
+        PINNED.filter((t) => db.stocks && db.stocks[t]).forEach((t) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "chip";
@@ -322,7 +327,7 @@
       box.classList.add("hidden");
 
       if (!ticker) {
-        box.textContent = "Masukkan kode emiten BEI dulu (contoh: ECII).";
+        box.textContent = "Masukkan kode emiten BEI dulu (contoh: ECII atau BUVA).";
         box.classList.remove("hidden");
         return;
       }
@@ -336,7 +341,7 @@
 
       const s = db.stocks[ticker];
       if (!s) {
-        box.textContent = `${ticker} belum ada di watchlist otomatis saat ini (${Object.keys(db.stocks).join(", ")}). Kode ini bisa ditambahkan di scripts/update_data.py.`;
+        box.textContent = `Kode ${ticker} tidak ditemukan di ${db.count} emiten pada database saat ini. Cek ejaan kode atau pastikan saham aktif di Yahoo Finance (${ticker}.JK).`;
         box.classList.remove("hidden");
         sec.classList.add("hidden");
         return;
@@ -378,7 +383,6 @@
         `<strong>Pembatalan skenario:</strong> ${s.plan_swing.invalidation}` +
         (notesHtml ? `<ul>${notesHtml}</ul>` : "");
 
-      // Auto-isi kalkulator dari rencana swing
       document.getElementById("entry").value = s.plan_swing.entry;
       document.getElementById("sl").value = s.plan_swing.sl;
       document.getElementById("tp1").value = s.plan_swing.tp1;
