@@ -1,0 +1,241 @@
+import json
+import math
+import os
+from datetime import datetime, timezone, timedelta
+
+import pandas as pd
+import yfinance as yf
+
+# Starter watchlist BEI (fokus ECII + campuran lapis 2/3 & likuid)
+# Nanti bisa ditambah bebas sesuai kebutuhan.
+WATCHLIST = [
+    "ECII",
+    "BBCA",
+    "BBRI",
+    "TLKM",
+    "BRIS",
+    "ANTM",
+    "ADRO",
+    "MDKA",
+    "PGEO",
+    "CUAN",
+    "PTPP",
+    "INET",
+    "KPIG",
+    "DOOH",
+    "VKTR",
+]
+
+
+def clean(val, decimals=2):
+    if val is None:
+        return None
+    try:
+        f = float(val)
+        if math.isnan(f) or math.isinf(f):
+            return None
+        return round(f, decimals)
+    except Exception:
+        return None
+
+
+def calc_rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    delta = close.diff()
+    gain = delta.clip(lower=0)
+    loss = (-delta).clip(lower=0)
+    avg_gain = gain.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0, float("nan"))
+    return 100 - (100 / (1 + rs))
+
+
+def calc_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    prev_close = df["Close"].shift(1)
+    tr = pd.concat(
+        [
+            df["High"] - df["Low"],
+            (df["High"] - prev_close).abs(),
+            (df["Low"] - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return tr.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+
+
+def analyze_ticker(ticker: str):
+    symbol = f"{ticker}.JK"
+    hist = yf.Ticker(symbol).history(period="6mo", interval="1d", auto_adjust=False)
+    if hist is None or hist.empty or len(hist) < 25:
+        return None
+
+    df = hist.copy().dropna(subset=["Open", "High", "Low", "Close", "Volume"])
+    if len(df) < 25:
+        return None
+
+    df["MA5"] = df["Close"].rolling(5).mean()
+    df["MA20"] = df["Close"].rolling(20).mean()
+    df["EMA9"] = df["Close"].ewm(span=9, adjust=False).mean()
+    df["EMA20"] = df["Close"].ewm(span=20, adjust=False).mean()
+    df["VOL_MA20"] = df["Volume"].rolling(20).mean()
+    df["RSI14"] = calc_rsi(df["Close"], 14)
+    df["BB_MID"] = df["MA20"]
+    df["BB_STD"] = df["Close"].rolling(20).std()
+    df["BB_UP"] = df["BB_MID"] + 2 * df["BB_STD"]
+    df["BB_LOW"] = df["BB_MID"] - 2 * df["BB_STD"]
+    df["ATR14"] = calc_atr(df, 14)
+
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    close_p = float(last["Close"])
+    prev_close = float(prev["Close"])
+    change_pct = ((close_p - prev_close) / prev_close) * 100 if prev_close else 0
+
+    ma5 = float(last["MA5"])
+    ma20 = float(last["MA20"])
+    vol = float(last["Volume"])
+    vol_ma20 = float(last["VOL_MA20"]) if not pd.isna(last["VOL_MA20"]) else 0
+    rvol = (vol / vol_ma20) if vol_ma20 > 0 else None
+    rsi = float(last["RSI14"]) if not pd.isna(last["RSI14"]) else None
+    bb_up = float(last["BB_UP"]) if not pd.isna(last["BB_UP"]) else None
+    bb_mid = float(last["BB_MID"]) if not pd.isna(last["BB_MID"]) else None
+    bb_low = float(last["BB_LOW"]) if not pd.isna(last["BB_LOW"]) else None
+    bbw = ((bb_up - bb_low) / bb_mid) if (bb_up and bb_low and bb_mid) else None
+    atr = float(last["ATR14"]) if not pd.isna(last["ATR14"]) else None
+
+    recent20 = df.tail(20)
+    support_20 = float(recent20["Low"].min())
+    resistance_20 = float(recent20["High"].max())
+
+    # Klasifikasi tren sederhana berbasis posisi harga vs MA5 & MA20
+    if close_p > ma5 > ma20:
+        trend = "Uptrend Jangka Pendek"
+    elif close_p > ma20:
+        trend = "Bullish / Rebound"
+    elif close_p < ma5 < ma20:
+        trend = "Downtrend Jangka Pendek"
+    else:
+        trend = "Sideways / Konsolidasi"
+
+    # Peringatan momentum sederhana (bukan sinyal pasti)
+    notes = []
+    if rvol is not None and rvol >= 2.0:
+        notes.append(f"Volume tinggi ({rvol:.2f}x rata-rata MA20) — indikasi minat transaksi meningkat, belum membuktikan akumulasi bandar.")
+    elif rvol is not None and rvol < 0.7:
+        notes.append(f"Volume relatif sepi ({rvol:.2f}x MA20).")
+
+    if rsi is not None:
+        if rsi >= 70:
+            notes.append(f"RSI {rsi:.1f} di area panas/jenuh beli — rawan koreksi, hindari kejar harga terlalu tinggi.")
+        elif rsi <= 30:
+            notes.append(f"RSI {rsi:.1f} di area jenuh jual — pantau konfirmasi pantulan sebelum entry.")
+        else:
+            notes.append(f"RSI {rsi:.1f} di area netral.")
+
+    if bb_up is not None and close_p > bb_up:
+        notes.append("Harga penutupan di atas Bollinger Upper — rawan pullback ke dalam band.")
+
+    # Rencana swing sederhana berbasis MA20/ATR (hanya sebagai referensi awal)
+    entry_ideal = round(min(close_p, ma5 if ma5 > ma20 else close_p))
+    if atr and atr > 0:
+        sl = max(1, round(entry_ideal - 1.5 * atr))
+        risk = max(1, entry_ideal - sl)
+        tp1 = round(entry_ideal + 1.5 * risk)
+        tp2 = round(entry_ideal + 2.5 * risk)
+    else:
+        sl = max(1, round(entry_ideal * 0.94))
+        risk = max(1, entry_ideal - sl)
+        tp1 = round(entry_ideal + 1.5 * risk)
+        tp2 = round(entry_ideal + 2.5 * risk)
+
+    # Keputusan awal konservatif (tanpa mengarang data bandar)
+    if rsi is not None and rsi >= 75:
+        status = "Menunggu Pullback"
+    elif close_p > ma20 and rvol is not None and rvol >= 1.2:
+        status = "Layak Dipantau"
+    elif close_p < ma20:
+        status = "Hindari / Tunggu Reversal"
+    else:
+        status = "Menunggu Konfirmasi"
+
+    last_date = df.index[-1].strftime("%Y-%m-%d")
+
+    return {
+        "ticker": ticker,
+        "symbol": symbol,
+        "date": last_date,
+        "open": clean(last["Open"], 0),
+        "high": clean(last["High"], 0),
+        "low": clean(last["Low"], 0),
+        "close": clean(close_p, 0),
+        "prev_close": clean(prev_close, 0),
+        "change_pct": clean(change_pct, 2),
+        "volume": int(vol),
+        "vol_ma20": int(vol_ma20) if vol_ma20 > 0 else None,
+        "rvol": clean(rvol, 2),
+        "indicators": {
+            "ma5": clean(ma5, 2),
+            "ma20": clean(ma20, 2),
+            "ema9": clean(last["EMA9"], 2),
+            "ema20": clean(last["EMA20"], 2),
+            "rsi14": clean(rsi, 2),
+            "bb_upper": clean(bb_up, 2),
+            "bb_middle": clean(bb_mid, 2),
+            "bb_lower": clean(bb_low, 2),
+            "bbw": clean(bbw, 3),
+            "atr14": clean(atr, 2),
+        },
+        "structure": {
+            "trend": trend,
+            "support_20": clean(support_20, 0),
+            "resistance_20": clean(resistance_20, 0),
+        },
+        "plan_swing": {
+            "entry": entry_ideal,
+            "sl": sl,
+            "tp1": tp1,
+            "tp2": tp2,
+            "invalidation": f"Skenario batal jika penutupan harian turun di bawah {sl}.",
+        },
+        "decision": status,
+        "notes": notes,
+        "broker_flow": {
+            "broker_summary": None,
+            "running_trade": None,
+            "order_book": None,
+            "status": "Belum tersedia — tidak ada sumber data broker gratis resmi yang terhubung.",
+        },
+    }
+
+
+def main():
+    wib = timezone(timedelta(hours=7))
+    now_wib = datetime.now(wib).strftime("%Y-%m-%d %H:%M WIB")
+    results = {}
+
+    for ticker in WATCHLIST:
+        try:
+            data = analyze_ticker(ticker)
+            if data:
+                results[ticker] = data
+                print(f"[OK] {ticker} -> {data['close']} ({data['date']})")
+            else:
+                print(f"[SKIP] {ticker}: data tidak cukup")
+        except Exception as e:
+            print(f"[ERR] {ticker}: {e}")
+
+    os.makedirs("data", exist_ok=True)
+    payload = {
+        "updated_at": now_wib,
+        "source": "Yahoo Finance (.JK)",
+        "data_status": "End-of-Day / Delayed (Harian)",
+        "count": len(results),
+        "stocks": results,
+    }
+    with open("data/stocks.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"Saved {len(results)} stocks to data/stocks.json")
+
+
+if __name__ == "__main__":
+    main()
