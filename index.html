@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ojol Investor • Stock Analyzer v1.0</title>
+  <title>Ojol Investor • Stock Analyzer v1.1</title>
   <style>
     :root {
       --bg: #f3faf6;
@@ -563,7 +562,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       z-index: 50;
     }
@@ -577,12 +576,191 @@
       justify-content: center;
       gap: 3px;
       padding: 5px 2px;
-      font-size: 10.5px;
-      font-weight: 600;
+      font-size: 9.5px;
+      font-weight: 700;
       cursor: pointer;
     }
     .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .nav-btn.active { color: var(--emerald-deep); font-weight: 800; }
+
+    /* Screener Row 2 Split Layout: % besar kiri = NT + RVOL atas-bawah kanan */
+    .scr-metrics {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 3px;
+    }
+    .scr-pct {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      min-width: 50px;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+    }
+    .scr-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      border-left: 1px solid #d5e9de;
+      padding-left: 7px;
+      line-height: 1.18;
+    }
+    .scr-mini {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .scr-mini strong { color: var(--emerald-deep); font-weight: 800; }
+
+    /* Help ? button & Kamus Istilah */
+    .h2-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .help-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #b5dec8;
+      background: #e7f6ee;
+      color: var(--emerald-deep);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .help-btn:active { background: #ccebd9; }
+    .kamus-box {
+      background: #ffffff;
+      border: 1px solid #d2e7dc;
+      border-radius: 14px;
+      margin-bottom: 11px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(10, 74, 52, 0.05);
+    }
+    .kamus-box summary {
+      list-style: none;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kamus-box summary::-webkit-details-marker { display: none; }
+    .kamus-box summary::after { content: "▾"; font-size: 12px; color: var(--muted); }
+    .kamus-box[open] summary::after { content: "▴"; }
+    .kamus-grid {
+      padding: 0 13px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      border-top: 1px solid #e4f2eb;
+      padding-top: 10px;
+    }
+    .kamus-item {
+      background: #f6fbf8;
+      border: 1px solid #d8ebe1;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #2b4a3e;
+    }
+    .kamus-item strong { color: var(--emerald-deep); }
+
+    /* Tab Rekap (3 Akun Simulasi Otomatis) */
+    .rk-cards { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .rk-card {
+      background: #f7fbf9;
+      border: 1px solid #cfe4d9;
+      border-left: 4px solid #0f8a62;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .rk-card.lead {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f7fbf9 100%);
+      border-color: #6ee7b7;
+      border-left-color: #059669;
+    }
+    .rk-card.neg { border-left-color: #ef4444; }
+    .rk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .rk-name { font-size: 13.5px; font-weight: 800; color: var(--emerald-deep); }
+    .rk-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .rk-eq { font-size: 17px; font-weight: 800; color: var(--text); }
+    .rk-pnl { font-size: 12px; font-weight: 800; margin-top: 1px; }
+    .rk-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #dceee4;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .rk-stats strong { display: block; font-size: 11.5px; color: var(--text); margin-top: 1px; }
+    .rk-meta { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+    .rk-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .rk-fbtn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #c7e1d3;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rk-fbtn.active {
+      background: #0b7a56;
+      color: #ffffff;
+      border-color: #0b7a56;
+    }
+    .rk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f6fbf8;
+      border: 1px solid #d7eae0;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .rk-row-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .rk-empty {
+      text-align: center;
+      padding: 16px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -604,7 +782,7 @@
             <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
           </svg>
         </div>
-        <div class="subtitle">Stock Analyzer v1.0 • Screener Harian</div>
+        <div class="subtitle">Stock Analyzer v1.1 • Screener Harian</div>
       </div>
     </div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
@@ -621,18 +799,37 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>Top 10 Screener Harian</h2>
+          <div class="h2-row">
+            <h2>Top 10 Screener Harian</h2>
+            <button type="button" class="help-btn" onclick="openKamus()" title="Lihat Kamus Istilah">?</button>
+          </div>
           <div id="screenerSub" class="card-sub">Berubah otomatis tiap 17.00 WIB • Mode: Swing</div>
         </div>
-        <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 1M/hr</button>
+        <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 5M/hr</button>
       </div>
       <div id="screenerList" class="screener-list">
         <div class="scr-empty">Memindai seluruh emiten BEI...</div>
       </div>
       <div class="note">
-        <strong>Catatan:</strong> Saham gocap (&lt; Rp 60) dan transaksi sepi otomatis disaring. Ketuk tombol <strong>Min. Rp 1M/hr</strong> di kanan atas untuk ubah filter likuiditas (Rp 1M / Rp 5M / Rp 20M / Semua).
+        <strong>Catatan:</strong> Default filter <strong>Min. Rp 5M/hr</strong> &amp; harga &ge; Rp 60. Ketuk tombol filter di kanan atas untuk ubah (Rp 1M / Rp 5M / Rp 20M / Semua).
       </div>
     </div>
+
+    <details id="kamusBox" class="kamus-box">
+      <summary>Kamus Istilah &amp; Cara Hitung</summary>
+      <div class="kamus-grid">
+        <div class="kamus-item"><strong>NT (Nilai Transaksi):</strong> perkiraan uang berputar harian = <em>Harga Close &times; Volume lembar</em>. Huruf <strong>M = Miliar</strong> (misal Rp 281.0M = Rp 281 miliar). Dipakai menyaring saham likuid agar mudah masuk &amp; keluar.</div>
+        <div class="kamus-item"><strong>RVOL (Relative Volume):</strong> perbandingan volume hari ini vs rata-rata 20 hari (MA20). RVOL <strong>2.0x</strong> artinya 2&times; lebih ramai dari biasanya.</div>
+        <div class="kamus-item"><strong>ATR (Average True Range):</strong> rata-rata jarak ayunan harga harian. Dipakai untuk menentukan jarak Stop Loss (SL) &amp; Target Profit (TP) yang realistis.</div>
+        <div class="kamus-item"><strong>MA (Moving Average):</strong> garis rata-rata harga (MA5 jangka pendek, MA20 tren menengah). Harga di atas MA menandakan momentum naik.</div>
+        <div class="kamus-item"><strong>RSI (Relative Strength Index):</strong> pengukur tenaga harga (0–100). Di atas 70 rawan panas/koreksi; kisaran 50–68 sehat untuk naik.</div>
+        <div class="kamus-item"><strong>BB (Bollinger Bands):</strong> pita batas wajar pergerakan harga (Upper, Middle, Lower). Penutupan di luar BB Upper rawan pullback.</div>
+        <div class="kamus-item"><strong>SL / TP1 / TP2:</strong> Stop Loss (batas rugi aman) &amp; Target Profit 1/2 (area ambil untung). Semua dibulatkan otomatis ke fraksi harga BEI yang sah.</div>
+        <div class="kamus-item"><strong>R/R (Risk/Reward):</strong> perbandingan potensi untung vs risiko rugi. Contoh R/R <strong>2.0x</strong> artinya tiap risiko Rp 1 berpotensi dapat Rp 2.</div>
+        <div class="kamus-item"><strong>Fraksi BEI:</strong> kelipatan harga order sah (&lt;200 = Rp1, 200–&lt;500 = Rp2, 500–&lt;2.000 = Rp5, 2.000–&lt;5.000 = Rp10, &ge;5.000 = Rp25).</div>
+        <div class="kamus-item"><strong>HAKA / HAKI:</strong> Hajar Kanan (beli agresif di harga offer, indikasi dorongan naik) vs Hajar Kiri (jual agresif di bid, indikasi tekanan turun).</div>
+      </div>
+    </details>
 
     <div class="reminder-card">
       <div>
@@ -793,7 +990,7 @@
       <div class="row">
         <div>
           <label for="modal">Modal Trading (Rp)</label>
-          <input id="modal" type="number" inputmode="numeric" value="1000000" oninput="hitungPlan()" />
+          <input id="modal" type="text" inputmode="numeric" value="10.000.000" oninput="formatMoneyInput(this); hitungPlan();" />
         </div>
         <div>
           <label for="riskPct">Batas Risiko (%)</label>
@@ -803,21 +1000,21 @@
       <div class="row">
         <div>
           <label for="entry">Harga Entry</label>
-          <input id="entry" type="number" inputmode="decimal" placeholder="Otomatis / manual" oninput="hitungPlan()" />
+          <input id="entry" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
         </div>
         <div>
           <label for="sl">Stop Loss (SL)</label>
-          <input id="sl" type="number" inputmode="decimal" placeholder="Otomatis / manual" oninput="hitungPlan()" />
+          <input id="sl" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
         </div>
       </div>
       <div class="row">
         <div>
           <label for="tp1">Target Profit 1 (TP1)</label>
-          <input id="tp1" type="number" inputmode="decimal" placeholder="Otomatis / manual" oninput="hitungPlan()" />
+          <input id="tp1" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
         </div>
         <div>
           <label for="tp2">Target Profit 2 (TP2)</label>
-          <input id="tp2" type="number" inputmode="decimal" placeholder="Otomatis / manual" oninput="hitungPlan()" />
+          <input id="tp2" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
         </div>
       </div>
       <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Ulang</button>
@@ -875,6 +1072,36 @@
     </section>
   </main>
 
+  <!-- TAB: REKAP -->
+  <main id="tab-rekap" class="tab-view hidden">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Rekap Uji Kinerja Otomatis</h2>
+          <div id="rekapMeta" class="card-sub">3 akun simulasi &bull; Modal awal Rp 10.000.000 / mode</div>
+        </div>
+        <span class="pill-gold">NT &ge; 5M &bull; &le; Rp 600</span>
+      </div>
+      <div id="rekapSummary" class="rk-cards">
+        <div class="rk-empty">Memuat data rekap simulasi...</div>
+      </div>
+      <div class="note">
+        <strong>Aturan Simulasi Otomatis (Rp 0):</strong> Setiap update data harian (17.00 WIB), sistem mengambil saham dari <strong>Top 10 (NT &ge; Rp 5M/hr)</strong> yang harganya <strong>&le; Rp 600</strong>. Jika dalam 1 hari harga High kena TP dan Low kena SL sekaligus, dianggap <strong>kena SL duluan</strong> (konservatif) dan sudah termasuk estimasi fee beli 0,15% &amp; jual 0,25%.
+      </div>
+    </section>
+
+    <section id="rekapDetailCard" class="card hidden">
+      <h2 id="rekapDetailTitle">Posisi Aktif &amp; Riwayat</h2>
+      <div class="rk-filters">
+        <button type="button" class="rk-fbtn active" data-rk="Scalping" onclick="setRekapMode('Scalping')">Scalping</button>
+        <button type="button" class="rk-fbtn" data-rk="Intraday" onclick="setRekapMode('Intraday')">Intraday</button>
+        <button type="button" class="rk-fbtn" data-rk="Swing" onclick="setRekapMode('Swing')">Swing</button>
+      </div>
+      <div id="rekapActiveWrap"></div>
+      <div id="rekapClosedWrap" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
   <footer>
     <div class="doa">Alhamdulillah atas setiap hasil • InsyaAllah berkah.</div>
     Jaga niat, jaga shalat, jaga risiko. Rezeki tidak akan tertukar.<br />
@@ -897,6 +1124,10 @@
     <button type="button" class="nav-btn" data-tab="kalkulator">
       <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="9.01" y2="16"/><line x1="15" y1="16" x2="15.01" y2="16"/></svg>
       <span>Kalkulator</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="rekap">
+      <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      <span>Rekap</span>
     </button>
   </nav>
 
@@ -968,7 +1199,7 @@
       { label: "Min. Rp 20M/hr", minVal: 20e9, minPrice: 60 },
       { label: "Semua Aktif", minVal: 0, minPrice: 0 }
     ];
-    let liqIdx = 0;
+    let liqIdx = 1;
 
     function cycleLiquidity() {
       liqIdx = (liqIdx + 1) % LIQ_LEVELS.length;
@@ -1216,10 +1447,10 @@
       const sEl = document.getElementById("sl");
       const t1El = document.getElementById("tp1");
       const t2El = document.getElementById("tp2");
-      if (Number(eEl.value) > 0) eEl.value = snapTick(eEl.value, "nearest");
-      if (Number(sEl.value) > 0) sEl.value = snapTick(sEl.value, "down");
-      if (Number(t1El.value) > 0) t1El.value = snapTick(t1El.value, "up");
-      if (Number(t2El.value) > 0) t2El.value = snapTick(t2El.value, "up");
+      if (parseIdNum(eEl.value) > 0) setMoneyInput("entry", snapTick(parseIdNum(eEl.value), "nearest"));
+      if (parseIdNum(sEl.value) > 0) setMoneyInput("sl", snapTick(parseIdNum(sEl.value), "down"));
+      if (parseIdNum(t1El.value) > 0) setMoneyInput("tp1", snapTick(parseIdNum(t1El.value), "up"));
+      if (parseIdNum(t2El.value) > 0) setMoneyInput("tp2", snapTick(parseIdNum(t2El.value), "up"));
       hitungPlan();
     }
 
@@ -1532,6 +1763,171 @@
       return { score, techScore, fe, txVal, tickSize, overextended, distributionWarn, illiquidWarn, livePriceUsed: livePrice, label, shortLabel, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
     }
 
+    function parseIdNum(val) {
+      if (val === null || val === undefined) return 0;
+      const clean = String(val).replace(/[^0-9]/g, "");
+      return clean ? Number(clean) : 0;
+    }
+
+    function fmtInt(n) {
+      const num = Math.round(Number(n) || 0);
+      return num.toLocaleString("id-ID");
+    }
+
+    function formatMoneyInput(el) {
+      if (!el) return;
+      const raw = String(el.value || "").replace(/[^0-9]/g, "");
+      el.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+    }
+
+    function setMoneyInput(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val ? Math.round(Number(val)).toLocaleString("id-ID") : "";
+    }
+
+    function openKamus() {
+      const k = document.getElementById("kamusBox");
+      if (!k) return;
+      k.open = true;
+      k.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    let backtestData = null;
+    let rekapMode = "Scalping";
+
+    function setRekapMode(m) {
+      rekapMode = m;
+      document.querySelectorAll(".rk-fbtn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.rk === m);
+      });
+      renderRekap();
+    }
+
+    async function loadBacktest() {
+      try {
+        const res = await fetch("data/backtest.json?t=" + Date.now());
+        if (!res.ok) throw new Error("not found");
+        backtestData = await res.json();
+      } catch (e) {
+        backtestData = null;
+      }
+      renderRekap();
+    }
+
+    function renderRekap() {
+      const sumEl = document.getElementById("rekapSummary");
+      const metaEl = document.getElementById("rekapMeta");
+      const detailCard = document.getElementById("rekapDetailCard");
+      if (!sumEl || !metaEl || !detailCard) return;
+
+      if (!backtestData || !backtestData.modes) {
+        detailCard.classList.add("hidden");
+        sumEl.innerHTML = `
+          <div class="rk-empty">
+            <strong>Belum ada file data rekap otomatis (<code>data/backtest.json</code>).</strong><br/>
+            Setelah kamu menambahkan <code>scripts/backtest_engine.py</code> ke GitHub Actions, hasil adu kinerja 3 akun otomatis (masing-masing Rp 10.000.000) akan langsung muncul di sini setiap hari jam 17.00 WIB:<br/><br/>
+            &bull; <strong>Scalping:</strong> Rp 500.000 / emiten &bull; tutup hari sama<br/>
+            &bull; <strong>Intraday:</strong> Rp 500.000 / emiten &bull; maks 2 hari bursa<br/>
+            &bull; <strong>Swing:</strong> Rp 1.000.000 / emiten &bull; maks 10 hari (maks 10 slot aktif)
+          </div>
+        `;
+        return;
+      }
+
+      const initCap = Number(backtestData.initial_capital || 10000000);
+      metaEl.textContent = `Update: ${backtestData.updated_at || "-"} • ${backtestData.days_tracked || 0} hari bursa`;
+
+      const modeOrder = ["Scalping", "Intraday", "Swing"];
+      let bestMode = null;
+      let bestEq = -Infinity;
+      modeOrder.forEach((m) => {
+        const md = backtestData.modes[m];
+        if (!md) return;
+        const eq = Number(md.equity ?? initCap);
+        if (eq > bestEq) { bestEq = eq; bestMode = m; }
+      });
+
+      sumEl.innerHTML = modeOrder.map((m) => {
+        const md = backtestData.modes[m];
+        if (!md) return "";
+        const eq = Number(md.equity ?? initCap);
+        const cash = Number(md.cash ?? initCap);
+        const invested = Number(md.invested ?? 0);
+        const pnl = eq - initCap;
+        const pnlPct = initCap > 0 ? (pnl / initCap) * 100 : 0;
+        const wins = Number(md.wins ?? 0);
+        const losses = Number(md.losses ?? 0);
+        const total = wins + losses;
+        const wr = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
+        const isLead = m === bestMode && total > 0;
+        const pnlCls = pnl >= 0 ? "green" : "red";
+        const sign = pnl >= 0 ? "+" : "-";
+        return `
+          <div class="rk-card ${isLead ? "lead" : ""} ${pnl < 0 ? "neg" : ""}" onclick="setRekapMode('${m}')" style="cursor:pointer;">
+            <div class="rk-top">
+              <div class="rk-name">${m} <span style="font-size:10.5px; color:var(--muted); font-weight:600;">(${md.rule_label || "-"})</span></div>
+              ${isLead ? '<span class="rk-tag">Unggul</span>' : ''}
+            </div>
+            <div class="rk-eq">${rupiah(eq)}</div>
+            <div class="rk-pnl ${pnlCls}">${sign}${rupiah(Math.abs(pnl))} (${sign}${Math.abs(pnlPct).toFixed(2)}%)</div>
+            <div class="rk-stats">
+              <div>Win Rate<strong>${wr}% (${wins}W/${losses}L)</strong></div>
+              <div>Kas Bebas<strong>${rupiah(cash)}</strong></div>
+              <div>Aktif<strong>${(md.open_positions || []).length} pos • ${rupiah(invested)}</strong></div>
+            </div>
+            <div class="rk-meta">Dilewati (> Rp 600 / slot penuh / kas): ${md.skipped_count || 0} kali</div>
+          </div>
+        `;
+      }).join("");
+
+      const activeMd = backtestData.modes[rekapMode];
+      if (!activeMd) { detailCard.classList.add("hidden"); return; }
+      detailCard.classList.remove("hidden");
+
+      const openWrap = document.getElementById("rekapActiveWrap");
+      const closedWrap = document.getElementById("rekapClosedWrap");
+      const openList = activeMd.open_positions || [];
+      const closedList = (activeMd.closed_trades || []).slice().reverse().slice(0, 20);
+
+      if (openList.length) {
+        openWrap.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:var(--emerald-deep); margin-bottom:6px;">Posisi Sedang Jalan (${openList.length})</div>` +
+          openList.map((p) => `
+            <div class="rk-row">
+              <div>
+                <strong>${p.ticker}</strong> &bull; ${p.lot} lot @ Rp ${fmtInt(p.entry)}
+                <div class="rk-row-sub">Beli ${p.entry_date} &bull; Hari ke-${p.days_held || 0} &bull; SL ${fmtInt(p.sl)} / TP1 ${fmtInt(p.tp1)}</div>
+              </div>
+              <div style="text-align:right; font-weight:700; color:var(--emerald-deep);">${rupiah(p.buy_value)}</div>
+            </div>
+          `).join("");
+      } else {
+        openWrap.innerHTML = `<div class="rk-row-sub" style="margin-bottom:6px;">Tidak ada posisi aktif di mode <strong>${rekapMode}</strong>.</div>`;
+      }
+
+      if (closedList.length) {
+        closedWrap.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:var(--emerald-deep); margin-bottom:6px;">Riwayat Selesai Terbaru (${closedList.length})</div>` +
+          closedList.map((t) => {
+            const pCls = t.net_pnl >= 0 ? "green" : "red";
+            const sgn = t.net_pnl >= 0 ? "+" : "-";
+            return `
+              <div class="rk-row">
+                <div>
+                  <strong>${t.ticker}</strong> &bull; ${t.lot} lot (${t.reason})
+                  <div class="rk-row-sub">${t.entry_date} (${fmtInt(t.entry)}) &rarr; ${t.exit_date} (${fmtInt(t.exit_price)})</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="${pCls}" style="font-weight:800;">${sgn}${rupiah(Math.abs(t.net_pnl))}</div>
+                  <div class="rk-row-sub ${pCls}">${sgn}${Math.abs(t.pnl_pct).toFixed(1)}%</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+      } else {
+        closedWrap.innerHTML = `<div class="rk-row-sub">Belum ada transaksi selesai di mode <strong>${rekapMode}</strong>.</div>`;
+      }
+    }
+
     function renderScreener() {
       const listEl = document.getElementById("screenerList");
       const subEl = document.getElementById("screenerSub");
@@ -1585,7 +1981,13 @@
             <div class="scr-rank ${idx < 3 ? "top" : ""}">${idx + 1}.</div>
             <div>
               <div class="scr-title">${s.ticker}<span>|</span>${priceFmt}</div>
-              <div class="scr-chg ${chgCls}">${sign}${chg.toFixed(1)}% • Nt ${fmtValRp(ev.txVal)} • ${s.rvol ?? "-"}x</div>
+              <div class="scr-metrics">
+                <div class="scr-pct ${chgCls}">${sign}${chg.toFixed(1)}%</div>
+                <div class="scr-stack">
+                  <div class="scr-mini">NT: <strong>${fmtValRp(ev.txVal)}</strong></div>
+                  <div class="scr-mini">RVOL: <strong>${s.rvol ?? "-"}x</strong></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="scr-right">
@@ -1741,10 +2143,10 @@
       const reasonsHtml = ev.reasons.map((r) => `<li>${r}</li>`).join("");
       document.getElementById("resNotes").innerHTML = `<strong>Alasan Analisis (${selectedMode}):</strong><ul>${reasonsHtml}</ul>`;
 
-      document.getElementById("entry").value = ev.entry;
-      document.getElementById("sl").value = ev.sl;
-      document.getElementById("tp1").value = ev.tp1;
-      document.getElementById("tp2").value = ev.tp2;
+      setMoneyInput("entry", ev.entry);
+      setMoneyInput("sl", ev.sl);
+      setMoneyInput("tp1", ev.tp1);
+      setMoneyInput("tp2", ev.tp2);
       hitungPlan();
 
       sec.classList.remove("hidden");
@@ -1752,12 +2154,12 @@
     }
 
     function hitungPlan() {
-      const modal = Number(document.getElementById("modal").value);
-      const riskPct = Number(document.getElementById("riskPct").value);
-      const entry = Number(document.getElementById("entry").value);
-      const sl = Number(document.getElementById("sl").value);
-      const tp1 = Number(document.getElementById("tp1").value);
-      const tp2 = Number(document.getElementById("tp2").value);
+      const modal = parseIdNum(document.getElementById("modal").value);
+      const riskPct = Number(String(document.getElementById("riskPct").value).replace(",", "."));
+      const entry = parseIdNum(document.getElementById("entry").value);
+      const sl = parseIdNum(document.getElementById("sl").value);
+      const tp1 = parseIdNum(document.getElementById("tp1").value);
+      const tp2 = parseIdNum(document.getElementById("tp2").value);
 
       const warn = document.getElementById("planWarn");
       const res = document.getElementById("planResult");
@@ -1785,19 +2187,20 @@
         return;
       }
 
-      const maxRiskRp = modal * (riskPct / 100);
-      const riskPerShare = entry - sl;
-      const riskPerLot = riskPerShare * 100;
-      const rawLot = Math.floor(maxRiskRp / riskPerLot);
-      const maxLotByModal = Math.floor(modal / (entry * 100));
-      const finalLot = Math.min(rawLot, maxLotByModal);
-      const shares = finalLot * 100;
-      const buyValue = shares * entry;
-      const cashLeft = Math.max(0, modal - buyValue);
-
       const FEE_BUY = 0.0015;  // estimasi umum 0,15%
       const FEE_SELL = 0.0025; // estimasi umum 0,25%
+      const maxRiskRp = modal * (riskPct / 100);
+      const riskPerShare = entry - sl;
+      const estFeePerShareAtSL = entry * FEE_BUY + sl * FEE_SELL;
+      const totalRiskPerLot = (riskPerShare + estFeePerShareAtSL) * 100;
+      const riskPerLot = riskPerShare * 100;
+      const rawLot = Math.floor(maxRiskRp / totalRiskPerLot);
+      const maxLotByModal = Math.floor(modal / (entry * 100 * (1 + FEE_BUY)));
+      const finalLot = Math.max(0, Math.min(rawLot, maxLotByModal));
+      const shares = finalLot * 100;
+      const buyValue = shares * entry;
       const buyFee = buyValue * FEE_BUY;
+      const cashLeft = Math.max(0, modal - buyValue - buyFee);
 
       document.getElementById("outLot").textContent = finalLot + " lot";
       document.getElementById("outValue").textContent = rupiah(buyValue);
@@ -1811,8 +2214,8 @@
         const slPctEntry = ((sl - entry) / entry) * 100;
         const slPctModal = (slNet / modal) * 100;
         document.getElementById("outSLLoss").textContent = "-" + rupiah(Math.abs(slNet));
-        document.getElementById("outSLPct").textContent = `${slPctEntry.toFixed(1)}% (${slPctModal.toFixed(1)}% modal)`;
-        document.getElementById("outSLSub").textContent = `SL ${sl} • Kotor -${rupiah(Math.abs(slGross))} (bersih est. fee)`;
+        document.getElementById("outSLPct").textContent = `${slPctEntry.toFixed(1)}% dari entry • ${slPctModal.toFixed(1)}% modal`;
+        document.getElementById("outSLSub").textContent = `SL ${fmtInt(sl)} • Kotor -${rupiah(Math.abs(slGross))}`;
 
         if (tp1 > entry) {
           const tp1Gross = (tp1 - entry) * shares;
@@ -1821,7 +2224,7 @@
           const rr1 = ((tp1 - entry) / riskPerShare).toFixed(2) + "x";
           document.getElementById("outTP1Profit").textContent = (tp1Net >= 0 ? "+" : "-") + rupiah(Math.abs(tp1Net));
           document.getElementById("outTP1Pct").textContent = `+${tp1Pct.toFixed(1)}% dari entry`;
-          document.getElementById("outTP1Sub").textContent = `TP1 ${tp1} • R/R ${rr1} • Kotor +${rupiah(tp1Gross)}`;
+          document.getElementById("outTP1Sub").textContent = `TP1 ${fmtInt(tp1)} • R/R ${rr1} • Kotor +${rupiah(tp1Gross)}`;
         } else {
           document.getElementById("outTP1Profit").textContent = "-";
           document.getElementById("outTP1Pct").textContent = "Isi > harga entry";
@@ -1835,7 +2238,7 @@
           const rr2 = ((tp2 - entry) / riskPerShare).toFixed(2) + "x";
           document.getElementById("outTP2Profit").textContent = (tp2Net >= 0 ? "+" : "-") + rupiah(Math.abs(tp2Net));
           document.getElementById("outTP2Pct").textContent = `+${tp2Pct.toFixed(1)}% dari entry`;
-          document.getElementById("outTP2Sub").textContent = `TP2 ${tp2} • R/R ${rr2} • Kotor +${rupiah(tp2Gross)}`;
+          document.getElementById("outTP2Sub").textContent = `TP2 ${fmtInt(tp2)} • R/R ${rr2} • Kotor +${rupiah(tp2Gross)}`;
         } else {
           document.getElementById("outTP2Profit").textContent = "-";
           document.getElementById("outTP2Pct").textContent = "Isi > harga entry";
@@ -1870,10 +2273,10 @@
       res.classList.remove("hidden");
 
       const invalidTicks = [];
-      if (!isValidTick(entry)) invalidTicks.push(`Entry ${entry} → ${snapTick(entry, "nearest")}`);
-      if (!isValidTick(sl)) invalidTicks.push(`SL ${sl} → ${snapTick(sl, "down")}`);
-      if (tp1 > 0 && !isValidTick(tp1)) invalidTicks.push(`TP1 ${tp1} → ${snapTick(tp1, "up")}`);
-      if (tp2 > 0 && !isValidTick(tp2)) invalidTicks.push(`TP2 ${tp2} → ${snapTick(tp2, "up")}`);
+      if (!isValidTick(entry)) invalidTicks.push(`Entry ${fmtInt(entry)} → ${fmtInt(snapTick(entry, "nearest"))}`);
+      if (!isValidTick(sl)) invalidTicks.push(`SL ${fmtInt(sl)} → ${fmtInt(snapTick(sl, "down"))}`);
+      if (tp1 > 0 && !isValidTick(tp1)) invalidTicks.push(`TP1 ${fmtInt(tp1)} → ${fmtInt(snapTick(tp1, "up"))}`);
+      if (tp2 > 0 && !isValidTick(tp2)) invalidTicks.push(`TP2 ${fmtInt(tp2)} → ${fmtInt(snapTick(tp2, "up"))}`);
 
       if (finalLot === 0) {
         warn.textContent = "Risiko per lot melebihi batas risiko modal. Kurangi jarak SL atau sesuaikan modal.";
@@ -1887,6 +2290,7 @@
     updateMarketClock();
     setInterval(updateMarketClock, 1000);
     loadData();
+    loadBacktest();
   </script>
 </body>
 </html>
