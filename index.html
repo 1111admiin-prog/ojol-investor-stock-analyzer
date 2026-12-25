@@ -116,7 +116,7 @@
       font-weight: 700;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input {
+    input, select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
@@ -126,7 +126,7 @@
       font-size: 15px;
       margin-bottom: 12px;
     }
-    input:focus { outline: none; border-color: var(--gold); }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .mode-btn {
@@ -168,6 +168,19 @@
       cursor: pointer;
     }
     .btn-primary:active { opacity: 0.88; }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:active { border-color: var(--gold); color: var(--gold-soft); }
+    .btn-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 2px; }
     .note {
       font-size: 12px;
       color: #cde0d8;
@@ -200,15 +213,58 @@
     .verdict-box.wait { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.09); }
     .verdict-box.skip { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.09); }
     .verdict-title { font-size: 19px; font-weight: 800; }
+    .score-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .score-pill {
       display: inline-block;
-      margin-top: 6px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       background: rgba(255,255,255,0.08);
       color: var(--text);
+    }
+    .score-pill.flow-pos {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .score-pill.flow-neg {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+    .score-pill.flow-neu {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--yellow);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .flow-bar-wrap { margin-top: 10px; }
+    .flow-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .flow-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(248, 113, 113, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .flow-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+    .sub-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
     }
     .green { color: var(--green); }
     .red { color: var(--red); }
@@ -229,7 +285,7 @@
   <header>
     <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
     <div class="brand">OJOL <span>INVESTOR</span></div>
-    <div class="subtitle">Stock Analyzer • Ikhtiar, Disiplin & Berkah</div>
+    <div class="subtitle">Stock Analyzer v0.7 • Ikhtiar, Disiplin & Berkah</div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
   </header>
 
@@ -284,7 +340,10 @@
       <div id="verdictBox" class="verdict-box">
         <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
         <div id="verdictTitle" class="verdict-title">-</div>
-        <span id="verdictScore" class="score-pill">Skor: -/100</span>
+        <div class="score-row">
+          <span id="verdictScore" class="score-pill">Skor: -/100</span>
+          <span id="verdictFlowPill" class="score-pill hidden">Flow: -</span>
+        </div>
         <div id="verdictSub" style="font-size:12px; color:#e6f2ed; margin-top:8px;">-</div>
       </div>
 
@@ -298,13 +357,74 @@
       </div>
 
       <div id="resNotes" class="note"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Cek Live Orderbook & Trade Flow (Opsional)</h2>
+      <div class="sub-hint">
+        Salin cepat dari Stockbit/sekuritas (Rp0, aman tanpa login API). Kosongkan jika hanya ingin skor teknikal harian.
+      </div>
+      <div class="row">
+        <div>
+          <label for="flowBid">Total Bid (Lot)</label>
+          <input id="flowBid" type="number" inputmode="decimal" placeholder="contoh: 125000" />
+        </div>
+        <div>
+          <label for="flowOffer">Total Offer (Lot)</label>
+          <input id="flowOffer" type="number" inputmode="decimal" placeholder="contoh: 80000" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="flowHaka">Vol. HAKA / Buy (Lot)</label>
+          <input id="flowHaka" type="number" inputmode="decimal" placeholder="contoh: 65000" />
+        </div>
+        <div>
+          <label for="flowHaki">Vol. HAKI / Sell (Lot)</label>
+          <input id="flowHaki" type="number" inputmode="decimal" placeholder="contoh: 32000" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="flowLivePrice">Harga Live (opsional)</label>
+          <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
+        </div>
+        <div>
+          <label for="flowBroker">Indikasi Broker / Asing</label>
+          <select id="flowBroker">
+            <option value="neutral">Netral / Belum dicek</option>
+            <option value="acc">Indikasi Net Buy / Akum</option>
+            <option value="dist">Indikasi Net Sell / Dist</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="terapkanFlow()">Gabungkan ke Analisis</button>
+        <button type="button" class="btn-secondary" onclick="resetFlow()">Reset</button>
+      </div>
+
+      <div id="flowSummary" class="hidden">
+        <div class="result-grid">
+          <div class="stat"><div class="k">Bid / Offer Ratio</div><div class="v" id="outBORatio">-</div></div>
+          <div class="stat"><div class="k">Penyesuaian Skor</div><div class="v" id="outFlowAdj">-</div></div>
+        </div>
+        <div id="flowBarWrap" class="flow-bar-wrap hidden">
+          <div class="flow-bar-labels">
+            <span class="green" id="outHakaPct">HAKA 50%</span>
+            <span class="red" id="outHakiPct">HAKI 50%</span>
+          </div>
+          <div class="flow-bar"><div id="flowBarFill" class="flow-bar-fill"></div></div>
+        </div>
+        <div id="flowNote" class="note"></div>
+      </div>
+
       <div class="note" style="border-left-color:var(--red);">
-        <strong>Broker Summary / Running Trade / Order Book:</strong> Belum tersedia. Skor hanya mengukur teknikal harian — tetap ikhtiar & jangan serakah.
+        <strong>Pengingat jujur:</strong> Bid tebal, HAKA tinggi, atau broker net buy adalah <em>indikasi</em>, bukan kepastian bandar akumulasi. Tetap waspada <em>fake bid</em> dan disiplin SL.
       </div>
     </div>
 
     <div class="card">
-      <h2>3. Indikator Teknikal (Harian)</h2>
+      <h2>4. Indikator Teknikal (Harian)</h2>
       <div class="result-grid">
         <div class="stat"><div class="k">MA5 / MA20</div><div class="v" id="indMA">-</div></div>
         <div class="stat"><div class="k">EMA9 / EMA20</div><div class="v" id="indEMA">-</div></div>
@@ -317,35 +437,35 @@
   </section>
 
   <section class="card">
-    <h2>4. Kalkulator Trading Plan (Jaga Amanah Modal)</h2>
+    <h2>5. Kalkulator Trading Plan (Jaga Amanah Modal)</h2>
     <div class="row">
       <div>
         <label for="modal">Modal Trading (Rp)</label>
-        <input id="modal" type="number" value="1000000" />
+        <input id="modal" type="number" inputmode="numeric" value="1000000" />
       </div>
       <div>
         <label for="riskPct">Batas Risiko (%)</label>
-        <input id="riskPct" type="number" step="0.5" value="2" />
+        <input id="riskPct" type="number" inputmode="decimal" step="0.5" value="2" />
       </div>
     </div>
     <div class="row">
       <div>
         <label for="entry">Harga Entry</label>
-        <input id="entry" type="number" placeholder="Otomatis terisi / manual" />
+        <input id="entry" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
       </div>
       <div>
         <label for="sl">Stop Loss (SL)</label>
-        <input id="sl" type="number" placeholder="Otomatis terisi / manual" />
+        <input id="sl" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
       </div>
     </div>
     <div class="row">
       <div>
         <label for="tp1">Target Profit 1 (TP1)</label>
-        <input id="tp1" type="number" placeholder="Otomatis terisi / manual" />
+        <input id="tp1" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
       </div>
       <div>
         <label for="tp2">Target Profit 2 (TP2)</label>
-        <input id="tp2" type="number" placeholder="Otomatis terisi / manual" />
+        <input id="tp2" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
       </div>
     </div>
     <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Posisi & Risk/Reward</button>
@@ -362,7 +482,8 @@
   <footer>
     <div class="doa">Alhamdulillah atas setiap hasil • InsyaAllah berkah.</div>
     Jaga niat, jaga shalat, jaga risiko. Rezeki tidak akan tertukar.<br />
-    Data harian Yahoo Finance (.JK) • Bukan ajakan membeli atau menjual saham.
+    Data harian Yahoo Finance (.JK) • Input Orderbook & Trade Flow bersifat manual opsional.<br />
+    Bukan ajakan membeli atau menjual saham.
   </footer>
 
   <script>
@@ -389,6 +510,7 @@
     let selectedMode = "Swing (2–10 Hari)";
     let db = null;
     let currentTicker = null;
+    const flowByTicker = {};
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -417,9 +539,161 @@
       return String(v);
     }
 
-    function evaluateByMode(s, mode) {
+    function parseOptNum(id) {
+      const raw = document.getElementById(id).value.trim();
+      if (!raw) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function syncFlowInputs(ticker) {
+      const saved = flowByTicker[ticker] || {};
+      document.getElementById("flowBid").value = saved.bid ?? "";
+      document.getElementById("flowOffer").value = saved.offer ?? "";
+      document.getElementById("flowHaka").value = saved.haka ?? "";
+      document.getElementById("flowHaki").value = saved.haki ?? "";
+      document.getElementById("flowLivePrice").value = saved.livePrice ?? "";
+      document.getElementById("flowBroker").value = saved.broker || "neutral";
+    }
+
+    function evaluateFlow(flow) {
+      if (!flow) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+
+      const { bid, offer, haka, haki, broker } = flow;
+      let hasAny = false;
+      let adj = 0;
+      const reasons = [];
+      let boRatio = null;
+      let hakaPct = null;
+      let hakiPct = null;
+
+      if (bid !== null && offer !== null && offer > 0) {
+        hasAny = true;
+        boRatio = bid / offer;
+        if (boRatio >= 1.5) {
+          adj += 6;
+          reasons.push(`Orderbook: Bid tebal (${boRatio.toFixed(2)}x Offer) — indikasi dukungan beli, tetap waspadai fake bid.`);
+        } else if (boRatio >= 1.15) {
+          adj += 3;
+          reasons.push(`Orderbook: Bid sedikit lebih unggul (${boRatio.toFixed(2)}x Offer).`);
+        } else if (boRatio <= 0.65) {
+          adj -= 6;
+          reasons.push(`Orderbook: Offer tebal (${boRatio.toFixed(2)}x Offer) — indikasi tekanan jual/tahanan di atas.`);
+        } else if (boRatio <= 0.85) {
+          adj -= 3;
+          reasons.push(`Orderbook: Offer sedikit lebih besar (${boRatio.toFixed(2)}x Offer).`);
+        } else {
+          reasons.push(`Orderbook: Bid dan Offer relatif seimbang (${boRatio.toFixed(2)}x).`);
+        }
+      }
+
+      if (haka !== null && haki !== null && (haka + haki) > 0) {
+        hasAny = true;
+        hakaPct = (haka / (haka + haki)) * 100;
+        hakiPct = 100 - hakaPct;
+        if (hakaPct >= 65) {
+          adj += 10;
+          reasons.push(`Trade Flow: Dominan HAKA (${hakaPct.toFixed(0)}%) — indikasi dorongan beli agresif.`);
+        } else if (hakaPct >= 55) {
+          adj += 5;
+          reasons.push(`Trade Flow: HAKA unggul ringan (${hakaPct.toFixed(0)}%).`);
+        } else if (hakaPct <= 35) {
+          adj -= 10;
+          reasons.push(`Trade Flow: Dominan HAKI (${hakiPct.toFixed(0)}%) — indikasi distribusi/tekanan jual agresif.`);
+        } else if (hakaPct <= 45) {
+          adj -= 5;
+          reasons.push(`Trade Flow: HAKI unggul ringan (${hakiPct.toFixed(0)}%).`);
+        } else {
+          reasons.push(`Trade Flow: HAKA (${hakaPct.toFixed(0)}%) vs HAKI (${hakiPct.toFixed(0)}%) relatif seimbang.`);
+        }
+      }
+
+      if (broker === "acc") {
+        hasAny = true;
+        adj += 4;
+        reasons.push("Broker/Asing: Indikasi awal Net Buy / akumulasi (bukan kepastian).");
+      } else if (broker === "dist") {
+        hasAny = true;
+        adj -= 4;
+        reasons.push("Broker/Asing: Indikasi awal Net Sell / distribusi.");
+      }
+
+      if (!hasAny) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+
+      adj = Math.max(-20, Math.min(20, adj));
+      const sign = adj > 0 ? "+" : "";
+      const badgeCls = adj >= 5 ? "flow-pos" : adj <= -5 ? "flow-neg" : "flow-neu";
+      const badgeText = `Flow: ${sign}${adj}`;
+      return { active: true, adj, boRatio, hakaPct, hakiPct, reasons, badgeText, badgeCls };
+    }
+
+    function renderFlowSummary(fe, livePriceUsed, closeDaily) {
+      const wrap = document.getElementById("flowSummary");
+      if (!fe.active && !livePriceUsed) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+
+      const boEl = document.getElementById("outBORatio");
+      if (fe.boRatio !== null) {
+        boEl.textContent = fe.boRatio.toFixed(2) + "x";
+        boEl.className = "v " + (fe.boRatio >= 1.15 ? "green" : fe.boRatio <= 0.85 ? "red" : "yellow");
+      } else {
+        boEl.textContent = "-";
+        boEl.className = "v";
+      }
+
+      const adjEl = document.getElementById("outFlowAdj");
+      const sign = fe.adj > 0 ? "+" : "";
+      adjEl.textContent = fe.active ? `${sign}${fe.adj} poin` : "Harga live";
+      adjEl.className = "v " + (fe.adj >= 5 ? "green" : fe.adj <= -5 ? "red" : "yellow");
+
+      const barWrap = document.getElementById("flowBarWrap");
+      if (fe.hakaPct !== null) {
+        barWrap.classList.remove("hidden");
+        document.getElementById("outHakaPct").textContent = `HAKA ${fe.hakaPct.toFixed(0)}%`;
+        document.getElementById("outHakiPct").textContent = `HAKI ${fe.hakiPct.toFixed(0)}%`;
+        document.getElementById("flowBarFill").style.width = `${fe.hakaPct.toFixed(1)}%`;
+      } else {
+        barWrap.classList.add("hidden");
+      }
+
+      const notes = [...fe.reasons];
+      if (livePriceUsed) {
+        notes.push(`Harga live ${livePriceUsed} dipakai untuk menghitung ulang Entry/SL/TP (menggantikan close harian ${closeDaily}).`);
+      }
+      const statusLabel = fe.adj >= 8 ? "Indikasi Beli Kuat" : fe.adj >= 3 ? "Indikasi Positif Ringan" : fe.adj <= -8 ? "Indikasi Jual Kuat" : fe.adj <= -3 ? "Indikasi Negatif Ringan" : "Netral / Campuran";
+      document.getElementById("flowNote").innerHTML = `<strong>${fe.active ? statusLabel : "Pembaruan Harga Live"}:</strong><ul>${notes.map((r) => `<li>${r}</li>`).join("")}</ul>`;
+    }
+
+    function terapkanFlow() {
+      if (!currentTicker) {
+        alert("Analisa kode emiten terlebih dahulu.");
+        return;
+      }
+      flowByTicker[currentTicker] = {
+        bid: parseOptNum("flowBid"),
+        offer: parseOptNum("flowOffer"),
+        haka: parseOptNum("flowHaka"),
+        haki: parseOptNum("flowHaki"),
+        livePrice: parseOptNum("flowLivePrice"),
+        broker: document.getElementById("flowBroker").value
+      };
+      analisaSaham();
+      document.getElementById("verdictHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetFlow() {
+      if (currentTicker) delete flowByTicker[currentTicker];
+      syncFlowInputs(currentTicker);
+      if (currentTicker) analisaSaham();
+    }
+
+    function evaluateByMode(s, mode, flow) {
       const i = s.indicators || {};
-      const close = s.close;
+      const livePrice = flow && flow.livePrice && flow.livePrice > 0 ? flow.livePrice : null;
+      const close = livePrice || s.close;
       const ma5 = i.ma5;
       const ma20 = i.ma20;
       const rsi = i.rsi14;
@@ -429,27 +703,27 @@
       const bbUp = i.bb_upper;
       const bbMid = i.bb_middle;
 
-      let score = 0;
+      let techScore = 0;
       const reasons = [];
       let entry, sl, tp1, tp2, invText;
       let overextended = false;
 
       if (mode === "Scalping") {
-        if (rvol !== null && rvol >= 2.5) { score += 35; reasons.push(`Volume meledak (${rvol}x MA20) — ramai untuk keluar-masuk cepat.`); }
-        else if (rvol !== null && rvol >= 1.5) { score += 26; reasons.push(`Volume cukup ramai (${rvol}x MA20).`); }
-        else if (rvol !== null && rvol >= 1.0) { score += 14; reasons.push(`Volume rata-rata (${rvol}x MA20) — agak pas-pasan buat scalping.`); }
-        else { score += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20) — risiko susah jual/slippage.`); }
+        if (rvol !== null && rvol >= 2.5) { techScore += 35; reasons.push(`Volume meledak (${rvol}x MA20) — ramai untuk keluar-masuk cepat.`); }
+        else if (rvol !== null && rvol >= 1.5) { techScore += 26; reasons.push(`Volume cukup ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.0) { techScore += 14; reasons.push(`Volume rata-rata (${rvol}x MA20) — agak pas-pasan buat scalping.`); }
+        else { techScore += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20) — risiko susah jual/slippage.`); }
 
-        if (atrPct >= 3.5) { score += 25; reasons.push(`Volatilitas tinggi (ATR ${atrPct.toFixed(1)}%) — ruang gerak cukup lebar.`); }
-        else if (atrPct >= 2.0) { score += 18; reasons.push(`Volatilitas sedang (ATR ${atrPct.toFixed(1)}%).`); }
-        else { score += 5; reasons.push(`Volatilitas sempit (ATR ${atrPct.toFixed(1)}%) — kurang ideal buat scalping.`); }
+        if (atrPct >= 3.5) { techScore += 25; reasons.push(`Volatilitas tinggi (ATR ${atrPct.toFixed(1)}%) — ruang gerak cukup lebar.`); }
+        else if (atrPct >= 2.0) { techScore += 18; reasons.push(`Volatilitas sedang (ATR ${atrPct.toFixed(1)}%).`); }
+        else { techScore += 5; reasons.push(`Volatilitas sempit (ATR ${atrPct.toFixed(1)}%) — kurang ideal buat scalping.`); }
 
-        if (ma5 && close > ma5) { score += 20; reasons.push("Harga di atas MA5 (momentum cepat positif)."); }
-        else { score += 4; reasons.push("Harga di bawah MA5 (momentum cepat lemah)."); }
+        if (ma5 && close > ma5) { techScore += 20; reasons.push("Harga di atas MA5 (momentum cepat positif)."); }
+        else { techScore += 4; reasons.push("Harga di bawah MA5 (momentum cepat lemah)."); }
 
-        if (rsi !== null && rsi >= 50 && rsi <= 72) { score += 20; reasons.push(`RSI ${rsi} aktif mendukung dorongan beli.`); }
-        else if (rsi !== null && rsi > 72) { score += 8; overextended = true; reasons.push(`RSI ${rsi} sangat panas — rawan bantingan cepat.`); }
-        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} masih kurang bertenaga.`); }
+        if (rsi !== null && rsi >= 50 && rsi <= 72) { techScore += 20; reasons.push(`RSI ${rsi} aktif mendukung dorongan beli.`); }
+        else if (rsi !== null && rsi > 72) { techScore += 8; overextended = true; reasons.push(`RSI ${rsi} sangat panas — rawan bantingan cepat.`); }
+        else { techScore += 8; reasons.push(`RSI ${rsi ?? "-"} masih kurang bertenaga.`); }
 
         entry = close;
         const risk = Math.max(1, Math.round(atr * 0.6));
@@ -458,21 +732,21 @@
         tp2 = Math.round(entry + risk * 2.0);
         invText = `Cut loss ketat jika turun < ${sl}`;
       } else if (mode === "Intraday") {
-        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Momentum intraday kuat: harga > MA5 > MA20."); }
-        else if (ma20 && close > ma20) { score += 20; reasons.push("Harga bertahan di atas MA20."); }
-        else { score += 4; reasons.push("Harga di bawah MA20 (tekanan jual masih dominan)."); }
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { techScore += 30; reasons.push("Momentum intraday kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { techScore += 20; reasons.push("Harga bertahan di atas MA20."); }
+        else { techScore += 4; reasons.push("Harga di bawah MA20 (tekanan jual masih dominan)."); }
 
-        if (rvol !== null && rvol >= 1.8) { score += 25; reasons.push(`Volume kuat (${rvol}x MA20).`); }
-        else if (rvol !== null && rvol >= 1.2) { score += 18; reasons.push(`Volume di atas rata-rata (${rvol}x MA20).`); }
-        else { score += 6; reasons.push(`Volume kurang mendukung (${rvol ?? "-"}x MA20).`); }
+        if (rvol !== null && rvol >= 1.8) { techScore += 25; reasons.push(`Volume kuat (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.2) { techScore += 18; reasons.push(`Volume di atas rata-rata (${rvol}x MA20).`); }
+        else { techScore += 6; reasons.push(`Volume kurang mendukung (${rvol ?? "-"}x MA20).`); }
 
-        if (rsi !== null && rsi >= 48 && rsi <= 70) { score += 25; reasons.push(`RSI ${rsi} ideal untuk trading harian.`); }
-        else if (rsi !== null && rsi > 70) { score += 10; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — hati-hati profit taking.`); }
-        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} masih lemah.`); }
+        if (rsi !== null && rsi >= 48 && rsi <= 70) { techScore += 25; reasons.push(`RSI ${rsi} ideal untuk trading harian.`); }
+        else if (rsi !== null && rsi > 70) { techScore += 10; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — hati-hati profit taking.`); }
+        else { techScore += 8; reasons.push(`RSI ${rsi ?? "-"} masih lemah.`); }
 
-        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { score += 20; reasons.push("Harga bergerak di jalur atas Bollinger Band."); }
-        else if (bbUp && close > bbUp) { score += 8; overextended = true; reasons.push("Harga di luar Bollinger Upper — rawan balik arah."); }
-        else { score += 8; reasons.push("Harga di bawah garis tengah Bollinger Band."); }
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { techScore += 20; reasons.push("Harga bergerak di jalur atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { techScore += 8; overextended = true; reasons.push("Harga di luar Bollinger Upper — rawan balik arah."); }
+        else { techScore += 8; reasons.push("Harga di bawah garis tengah Bollinger Band."); }
 
         entry = Math.round(Math.min(close, close > ma5 && ma5 ? Math.round((close + ma5) / 2) : close));
         const risk = Math.max(1, Math.round(atr * 1.0));
@@ -481,60 +755,67 @@
         tp2 = Math.round(entry + risk * 2.2);
         invText = `Batal jika breakdown < ${sl}`;
       } else {
-        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Tren swing kuat: harga > MA5 > MA20."); }
-        else if (ma20 && close > ma20) { score += 20; reasons.push("Tren mulai pulih: harga di atas MA20."); }
-        else if (ma5 && ma20 && ma5 > ma20) { score += 12; reasons.push("MA5 di atas MA20, harga sedang pullback."); }
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { techScore += 30; reasons.push("Tren swing kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { techScore += 20; reasons.push("Tren mulai pulih: harga di atas MA20."); }
+        else if (ma5 && ma20 && ma5 > ma20) { techScore += 12; reasons.push("MA5 di atas MA20, harga sedang pullback."); }
         else { reasons.push("Tren lemah: harga di bawah MA20."); }
 
-        if (rvol !== null && rvol >= 2.0) { score += 25; reasons.push(`Volume sangat ramai (${rvol}x MA20).`); }
-        else if (rvol !== null && rvol >= 1.2) { score += 18; reasons.push(`Volume mendukung (${rvol}x MA20).`); }
-        else if (rvol !== null && rvol >= 0.8) { score += 10; reasons.push(`Volume normal (${rvol}x MA20).`); }
-        else { score += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20).`); }
+        if (rvol !== null && rvol >= 2.0) { techScore += 25; reasons.push(`Volume sangat ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.2) { techScore += 18; reasons.push(`Volume mendukung (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 0.8) { techScore += 10; reasons.push(`Volume normal (${rvol}x MA20).`); }
+        else { techScore += 3; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20).`); }
 
-        if (rsi !== null && rsi >= 50 && rsi <= 68) { score += 25; reasons.push(`RSI ${rsi} sehat (momentum naik, belum panas).`); }
-        else if (rsi !== null && rsi >= 40 && rsi < 50) { score += 16; reasons.push(`RSI ${rsi} netral cenderung menguat.`); }
-        else if (rsi !== null && rsi > 68 && rsi < 75) { score += 12; overextended = true; reasons.push(`RSI ${rsi} mulai panas — rawan koreksi.`); }
-        else if (rsi !== null && rsi >= 75) { score += 5; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — jangan kejar harga.`); }
-        else { score += 8; reasons.push(`RSI ${rsi ?? "-"} lemah, tunggu konfirmasi reversal.`); }
+        if (rsi !== null && rsi >= 50 && rsi <= 68) { techScore += 25; reasons.push(`RSI ${rsi} sehat (momentum naik, belum panas).`); }
+        else if (rsi !== null && rsi >= 40 && rsi < 50) { techScore += 16; reasons.push(`RSI ${rsi} netral cenderung menguat.`); }
+        else if (rsi !== null && rsi > 68 && rsi < 75) { techScore += 12; overextended = true; reasons.push(`RSI ${rsi} mulai panas — rawan koreksi.`); }
+        else if (rsi !== null && rsi >= 75) { techScore += 5; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — jangan kejar harga.`); }
+        else { techScore += 8; reasons.push(`RSI ${rsi ?? "-"} lemah, tunggu konfirmasi reversal.`); }
 
-        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { score += 20; reasons.push("Harga sehat di paruh atas Bollinger Band."); }
-        else if (bbUp && close > bbUp) { score += 6; overextended = true; reasons.push("Penutupan di luar Bollinger Upper — rawan pullback."); }
-        else { score += 10; reasons.push("Harga masih di paruh bawah Bollinger Band."); }
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { techScore += 20; reasons.push("Harga sehat di paruh atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { techScore += 6; overextended = true; reasons.push("Penutupan di luar Bollinger Upper — rawan pullback."); }
+        else { techScore += 10; reasons.push("Harga masih di paruh bawah Bollinger Band."); }
 
         const p = s.plan_swing || {};
-        entry = p.entry || close;
-        sl = p.sl || Math.max(1, Math.round(entry - atr * 1.5));
+        entry = livePrice || p.entry || close;
+        sl = livePrice ? Math.max(1, Math.round(entry - atr * 1.5)) : (p.sl || Math.max(1, Math.round(entry - atr * 1.5)));
         const risk = Math.max(1, entry - sl);
-        tp1 = p.tp1 || Math.round(entry + risk * 1.5);
-        tp2 = p.tp2 || Math.round(entry + risk * 2.5);
+        tp1 = livePrice ? Math.round(entry + risk * 1.5) : (p.tp1 || Math.round(entry + risk * 1.5));
+        tp2 = livePrice ? Math.round(entry + risk * 2.5) : (p.tp2 || Math.round(entry + risk * 2.5));
         invText = `Batal jika close harian < ${sl}`;
       }
 
+      const fe = evaluateFlow(flow);
+      const score = Math.max(0, Math.min(100, techScore + fe.adj));
+
+      if (fe.active) {
+        fe.reasons.forEach((r) => reasons.push(r));
+      } else if (mode !== "Swing (2–10 Hari)") {
+        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Isi kartu #3 di bawah dengan angka live dari sekuritas sebelum entry.");
+      }
+
       let label, cls, summary, showPlan;
-      if (score >= 75 && !overextended) {
+      if (score >= 75 && !overextended && (!fe.active || fe.adj >= -3)) {
         label = "LANJUT / LAYAK ENTRY";
         cls = "go";
-        summary = `Secara teknikal harian cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`;
+        summary = fe.active
+          ? `Skor gabungan teknikal + live flow cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`
+          : `Secara teknikal harian cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`;
         showPlan = true;
       } else if (score >= 55 || (score >= 70 && overextended)) {
         label = "TUNGGU PULLBACK / KONFIRMASI";
         cls = "wait";
         summary = overextended
           ? `Momentum ${mode} kencang tapi harga sudah terlalu panas. Tunggu koreksi sehat ke area entry.`
-          : `Sinyal ${mode} belum kompak. Tunggu konfirmasi volume atau penembusan MA/resistance.`;
+          : `Sinyal ${mode} belum kompak. Tunggu konfirmasi volume, flow HAKA, atau penembusan MA/resistance.`;
         showPlan = true;
       } else {
         label = "SKIP DULU";
         cls = "skip";
-        summary = `Data teknikal harian belum mendukung untuk mode ${mode}. Lebih tenang cari kandidat lain.`;
+        summary = `Skor ${mode} belum mendukung${fe.active && fe.adj < 0 ? " (tekanan jual live flow cukup kuat)" : ""}. Lebih tenang cari kandidat lain.`;
         showPlan = false;
       }
 
-      if (mode !== "Swing (2–10 Hari)") {
-        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Cek bid/offer & running trade real-time di sekuritas sebelum entry.");
-      }
-
-      return { score, label, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
+      return { score, techScore, fe, livePriceUsed: livePrice, label, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
     }
 
     async function loadData() {
@@ -591,16 +872,27 @@
         return;
       }
 
-      currentTicker = ticker;
+      if (currentTicker !== ticker) {
+        currentTicker = ticker;
+        syncFlowInputs(ticker);
+      }
+      const currentFlow = flowByTicker[ticker] || null;
 
       document.getElementById("resTicker").textContent = s.ticker + " (" + s.symbol + ")";
       document.getElementById("resMeta").textContent = `Candle: ${s.date} • ${db.source}`;
-      document.getElementById("resPrice").textContent = s.close;
+      document.getElementById("resPrice").textContent = (currentFlow && currentFlow.livePrice) ? currentFlow.livePrice : s.close;
 
       const chgEl = document.getElementById("resChange");
-      const sign = s.change_pct > 0 ? "+" : "";
-      chgEl.textContent = `${sign}${s.change_pct}%`;
-      chgEl.className = s.change_pct > 0 ? "green" : s.change_pct < 0 ? "red" : "yellow";
+      if (currentFlow && currentFlow.livePrice) {
+        const pctLive = s.close > 0 ? (((currentFlow.livePrice - s.close) / s.close) * 100) : 0;
+        const signL = pctLive > 0 ? "+" : "";
+        chgEl.textContent = `Live vs close: ${signL}${pctLive.toFixed(2)}%`;
+        chgEl.className = pctLive > 0 ? "green" : pctLive < 0 ? "red" : "yellow";
+      } else {
+        const sign = s.change_pct > 0 ? "+" : "";
+        chgEl.textContent = `${sign}${s.change_pct}%`;
+        chgEl.className = s.change_pct > 0 ? "green" : s.change_pct < 0 ? "red" : "yellow";
+      }
 
       document.getElementById("resOHLC").textContent = `O:${s.open} H:${s.high} L:${s.low} C:${s.close}`;
       document.getElementById("resVol").textContent = `${fmtVol(s.volume)} (${s.rvol ?? "-"}x)`;
@@ -615,16 +907,31 @@
       document.getElementById("indBB").textContent = `${i.bb_upper ?? "-"} / ${i.bb_middle ?? "-"} / ${i.bb_lower ?? "-"}`;
       document.getElementById("indBBW").textContent = i.bbw ?? "-";
 
-      const ev = evaluateByMode(s, selectedMode);
+      const ev = evaluateByMode(s, selectedMode, currentFlow);
       const vb = document.getElementById("verdictBox");
       vb.className = "verdict-box " + ev.cls;
       document.getElementById("verdictHeading").textContent = `2. Kesimpulan Mode ${selectedMode}`;
-      document.getElementById("verdictModeLabel").textContent = `Keputusan Teknikal • ${selectedMode}`;
+      document.getElementById("verdictModeLabel").textContent = ev.fe.active
+        ? `Keputusan Gabungan (Teknikal + Live Flow) • ${selectedMode}`
+        : `Keputusan Teknikal • ${selectedMode}`;
       const vt = document.getElementById("verdictTitle");
       vt.textContent = ev.label;
       vt.className = "verdict-title " + (ev.cls === "go" ? "green" : ev.cls === "wait" ? "yellow" : "red");
-      document.getElementById("verdictScore").textContent = `Skor ${selectedMode}: ${ev.score}/100`;
+      document.getElementById("verdictScore").textContent = ev.fe.active
+        ? `Skor Gabungan: ${ev.score}/100 (Tek ${ev.techScore})`
+        : `Skor ${selectedMode}: ${ev.score}/100`;
+
+      const flowPill = document.getElementById("verdictFlowPill");
+      if (ev.fe.active) {
+        flowPill.textContent = ev.fe.badgeText;
+        flowPill.className = "score-pill " + ev.fe.badgeCls;
+      } else {
+        flowPill.classList.add("hidden");
+      }
+
       document.getElementById("verdictSub").textContent = ev.summary;
+
+      renderFlowSummary(ev.fe, ev.livePriceUsed, s.close);
 
       const riskPerShare = Math.max(1, ev.entry - ev.sl);
       const rr1 = ((ev.tp1 - ev.entry) / riskPerShare).toFixed(2) + "x";
