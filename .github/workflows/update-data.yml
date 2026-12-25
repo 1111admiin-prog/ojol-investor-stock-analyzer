@@ -1,9 +1,9 @@
 name: Update BEI Stock Data
 
 on:
-  workflow_dispatch:
   schedule:
     - cron: "0 10 * * 1-5"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,14 +24,16 @@ jobs:
         run: pip install yfinance pandas
 
       - name: Run stock data updater
-        run: python scripts/update_data.py
+        run: |
+          python scripts/update_data.py
+          python scripts/backtest_engine.py
 
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stocks.json
+          git add data/stocks.json data/backtest.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update BEI stock data"
+            git commit -m "Update BEI stock data & backtest"
             git push
           fi
