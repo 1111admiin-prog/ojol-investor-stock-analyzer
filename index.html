@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ojol Investor • Trading dengan Niat & Berkah</title>
+  <title>Ojol Investor • Stock Analyzer v0.8</title>
   <style>
     :root {
       --bg: #051310;
       --bg-soft: #091d18;
       --card: #0c241e;
       --card-2: #123129;
+      --row: #081b16;
       --border: #1d463b;
       --gold: #d4af37;
       --gold-soft: #f0d77b;
       --text: #f3f7f5;
       --muted: #9cb8ae;
       --green: #34d399;
+      --green-bg: #10b981;
       --yellow: #fbbf24;
       --red: #f87171;
     }
@@ -23,46 +25,51 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), transparent 42%),
+        radial-gradient(circle at top center, rgba(212, 175, 55, 0.09), transparent 40%),
         linear-gradient(180deg, #061813 0%, #051310 100%);
       color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
+      line-height: 1.45;
+      padding: 14px 14px 92px;
       max-width: 640px;
       margin: 0 auto;
       min-height: 100vh;
     }
     header {
-      text-align: center;
-      padding: 14px 12px 16px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(18, 49, 41, 0.85), rgba(12, 36, 30, 0.95));
-      margin-bottom: 14px;
-      position: relative;
+      padding: 10px 4px 12px;
+      margin-bottom: 10px;
     }
     .bismillah {
-      font-size: 18px;
+      text-align: center;
+      font-size: 16px;
       color: var(--gold-soft);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       letter-spacing: 0.4px;
     }
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
     .brand {
-      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
     }
     .brand span { color: var(--gold); }
-    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .subtitle { font-size: 11.5px; color: var(--gold-soft); margin-top: 2px; opacity: 0.9; }
     .badge {
       display: inline-block;
-      margin-top: 10px;
-      padding: 4px 11px;
-      font-size: 11px;
+      margin-top: 8px;
+      padding: 3px 10px;
+      font-size: 10.5px;
       font-weight: 600;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(212, 175, 55, 0.13);
       color: var(--gold-soft);
       border: 1px solid rgba(212, 175, 55, 0.35);
     }
@@ -72,11 +79,11 @@
       border-color: rgba(251, 191, 36, 0.35);
     }
     .reminder-card {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(12, 36, 30, 0.95));
-      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.11), rgba(12, 36, 30, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -85,35 +92,165 @@
     .reminder-k {
       font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: var(--gold-soft);
       font-weight: 700;
       margin-bottom: 2px;
     }
-    .reminder-t { font-size: 13px; color: #f8fafc; line-height: 1.45; }
+    .reminder-t { font-size: 12.5px; color: #f8fafc; line-height: 1.4; }
     .reminder-btn {
       flex-shrink: 0;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: 700;
       border-radius: 999px;
       border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(5, 19, 16, 0.65);
+      background: rgba(5, 19, 16, 0.7);
       color: var(--gold-soft);
       cursor: pointer;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.14);
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .card h2 {
-      font-size: 15px;
-      margin-bottom: 10px;
+      font-size: 15.5px;
       color: var(--gold-soft);
+      font-weight: 800;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pill-gold {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
+      color: var(--gold-soft);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .screener-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--row);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .scr-row:active {
+      border-color: var(--gold);
+      background: var(--card-2);
+    }
+    .scr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .scr-rank {
+      width: 22px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .scr-rank.top { color: var(--gold); }
+    .scr-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .scr-title span {
+      color: var(--border);
+      font-weight: 400;
+      margin: 0 4px;
+    }
+    .scr-chg {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .scr-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .scr-score {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      min-width: 54px;
+      text-align: center;
+    }
+    .scr-badge {
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      min-width: 62px;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+    .scr-badge.go { background: #34d399; color: #052218; }
+    .scr-badge.wait { background: #fbbf24; color: #2a1d04; }
+    .scr-badge.skip { background: #f87171; color: #2c0909; }
+    .scr-empty {
+      text-align: center;
+      padding: 18px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select {
@@ -123,28 +260,14 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 15px;
-      margin-bottom: 12px;
+      font-size: 14.5px;
+      margin-bottom: 11px;
     }
     input:focus, select:focus { outline: none; border-color: var(--gold); }
+    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+    .search-row input { margin-bottom: 0; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .mode-btn {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: rgba(212, 175, 55, 0.18);
-      color: var(--gold-soft);
-      border-color: var(--gold);
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
     .chip {
       padding: 5px 10px;
       font-size: 12px;
@@ -158,19 +281,24 @@
     .chip:active { border-color: var(--gold); color: var(--gold-soft); }
     .btn-primary {
       width: 100%;
-      padding: 12px;
+      padding: 11.5px 14px;
       border: none;
       border-radius: 10px;
       background: linear-gradient(135deg, #d4af37, #b89122);
       color: #061813;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-primary:active { opacity: 0.88; }
+    .btn-inline {
+      width: auto;
+      padding: 11px 16px;
+      white-space: nowrap;
+    }
     .btn-secondary {
       width: 100%;
-      padding: 12px;
+      padding: 11.5px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
@@ -192,7 +320,7 @@
     }
     .note ul { padding-left: 16px; margin-top: 4px; }
     .note li { margin-bottom: 4px; }
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
     .stat {
       background: var(--bg-soft);
       border: 1px solid var(--border);
@@ -200,10 +328,10 @@
       padding: 10px;
     }
     .stat .k { font-size: 11px; color: var(--muted); }
-    .stat .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
-    .price-big { font-size: 28px; font-weight: 800; color: #fff; }
+    .stat .v { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
+    .price-big { font-size: 26px; font-weight: 800; color: #fff; }
     .verdict-box {
-      padding: 14px;
+      padding: 13px;
       border-radius: 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -212,7 +340,7 @@
     .verdict-box.go { border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.1); }
     .verdict-box.wait { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.09); }
     .verdict-box.skip { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.09); }
-    .verdict-title { font-size: 19px; font-weight: 800; }
+    .verdict-title { font-size: 18px; font-weight: 800; }
     .score-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .score-pill {
       display: inline-block;
@@ -261,108 +389,184 @@
       transition: width 0.25s ease;
     }
     .sub-hint {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 10px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .green { color: var(--green); }
     .red { color: var(--red); }
     .yellow { color: var(--yellow); }
     .gold { color: var(--gold-soft); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     footer {
       text-align: center;
       font-size: 11px;
       color: var(--muted);
-      padding: 16px 8px 26px;
-      line-height: 1.6;
+      padding: 12px 6px 14px;
+      line-height: 1.55;
     }
-    footer .doa { color: var(--gold-soft); font-weight: 600; margin-bottom: 4px; }
+    footer .doa { color: var(--gold-soft); font-weight: 600; margin-bottom: 3px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      background: rgba(6, 22, 17, 0.97);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn.active { color: var(--gold-soft); }
   </style>
 </head>
 <body>
   <header>
     <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-    <div class="brand">OJOL <span>INVESTOR</span></div>
-    <div class="subtitle">Stock Analyzer v0.7 • Ikhtiar, Disiplin & Berkah</div>
+    <div class="brand-row">
+      <div>
+        <div class="brand">
+          OJOL <span>INVESTOR</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+          </svg>
+        </div>
+        <div class="subtitle">Stock Analyzer v0.8 • Screener Harian</div>
+      </div>
+    </div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
   </header>
 
-  <div class="reminder-card">
-    <div>
-      <div class="reminder-k">Pengingat Hati Trader</div>
-      <div id="reminderText" class="reminder-t">-</div>
-    </div>
-    <button type="button" class="reminder-btn" onclick="nextReminder()">Ganti</button>
+  <div class="modes" aria-label="Mode Trading">
+    <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
+    <button type="button" class="mode-btn active" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
+    <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
   </div>
 
-  <section class="card">
-    <h2>1. Pilih Saham & Mode Trading</h2>
-    <label for="ticker">Ketik Kode Emiten BEI (contoh: ECII, BUVA)</label>
-    <input id="ticker" type="text" placeholder="Ketik kode saham BEI..." maxlength="6" autocapitalize="characters" />
-    <div id="chipList" class="chips"></div>
-
-    <label>Mode Trading (ketuk untuk langsung ubah analisis)</label>
-    <div class="modes">
-      <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
-      <button type="button" class="mode-btn active" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
-      <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
-    </div>
-
-    <button type="button" class="btn-primary" onclick="analisaSaham()">Analisa dengan Bismillah</button>
-    <div id="statusBox" class="note hidden"></div>
-  </section>
-
-  <section id="analysisSection" class="hidden">
+  <!-- TAB: SCREENER -->
+  <main id="tab-screener" class="tab-view">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div class="card-head">
         <div>
-          <div id="resTicker" style="font-size:18px; font-weight:800; color:var(--gold-soft);">-</div>
-          <div id="resMeta" style="font-size:11px; color:var(--muted);">-</div>
+          <h2>Top 10 Screener Harian</h2>
+          <div id="screenerSub" class="card-sub">Berubah otomatis tiap 17.00 WIB • Mode: Swing</div>
         </div>
-        <div style="text-align:right;">
-          <div id="resPrice" class="price-big">-</div>
-          <div id="resChange" style="font-size:13px; font-weight:700;">-</div>
-        </div>
+        <span class="pill-gold">Skor Tertinggi</span>
       </div>
-
-      <div class="result-grid">
-        <div class="stat"><div class="k">OHLC</div><div class="v" id="resOHLC" style="font-size:12px;">-</div></div>
-        <div class="stat"><div class="k">Volume / RVOL</div><div class="v" id="resVol" style="font-size:13px;">-</div></div>
-        <div class="stat"><div class="k">Tren</div><div class="v" id="resTrend" style="font-size:13px;">-</div></div>
-        <div class="stat"><div class="k">Support / Resist (20H)</div><div class="v" id="resSR" style="font-size:13px;">-</div></div>
+      <div id="screenerList" class="screener-list">
+        <div class="scr-empty">Memindai seluruh emiten BEI...</div>
+      </div>
+      <div class="note">
+        <strong>Catatan:</strong> Urutan dihitung otomatis dari data harian Yahoo Finance (.JK). Ketuk salah satu emiten untuk membuka analisa lengkap, Entry/SL/TP, dan cek orderbook live.
       </div>
     </div>
 
-    <div class="card">
-      <h2 id="verdictHeading">2. Kesimpulan Teknikal (Skip / Lanjut)</h2>
-      <div id="verdictBox" class="verdict-box">
-        <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
-        <div id="verdictTitle" class="verdict-title">-</div>
-        <div class="score-row">
-          <span id="verdictScore" class="score-pill">Skor: -/100</span>
-          <span id="verdictFlowPill" class="score-pill hidden">Flow: -</span>
-        </div>
-        <div id="verdictSub" style="font-size:12px; color:#e6f2ed; margin-top:8px;">-</div>
+    <div class="reminder-card">
+      <div>
+        <div class="reminder-k">Pengingat Hati Trader</div>
+        <div id="reminderText" class="reminder-t">-</div>
       </div>
-
-      <div id="planCard" class="result-grid hidden">
-        <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="planEntry">-</div></div>
-        <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="planSL">-</div></div>
-        <div class="stat"><div class="k">Target Profit 1 (TP1)</div><div class="v green" id="planTP1">-</div></div>
-        <div class="stat"><div class="k">Target Profit 2 (TP2)</div><div class="v green" id="planTP2">-</div></div>
-        <div class="stat"><div class="k">Risk / Reward</div><div class="v" id="planRR">-</div></div>
-        <div class="stat"><div class="k">Pembatalan Skenario</div><div class="v yellow" id="planInv" style="font-size:12px;">-</div></div>
-      </div>
-
-      <div id="resNotes" class="note"></div>
+      <button type="button" class="reminder-btn" onclick="nextReminder()">Ganti</button>
     </div>
+  </main>
 
+  <!-- TAB: ANALISIS -->
+  <main id="tab-analisis" class="tab-view hidden">
+    <section class="card">
+      <h2>Cari Emiten BEI</h2>
+      <div class="search-row">
+        <input id="ticker" type="text" placeholder="Ketik kode (contoh: ECII, BUVA)" maxlength="6" autocapitalize="characters" />
+        <button type="button" class="btn-primary btn-inline" onclick="analisaSaham(true)">Analisa</button>
+      </div>
+      <div id="chipList" class="chips"></div>
+      <div id="statusBox" class="note hidden"></div>
+    </section>
+
+    <section id="analysisSection" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <div id="resTicker" style="font-size:18px; font-weight:800; color:var(--gold-soft);">-</div>
+            <div id="resMeta" style="font-size:11px; color:var(--muted);">-</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="resPrice" class="price-big">-</div>
+            <div id="resChange" style="font-size:13px; font-weight:700;">-</div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="stat"><div class="k">OHLC</div><div class="v" id="resOHLC" style="font-size:12px;">-</div></div>
+          <div class="stat"><div class="k">Volume / RVOL</div><div class="v" id="resVol" style="font-size:13px;">-</div></div>
+          <div class="stat"><div class="k">Tren</div><div class="v" id="resTrend" style="font-size:13px;">-</div></div>
+          <div class="stat"><div class="k">Support / Resist (20H)</div><div class="v" id="resSR" style="font-size:13px;">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="verdictHeading">Kesimpulan Teknikal</h2>
+        <div id="verdictBox" class="verdict-box">
+          <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
+          <div id="verdictTitle" class="verdict-title">-</div>
+          <div class="score-row">
+            <span id="verdictScore" class="score-pill">Skor: -/100</span>
+            <span id="verdictFlowPill" class="score-pill hidden">Flow: -</span>
+          </div>
+          <div id="verdictSub" style="font-size:12px; color:#e6f2ed; margin-top:8px;">-</div>
+        </div>
+
+        <div id="planCard" class="result-grid hidden">
+          <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="planEntry">-</div></div>
+          <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="planSL">-</div></div>
+          <div class="stat"><div class="k">Target Profit 1 (TP1)</div><div class="v green" id="planTP1">-</div></div>
+          <div class="stat"><div class="k">Target Profit 2 (TP2)</div><div class="v green" id="planTP2">-</div></div>
+          <div class="stat"><div class="k">Risk / Reward</div><div class="v" id="planRR">-</div></div>
+          <div class="stat"><div class="k">Pembatalan Skenario</div><div class="v yellow" id="planInv" style="font-size:12px;">-</div></div>
+        </div>
+
+        <div id="resNotes" class="note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Indikator Teknikal (Harian)</h2>
+        <div class="result-grid">
+          <div class="stat"><div class="k">MA5 / MA20</div><div class="v" id="indMA">-</div></div>
+          <div class="stat"><div class="k">EMA9 / EMA20</div><div class="v" id="indEMA">-</div></div>
+          <div class="stat"><div class="k">RSI (14)</div><div class="v" id="indRSI">-</div></div>
+          <div class="stat"><div class="k">ATR (14)</div><div class="v" id="indATR">-</div></div>
+          <div class="stat"><div class="k">BB Up / Mid / Low</div><div class="v" id="indBB" style="font-size:12px;">-</div></div>
+          <div class="stat"><div class="k">BBW</div><div class="v" id="indBBW">-</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB: ORDERBOOK & TRADE FLOW -->
+  <main id="tab-orderbook" class="tab-view hidden">
     <div class="card">
-      <h2>3. Cek Live Orderbook & Trade Flow (Opsional)</h2>
-      <div class="sub-hint">
-        Salin cepat dari Stockbit/sekuritas (Rp0, aman tanpa login API). Kosongkan jika hanya ingin skor teknikal harian.
+      <h2>Cek Live Orderbook & Trade Flow</h2>
+      <div id="flowTickerInfo" class="sub-hint">
+        Pilih emiten dari Screener atau Analisis terlebih dahulu, lalu salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).
       </div>
       <div class="row">
         <div>
@@ -390,11 +594,11 @@
           <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
         </div>
         <div>
-          <label for="flowBroker">Indikasi Broker / Asing</label>
+          <label for="flowBroker">Broker / Asing</label>
           <select id="flowBroker">
-            <option value="neutral">Netral / Belum dicek</option>
-            <option value="acc">Indikasi Net Buy / Akum</option>
-            <option value="dist">Indikasi Net Sell / Dist</option>
+            <option value="neutral">Netral</option>
+            <option value="acc">Net Buy / Akum</option>
+            <option value="dist">Net Sell / Dist</option>
           </select>
         </div>
       </div>
@@ -422,69 +626,79 @@
         <strong>Pengingat jujur:</strong> Bid tebal, HAKA tinggi, atau broker net buy adalah <em>indikasi</em>, bukan kepastian bandar akumulasi. Tetap waspada <em>fake bid</em> dan disiplin SL.
       </div>
     </div>
+  </main>
 
-    <div class="card">
-      <h2>4. Indikator Teknikal (Harian)</h2>
-      <div class="result-grid">
-        <div class="stat"><div class="k">MA5 / MA20</div><div class="v" id="indMA">-</div></div>
-        <div class="stat"><div class="k">EMA9 / EMA20</div><div class="v" id="indEMA">-</div></div>
-        <div class="stat"><div class="k">RSI (14)</div><div class="v" id="indRSI">-</div></div>
-        <div class="stat"><div class="k">ATR (14)</div><div class="v" id="indATR">-</div></div>
-        <div class="stat"><div class="k">BB Up / Mid / Low</div><div class="v" id="indBB" style="font-size:12px;">-</div></div>
-        <div class="stat"><div class="k">BBW</div><div class="v" id="indBBW">-</div></div>
+  <!-- TAB: KALKULATOR -->
+  <main id="tab-kalkulator" class="tab-view hidden">
+    <section class="card">
+      <h2>Kalkulator Trading Plan (Amanah Modal)</h2>
+      <div class="sub-hint">Otomatis terisi dari emiten yang dianalisa, atau bisa kamu ubah manual.</div>
+      <div class="row">
+        <div>
+          <label for="modal">Modal Trading (Rp)</label>
+          <input id="modal" type="number" inputmode="numeric" value="1000000" />
+        </div>
+        <div>
+          <label for="riskPct">Batas Risiko (%)</label>
+          <input id="riskPct" type="number" inputmode="decimal" step="0.5" value="2" />
+        </div>
       </div>
-    </div>
-  </section>
+      <div class="row">
+        <div>
+          <label for="entry">Harga Entry</label>
+          <input id="entry" type="number" inputmode="decimal" placeholder="Otomatis / manual" />
+        </div>
+        <div>
+          <label for="sl">Stop Loss (SL)</label>
+          <input id="sl" type="number" inputmode="decimal" placeholder="Otomatis / manual" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="tp1">Target Profit 1 (TP1)</label>
+          <input id="tp1" type="number" inputmode="decimal" placeholder="Otomatis / manual" />
+        </div>
+        <div>
+          <label for="tp2">Target Profit 2 (TP2)</label>
+          <input id="tp2" type="number" inputmode="decimal" placeholder="Otomatis / manual" />
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Posisi & Risk/Reward</button>
 
-  <section class="card">
-    <h2>5. Kalkulator Trading Plan (Jaga Amanah Modal)</h2>
-    <div class="row">
-      <div>
-        <label for="modal">Modal Trading (Rp)</label>
-        <input id="modal" type="number" inputmode="numeric" value="1000000" />
+      <div id="planResult" class="result-grid hidden">
+        <div class="stat"><div class="k">Maks. Risiko</div><div class="v red" id="outRisk">-</div></div>
+        <div class="stat"><div class="k">Rekomendasi Lot</div><div class="v gold" id="outLot">-</div></div>
+        <div class="stat"><div class="k">Nilai Pembelian</div><div class="v" id="outValue">-</div></div>
+        <div class="stat"><div class="k">R/R (TP1 / TP2)</div><div class="v green" id="outRR">-</div></div>
       </div>
-      <div>
-        <label for="riskPct">Batas Risiko (%)</label>
-        <input id="riskPct" type="number" inputmode="decimal" step="0.5" value="2" />
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label for="entry">Harga Entry</label>
-        <input id="entry" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
-      </div>
-      <div>
-        <label for="sl">Stop Loss (SL)</label>
-        <input id="sl" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label for="tp1">Target Profit 1 (TP1)</label>
-        <input id="tp1" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
-      </div>
-      <div>
-        <label for="tp2">Target Profit 2 (TP2)</label>
-        <input id="tp2" type="number" inputmode="decimal" placeholder="Otomatis terisi / manual" />
-      </div>
-    </div>
-    <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Posisi & Risk/Reward</button>
-
-    <div id="planResult" class="result-grid hidden">
-      <div class="stat"><div class="k">Maks. Risiko</div><div class="v red" id="outRisk">-</div></div>
-      <div class="stat"><div class="k">Rekomendasi Lot</div><div class="v gold" id="outLot">-</div></div>
-      <div class="stat"><div class="k">Nilai Pembelian</div><div class="v" id="outValue">-</div></div>
-      <div class="stat"><div class="k">R/R (TP1 / TP2)</div><div class="v green" id="outRR">-</div></div>
-    </div>
-    <div id="planWarn" class="note hidden"></div>
-  </section>
+      <div id="planWarn" class="note hidden"></div>
+    </section>
+  </main>
 
   <footer>
     <div class="doa">Alhamdulillah atas setiap hasil • InsyaAllah berkah.</div>
     Jaga niat, jaga shalat, jaga risiko. Rezeki tidak akan tertukar.<br />
-    Data harian Yahoo Finance (.JK) • Input Orderbook & Trade Flow bersifat manual opsional.<br />
-    Bukan ajakan membeli atau menjual saham.
+    Data harian Yahoo Finance (.JK) • Bukan ajakan membeli atau menjual saham.
   </footer>
+
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="nav-btn active" data-tab="screener">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#061611"/><circle cx="15" cy="12" r="2" fill="#061611"/><circle cx="10" cy="18" r="2" fill="#061611"/></svg>
+      <span>Screener</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="analisis">
+      <svg viewBox="0 0 24 24"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>
+      <span>Analisis</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="orderbook">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+      <span>Orderbook</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="kalkulator">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="9.01" y2="16"/><line x1="15" y1="16" x2="15.01" y2="16"/></svg>
+      <span>Kalkulator</span>
+    </button>
+  </nav>
 
   <script>
     const REMINDERS = [
@@ -508,24 +722,40 @@
 
     const PINNED = ["ECII", "BUVA", "ASPR", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM"];
     let selectedMode = "Swing (2–10 Hari)";
+    let activeTab = "screener";
     let db = null;
     let currentTicker = null;
     const flowByTicker = {};
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         selectedMode = btn.dataset.mode;
+        renderScreener();
         if (currentTicker) {
           document.getElementById("ticker").value = currentTicker;
-          analisaSaham();
+          analisaSaham(false);
         }
       });
     });
 
     document.getElementById("ticker").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") analisaSaham();
+      if (e.key === "Enter") analisaSaham(true);
     });
 
     function rupiah(n) {
@@ -554,6 +784,12 @@
       document.getElementById("flowHaki").value = saved.haki ?? "";
       document.getElementById("flowLivePrice").value = saved.livePrice ?? "";
       document.getElementById("flowBroker").value = saved.broker || "neutral";
+      const info = document.getElementById("flowTickerInfo");
+      if (ticker) {
+        info.innerHTML = `Emiten aktif: <strong class="gold">${ticker}</strong> • Salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).`;
+      } else {
+        info.textContent = "Pilih emiten dari Screener atau Analisis terlebih dahulu, lalu salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).";
+      }
     }
 
     function evaluateFlow(flow) {
@@ -669,7 +905,8 @@
 
     function terapkanFlow() {
       if (!currentTicker) {
-        alert("Analisa kode emiten terlebih dahulu.");
+        alert("Pilih atau analisa kode emiten terlebih dahulu.");
+        switchTab("screener");
         return;
       }
       flowByTicker[currentTicker] = {
@@ -680,14 +917,14 @@
         livePrice: parseOptNum("flowLivePrice"),
         broker: document.getElementById("flowBroker").value
       };
-      analisaSaham();
-      document.getElementById("verdictHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+      analisaSaham(false);
+      switchTab("analisis");
     }
 
     function resetFlow() {
       if (currentTicker) delete flowByTicker[currentTicker];
       syncFlowInputs(currentTicker);
-      if (currentTicker) analisaSaham();
+      if (currentTicker) analisaSaham(false);
     }
 
     function evaluateByMode(s, mode, flow) {
@@ -790,12 +1027,13 @@
       if (fe.active) {
         fe.reasons.forEach((r) => reasons.push(r));
       } else if (mode !== "Swing (2–10 Hari)") {
-        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Isi kartu #3 di bawah dengan angka live dari sekuritas sebelum entry.");
+        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Buka tab Orderbook untuk input angka live sebelum entry.");
       }
 
-      let label, cls, summary, showPlan;
+      let label, shortLabel, cls, summary, showPlan;
       if (score >= 75 && !overextended && (!fe.active || fe.adj >= -3)) {
         label = "LANJUT / LAYAK ENTRY";
+        shortLabel = "LANJUT";
         cls = "go";
         summary = fe.active
           ? `Skor gabungan teknikal + live flow cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`
@@ -803,6 +1041,7 @@
         showPlan = true;
       } else if (score >= 55 || (score >= 70 && overextended)) {
         label = "TUNGGU PULLBACK / KONFIRMASI";
+        shortLabel = "TUNGGU";
         cls = "wait";
         summary = overextended
           ? `Momentum ${mode} kencang tapi harga sudah terlalu panas. Tunggu koreksi sehat ke area entry.`
@@ -810,12 +1049,73 @@
         showPlan = true;
       } else {
         label = "SKIP DULU";
+        shortLabel = "SKIP";
         cls = "skip";
         summary = `Skor ${mode} belum mendukung${fe.active && fe.adj < 0 ? " (tekanan jual live flow cukup kuat)" : ""}. Lebih tenang cari kandidat lain.`;
         showPlan = false;
       }
 
-      return { score, techScore, fe, livePriceUsed: livePrice, label, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
+      return { score, techScore, fe, overextended, livePriceUsed: livePrice, label, shortLabel, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
+    }
+
+    function renderScreener() {
+      const listEl = document.getElementById("screenerList");
+      const subEl = document.getElementById("screenerSub");
+      const shortMode = selectedMode.startsWith("Swing") ? "Swing" : selectedMode;
+      subEl.textContent = `Berubah otomatis tiap 17.00 WIB • Mode: ${shortMode}`;
+
+      if (!db || !db.stocks) {
+        listEl.innerHTML = '<div class="scr-empty">Data belum tersedia.</div>';
+        return;
+      }
+
+      const items = Object.values(db.stocks)
+        .filter((s) => s && s.close > 0 && (s.volume === null || s.volume === undefined || s.volume > 0))
+        .map((s) => {
+          const ev = evaluateByMode(s, selectedMode, null);
+          return { s, ev };
+        })
+        .sort((a, b) => {
+          if (b.ev.score !== a.ev.score) return b.ev.score - a.ev.score;
+          if (a.ev.overextended !== b.ev.overextended) return a.ev.overextended ? 1 : -1;
+          return (b.s.rvol || 0) - (a.s.rvol || 0);
+        })
+        .slice(0, 10);
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="scr-empty">Belum ada kandidat aktif di database.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach(({ s, ev }, idx) => {
+        const row = document.createElement("div");
+        row.className = "scr-row";
+        const chg = Number(s.change_pct || 0);
+        const sign = chg > 0 ? "+" : "";
+        const chgCls = chg > 0 ? "green" : chg < 0 ? "red" : "yellow";
+        const priceFmt = "Rp " + Math.round(s.close).toLocaleString("id-ID");
+
+        row.innerHTML = `
+          <div class="scr-left">
+            <div class="scr-rank ${idx < 3 ? "top" : ""}">${idx + 1}.</div>
+            <div>
+              <div class="scr-title">${s.ticker}<span>|</span>${priceFmt}</div>
+              <div class="scr-chg ${chgCls}">${sign}${chg.toFixed(1)}% • RVOL ${s.rvol ?? "-"}x</div>
+            </div>
+          </div>
+          <div class="scr-right">
+            <div class="scr-score">${ev.score}/100</div>
+            <div class="scr-badge ${ev.cls}">${ev.shortLabel}</div>
+          </div>
+        `;
+        row.onclick = () => {
+          document.getElementById("ticker").value = s.ticker;
+          analisaSaham(true);
+          switchTab("analisis");
+        };
+        listEl.appendChild(row);
+      });
     }
 
     async function loadData() {
@@ -836,17 +1136,20 @@
           b.textContent = t;
           b.onclick = () => {
             document.getElementById("ticker").value = t;
-            analisaSaham();
+            analisaSaham(true);
           };
           chips.appendChild(b);
         });
+
+        renderScreener();
       } catch (e) {
         badge.classList.add("warn");
         badge.textContent = "data/stocks.json belum tersedia — jalankan Actions dulu";
+        document.getElementById("screenerList").innerHTML = '<div class="scr-empty">Gagal memuat data/stocks.json. Pastikan GitHub Actions sudah berjalan.</div>';
       }
     }
 
-    function analisaSaham() {
+    function analisaSaham(goToAnalysis) {
       const ticker = document.getElementById("ticker").value.trim().toUpperCase();
       const box = document.getElementById("statusBox");
       const sec = document.getElementById("analysisSection");
@@ -910,7 +1213,7 @@
       const ev = evaluateByMode(s, selectedMode, currentFlow);
       const vb = document.getElementById("verdictBox");
       vb.className = "verdict-box " + ev.cls;
-      document.getElementById("verdictHeading").textContent = `2. Kesimpulan Mode ${selectedMode}`;
+      document.getElementById("verdictHeading").textContent = `Kesimpulan Mode ${selectedMode}`;
       document.getElementById("verdictModeLabel").textContent = ev.fe.active
         ? `Keputusan Gabungan (Teknikal + Live Flow) • ${selectedMode}`
         : `Keputusan Teknikal • ${selectedMode}`;
@@ -961,6 +1264,7 @@
       hitungPlan();
 
       sec.classList.remove("hidden");
+      if (goToAnalysis && activeTab !== "analisis") switchTab("analisis");
     }
 
     function hitungPlan() {
