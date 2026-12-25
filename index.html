@@ -3,52 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ojol Investor Stock Analyzer</title>
+  <title>Ojol Investor • Trading dengan Niat & Berkah</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-2: #1a2540;
-      --border: #263452;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
+      --bg: #051310;
+      --bg-soft: #091d18;
+      --card: #0c241e;
+      --card-2: #123129;
+      --border: #1d463b;
+      --gold: #d4af37;
+      --gold-soft: #f0d77b;
+      --text: #f3f7f5;
+      --muted: #9cb8ae;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top center, rgba(212, 175, 55, 0.08), transparent 42%),
+        linear-gradient(180deg, #061813 0%, #051310 100%);
       color: var(--text);
       line-height: 1.5;
       padding: 16px;
       max-width: 640px;
       margin: 0 auto;
+      min-height: 100vh;
     }
     header {
-      padding: 12px 0 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      text-align: center;
+      padding: 14px 12px 16px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(18, 49, 41, 0.85), rgba(12, 36, 30, 0.95));
+      margin-bottom: 14px;
+      position: relative;
     }
-    .brand { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.4px; }
+    .bismillah {
+      font-size: 18px;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+      letter-spacing: 0.4px;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.8px;
+    }
+    .brand span { color: var(--gold); }
     .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .badge {
       display: inline-block;
       margin-top: 10px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.35);
     }
     .badge.warn {
-      background: rgba(234, 179, 8, 0.15);
+      background: rgba(251, 191, 36, 0.14);
       color: var(--yellow);
-      border-color: rgba(234, 179, 8, 0.35);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .reminder-card {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(12, 36, 30, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .reminder-k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold-soft);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .reminder-t { font-size: 13px; color: #f8fafc; line-height: 1.45; }
+    .reminder-btn {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(5, 19, 16, 0.65);
+      color: var(--gold-soft);
+      cursor: pointer;
     }
     .card {
       background: var(--card);
@@ -57,7 +109,12 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    .card h2 { font-size: 15px; margin-bottom: 10px; color: #e2e8f0; }
+    .card h2 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input {
       width: 100%;
@@ -69,7 +126,7 @@
       font-size: 15px;
       margin-bottom: 12px;
     }
-    input:focus { outline: none; border-color: var(--accent); }
+    input:focus { outline: none; border-color: var(--gold); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .mode-btn {
@@ -83,9 +140,9 @@
       cursor: pointer;
     }
     .mode-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border-color: var(--accent);
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-soft);
+      border-color: var(--gold);
     }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
     .chip {
@@ -95,27 +152,27 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card-2);
-      color: #cbd5e1;
+      color: #d8ece4;
       cursor: pointer;
     }
-    .chip:active { border-color: var(--accent); color: var(--accent); }
+    .chip:active { border-color: var(--gold); color: var(--gold-soft); }
     .btn-primary {
       width: 100%;
       padding: 12px;
       border: none;
       border-radius: 10px;
-      background: var(--accent);
-      color: #082f49;
+      background: linear-gradient(135deg, #d4af37, #b89122);
+      color: #061813;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
-    .btn-primary:active { opacity: 0.85; }
+    .btn-primary:active { opacity: 0.88; }
     .note {
       font-size: 12px;
-      color: var(--muted);
+      color: #cde0d8;
       background: var(--card-2);
-      border-left: 3px solid var(--yellow);
+      border-left: 3px solid var(--gold);
       padding: 10px 12px;
       border-radius: 8px;
       margin-top: 10px;
@@ -124,14 +181,14 @@
     .note li { margin-bottom: 4px; }
     .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .stat {
-      background: var(--bg);
+      background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
     }
     .stat .k { font-size: 11px; color: var(--muted); }
     .stat .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
-    .price-big { font-size: 28px; font-weight: 800; }
+    .price-big { font-size: 28px; font-weight: 800; color: #fff; }
     .verdict-box {
       padding: 14px;
       border-radius: 12px;
@@ -139,9 +196,9 @@
       border: 1px solid var(--border);
       margin-bottom: 10px;
     }
-    .verdict-box.go { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.09); }
-    .verdict-box.wait { border-color: rgba(234, 179, 8, 0.55); background: rgba(234, 179, 8, 0.09); }
-    .verdict-box.skip { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.09); }
+    .verdict-box.go { border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.1); }
+    .verdict-box.wait { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.09); }
+    .verdict-box.skip { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.09); }
     .verdict-title { font-size: 19px; font-weight: 800; }
     .score-pill {
       display: inline-block;
@@ -156,16 +213,33 @@
     .green { color: var(--green); }
     .red { color: var(--red); }
     .yellow { color: var(--yellow); }
+    .gold { color: var(--gold-soft); }
     .hidden { display: none; }
-    footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px 0 24px; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 16px 8px 26px;
+      line-height: 1.6;
+    }
+    footer .doa { color: var(--gold-soft); font-weight: 600; margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">OJOL INVESTOR</div>
-    <div class="subtitle">Stock Analyzer • Bursa Efek Indonesia (Lapis 2 & 3)</div>
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="brand">OJOL <span>INVESTOR</span></div>
+    <div class="subtitle">Stock Analyzer • Ikhtiar, Disiplin & Berkah</div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
   </header>
+
+  <div class="reminder-card">
+    <div>
+      <div class="reminder-k">Pengingat Hati Trader</div>
+      <div id="reminderText" class="reminder-t">-</div>
+    </div>
+    <button type="button" class="reminder-btn" onclick="nextReminder()">Ganti</button>
+  </div>
 
   <section class="card">
     <h2>1. Pilih Saham & Mode Trading</h2>
@@ -180,7 +254,7 @@
       <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
     </div>
 
-    <button type="button" class="btn-primary" onclick="analisaSaham()">Analisa Saham</button>
+    <button type="button" class="btn-primary" onclick="analisaSaham()">Analisa dengan Bismillah</button>
     <div id="statusBox" class="note hidden"></div>
   </section>
 
@@ -188,7 +262,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:flex-end;">
         <div>
-          <div id="resTicker" style="font-size:18px; font-weight:800; color:var(--accent);">-</div>
+          <div id="resTicker" style="font-size:18px; font-weight:800; color:var(--gold-soft);">-</div>
           <div id="resMeta" style="font-size:11px; color:var(--muted);">-</div>
         </div>
         <div style="text-align:right;">
@@ -211,11 +285,11 @@
         <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
         <div id="verdictTitle" class="verdict-title">-</div>
         <span id="verdictScore" class="score-pill">Skor: -/100</span>
-        <div id="verdictSub" style="font-size:12px; color:#e2e8f0; margin-top:8px;">-</div>
+        <div id="verdictSub" style="font-size:12px; color:#e6f2ed; margin-top:8px;">-</div>
       </div>
 
       <div id="planCard" class="result-grid hidden">
-        <div class="stat"><div class="k">Area Entry Ideal</div><div class="v" id="planEntry">-</div></div>
+        <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="planEntry">-</div></div>
         <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="planSL">-</div></div>
         <div class="stat"><div class="k">Target Profit 1 (TP1)</div><div class="v green" id="planTP1">-</div></div>
         <div class="stat"><div class="k">Target Profit 2 (TP2)</div><div class="v green" id="planTP2">-</div></div>
@@ -225,7 +299,7 @@
 
       <div id="resNotes" class="note"></div>
       <div class="note" style="border-left-color:var(--red);">
-        <strong>Broker Summary / Running Trade / Order Book:</strong> Belum tersedia. Skor hanya mengukur teknikal harian (bukan probabilitas profit & bukan kepastian akumulasi bandar).
+        <strong>Broker Summary / Running Trade / Order Book:</strong> Belum tersedia. Skor hanya mengukur teknikal harian — tetap ikhtiar & jangan serakah.
       </div>
     </div>
 
@@ -243,7 +317,7 @@
   </section>
 
   <section class="card">
-    <h2>4. Kalkulator Trading Plan (Risk Management)</h2>
+    <h2>4. Kalkulator Trading Plan (Jaga Amanah Modal)</h2>
     <div class="row">
       <div>
         <label for="modal">Modal Trading (Rp)</label>
@@ -278,7 +352,7 @@
 
     <div id="planResult" class="result-grid hidden">
       <div class="stat"><div class="k">Maks. Risiko</div><div class="v red" id="outRisk">-</div></div>
-      <div class="stat"><div class="k">Rekomendasi Lot</div><div class="v" id="outLot">-</div></div>
+      <div class="stat"><div class="k">Rekomendasi Lot</div><div class="v gold" id="outLot">-</div></div>
       <div class="stat"><div class="k">Nilai Pembelian</div><div class="v" id="outValue">-</div></div>
       <div class="stat"><div class="k">R/R (TP1 / TP2)</div><div class="v green" id="outRR">-</div></div>
     </div>
@@ -286,11 +360,31 @@
   </section>
 
   <footer>
-    Ojol Investor Stock Analyzer • MVP v0.5 (Scalping / Intraday / Swing • Rp0)<br />
+    <div class="doa">Alhamdulillah atas setiap hasil • InsyaAllah berkah.</div>
+    Jaga niat, jaga shalat, jaga risiko. Rezeki tidak akan tertukar.<br />
     Data harian Yahoo Finance (.JK) • Bukan ajakan membeli atau menjual saham.
   </footer>
 
   <script>
+    const REMINDERS = [
+      "Rezeki sudah Allah tetapkan — jangan FOMO, jangan kejar harga tanpa rencana.",
+      "Profit disyukuri dengan alhamdulillah, cut loss diterima dengan sabar dan evaluasi.",
+      "Trading itu ikhtiar, bukan judi. Jaga risiko seperti menjaga amanah.",
+      "Kalau waktu shalat tiba, tutup dulu layar chart. Dunia tak pernah lebih penting dari panggilan-Nya.",
+      "Cukup (qana'ah) itu menenangkan hati — serakah sering jadi awal dari kerugian.",
+      "Luruskan niat mencari rezeki yang halal dan berkah untuk keluarga.",
+      "Tawakal setelah analisa matang dan batas risiko jelas. Serahkan hasil pada Allah."
+    ];
+    let reminderIdx = Math.floor(Math.random() * REMINDERS.length);
+    function showReminder() {
+      document.getElementById("reminderText").textContent = REMINDERS[reminderIdx];
+    }
+    function nextReminder() {
+      reminderIdx = (reminderIdx + 1) % REMINDERS.length;
+      showReminder();
+    }
+    showReminder();
+
     const PINNED = ["ECII", "BUVA", "ASPR", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM"];
     let selectedMode = "Swing (2–10 Hari)";
     let db = null;
@@ -341,7 +435,6 @@
       let overextended = false;
 
       if (mode === "Scalping") {
-        // Prioritas: likuiditas/volume spike, volatilitas ATR%, dan harga di atas MA5
         if (rvol !== null && rvol >= 2.5) { score += 35; reasons.push(`Volume meledak (${rvol}x MA20) — ramai untuk keluar-masuk cepat.`); }
         else if (rvol !== null && rvol >= 1.5) { score += 26; reasons.push(`Volume cukup ramai (${rvol}x MA20).`); }
         else if (rvol !== null && rvol >= 1.0) { score += 14; reasons.push(`Volume rata-rata (${rvol}x MA20) — agak pas-pasan buat scalping.`); }
@@ -365,7 +458,6 @@
         tp2 = Math.round(entry + risk * 2.0);
         invText = `Cut loss ketat jika turun < ${sl}`;
       } else if (mode === "Intraday") {
-        // Prioritas: tren MA5/MA20, RVOL >= 1.2, RSI sehat, di atas BB Mid
         if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Momentum intraday kuat: harga > MA5 > MA20."); }
         else if (ma20 && close > ma20) { score += 20; reasons.push("Harga bertahan di atas MA20."); }
         else { score += 4; reasons.push("Harga di bawah MA20 (tekanan jual masih dominan)."); }
@@ -389,7 +481,6 @@
         tp2 = Math.round(entry + risk * 2.2);
         invText = `Batal jika breakdown < ${sl}`;
       } else {
-        // Swing 2–10 Hari
         if (ma5 && ma20 && close > ma5 && ma5 > ma20) { score += 30; reasons.push("Tren swing kuat: harga > MA5 > MA20."); }
         else if (ma20 && close > ma20) { score += 20; reasons.push("Tren mulai pulih: harga di atas MA20."); }
         else if (ma5 && ma20 && ma5 > ma20) { score += 12; reasons.push("MA5 di atas MA20, harga sedang pullback."); }
@@ -435,7 +526,7 @@
       } else {
         label = "SKIP DULU";
         cls = "skip";
-        summary = `Data teknikal harian belum mendukung untuk mode ${mode}. Lebih aman cari kandidat lain.`;
+        summary = `Data teknikal harian belum mendukung untuk mode ${mode}. Lebih tenang cari kandidat lain.`;
         showPlan = false;
       }
 
