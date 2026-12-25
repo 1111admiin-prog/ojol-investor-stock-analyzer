@@ -2,28 +2,32 @@ name: Update BEI Stock Data
 
 on:
   schedule:
-    - cron: "0 10 * * 1-5"
+    # Jalan otomatis Senin–Jumat pukul 17:30 WIB (10:30 UTC)
+    - cron: '30 10 * * 1-5'
+    # Cadangan pagi pukul 06:30 WIB (23:30 UTC hari sebelumnya)
+    - cron: '30 23 * * 0-4'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-data:
+  update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Install packages
-        run: pip install yfinance pandas
+      - name: Install dependencies
+        run: |
+          pip install --quiet requests pandas numpy yfinance
 
-      - name: Run stock data updater
+      - name: Run updater & backtest engine
         run: |
           python scripts/update_data.py
           python scripts/backtest_engine.py
@@ -31,9 +35,6 @@ jobs:
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/stocks.json data/backtest.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Update BEI stock data & backtest"
-            git push
-          fi
+          git diff --staged --quiet || (git commit -m "chore: update stock data & backtest" && git push)
