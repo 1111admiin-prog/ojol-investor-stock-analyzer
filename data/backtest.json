@@ -1,0 +1,196 @@
+{
+  "initial_capital": 10000000,
+  "updated_at": "2026-12-25 21:28 WIB",
+  "last_candle_date": "2026-12-23",
+  "days_tracked": 1,
+  "modes": {
+    "Scalping": {
+      "rule_label": "Rp500rb/emiten • 1 hr",
+      "cash": 9954385,
+      "invested": 0,
+      "equity": 9954385,
+      "wins": 0,
+      "losses": 4,
+      "skipped_count": 6,
+      "open_positions": [],
+      "closed_trades": [
+        {
+          "ticker": "CLEO",
+          "lot": 15,
+          "entry_date": "2026-12-23",
+          "exit_date": "2026-12-23",
+          "entry": 322,
+          "exit_price": 316,
+          "reason": "SL",
+          "net_pnl": -10909,
+          "pnl_pct": -2.26
+        },
+        {
+          "ticker": "ECII",
+          "lot": 31,
+          "entry_date": "2026-12-23",
+          "exit_date": "2026-12-23",
+          "entry": 161,
+          "exit_price": 158,
+          "reason": "SL",
+          "net_pnl": -11274,
+          "pnl_pct": -2.26
+        },
+        {
+          "ticker": "BKDP",
+          "lot": 41,
+          "entry_date": "2026-12-23",
+          "exit_date": "2026-12-23",
+          "entry": 119,
+          "exit_price": 117,
+          "reason": "SL",
+          "net_pnl": -10131,
+          "pnl_pct": -2.07
+        },
+        {
+          "ticker": "SMRA",
+          "lot": 19,
+          "entry_date": "2026-12-23",
+          "exit_date": "2026-12-23",
+          "entry": 254,
+          "exit_price": 248,
+          "reason": "SL",
+          "net_pnl": -13302,
+          "pnl_pct": -2.75
+        }
+      ]
+    },
+    "Intraday": {
+      "rule_label": "Rp500rb/emiten • maks 2 hr",
+      "cash": 7567756,
+      "invested": 2432243,
+      "equity": 9999999,
+      "wins": 0,
+      "losses": 0,
+      "skipped_count": 5,
+      "open_positions": [
+        {
+          "ticker": "IDEA",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 8,
+          "entry": 595,
+          "sl": 575,
+          "tp1": 625,
+          "tp2": 635,
+          "buy_value": 476000,
+          "buy_fee": 714
+        },
+        {
+          "ticker": "SMRA",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 19,
+          "entry": 254,
+          "sl": 246,
+          "tp1": 266,
+          "tp2": 272,
+          "buy_value": 482600,
+          "buy_fee": 724
+        },
+        {
+          "ticker": "ECII",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 31,
+          "entry": 161,
+          "sl": 156,
+          "tp1": 169,
+          "tp2": 172,
+          "buy_value": 499100,
+          "buy_fee": 749
+        },
+        {
+          "ticker": "CLEO",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 15,
+          "entry": 322,
+          "sl": 312,
+          "tp1": 338,
+          "tp2": 344,
+          "buy_value": 483000,
+          "buy_fee": 724
+        },
+        {
+          "ticker": "BKDP",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 41,
+          "entry": 119,
+          "sl": 115,
+          "tp1": 125,
+          "tp2": 128,
+          "buy_value": 487900,
+          "buy_fee": 732
+        }
+      ],
+      "closed_trades": []
+    },
+    "Swing": {
+      "rule_label": "Rp1jt/emiten • maks 10 hr",
+      "cash": 6057095,
+      "invested": 3942905,
+      "equity": 10000000,
+      "wins": 0,
+      "losses": 0,
+      "skipped_count": 6,
+      "open_positions": [
+        {
+          "ticker": "IDEA",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 19,
+          "entry": 500,
+          "sl": 438,
+          "tp1": 595,
+          "tp2": 655,
+          "buy_value": 950000,
+          "buy_fee": 1425
+        },
+        {
+          "ticker": "SMRA",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 39,
+          "entry": 254,
+          "sl": 242,
+          "tp1": 272,
+          "tp2": 284,
+          "buy_value": 990600,
+          "buy_fee": 1486
+        },
+        {
+          "ticker": "ECII",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 62,
+          "entry": 161,
+          "sl": 142,
+          "tp1": 190,
+          "tp2": 208,
+          "buy_value": 998200,
+          "buy_fee": 1497
+        },
+        {
+          "ticker": "CLEO",
+          "entry_date": "2026-12-23",
+          "days_held": 0,
+          "lot": 31,
+          "entry": 322,
+          "sl": 300,
+          "tp1": 356,
+          "tp2": 378,
+          "buy_value": 998200,
+          "buy_fee": 1497
+        }
+      ],
+      "closed_trades": []
+    }
+  }
+}
