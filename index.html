@@ -4,45 +4,161 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ojol Investor • Stock Analyzer v0.9</title>
+  <title>Ojol Investor • Stock Analyzer v1.0</title>
   <style>
     :root {
-      --bg: #051310;
-      --bg-soft: #091d18;
-      --card: #0c241e;
-      --card-2: #123129;
-      --row: #081b16;
-      --border: #1d463b;
-      --gold: #d4af37;
-      --gold-soft: #f0d77b;
-      --text: #f3f7f5;
-      --muted: #9cb8ae;
-      --green: #34d399;
+      --bg: #f3faf6;
+      --bg-soft: #e9f5ee;
+      --card: #ffffff;
+      --card-2: #edf7f1;
+      --row: #f6fbf8;
+      --border: #cde3d7;
+      --emerald: #0a6e4d;
+      --emerald-deep: #07533a;
+      --emerald-bright: #059669;
+      --gold: #a67c15;
+      --gold-soft: #0a6346;
+      --gold-warm: #8d6812;
+      --text: #0e281f;
+      --muted: #4d6b5f;
+      --green: #047857;
       --green-bg: #10b981;
-      --yellow: #fbbf24;
-      --red: #f87171;
+      --yellow: #b45309;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       background:
-        radial-gradient(circle at top center, rgba(212, 175, 55, 0.09), transparent 40%),
-        linear-gradient(180deg, #061813 0%, #051310 100%);
+        radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.10), transparent 48%),
+        radial-gradient(ellipse at 90% 18%, rgba(201, 162, 39, 0.08), transparent 40%),
+        linear-gradient(180deg, #eff9f3 0%, #f5fbf7 50%, #ebf6ef 100%);
       color: var(--text);
       line-height: 1.45;
-      padding: 14px 14px 92px;
+      padding: 0 12px 92px;
       max-width: 640px;
       margin: 0 auto;
       min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Sticky Live Market Bar (WIB + Countdown Sesi BEI) */
+    .market-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      margin: 0 -12px 8px;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #cce3d6;
+      box-shadow: 0 3px 12px rgba(10, 74, 52, 0.07);
+      font-size: 11px;
+    }
+    .mb-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mb-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9ca3af;
+    }
+    .mb-dot.open {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: mbPulse 1.8s ease-in-out infinite;
+    }
+    .mb-dot.wait {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.20);
+    }
+    .mb-dot.closed {
+      background: #ef4444;
+    }
+    @keyframes mbPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.9); }
+    }
+    .mb-status {
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: var(--text);
+    }
+    .mb-status.open { color: var(--green); }
+    .mb-status.wait { color: var(--yellow); }
+    .mb-status.closed { color: #b91c1c; }
+    .mb-cd {
+      color: var(--muted);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mb-cd strong { color: var(--emerald-deep); font-weight: 800; }
+    .mb-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      background: #e6f6ee;
+      border: 1px solid #b5dec8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.25px;
+    }
+
+    .tick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: -2px 0 8px;
+    }
+    .tick-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald-deep);
+      background: #e7f6ee;
+      border: 1px solid #bde0cd;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .btn-tick {
+      background: #ffffff;
+      border: 1px solid #0f8a62;
+      color: #0a6e4d;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-tick:active { background: #e7f6ee; }
+
     header {
-      padding: 10px 4px 12px;
-      margin-bottom: 10px;
+      padding: 8px 4px 10px;
+      margin-bottom: 8px;
     }
     .bismillah {
       text-align: center;
-      font-size: 16px;
-      color: var(--gold-soft);
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--emerald-deep);
       margin-bottom: 6px;
       letter-spacing: 0.4px;
     }
@@ -55,33 +171,35 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 20px;
+      gap: 7px;
+      font-size: 21px;
       font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.6px;
+      color: var(--emerald-deep);
+      letter-spacing: 0.4px;
     }
-    .brand span { color: var(--gold); }
-    .subtitle { font-size: 11.5px; color: var(--gold-soft); margin-top: 2px; opacity: 0.9; }
+    .brand span { color: var(--emerald-bright); }
+    .subtitle { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
     .badge {
       display: inline-block;
-      margin-top: 8px;
+      margin-top: 7px;
       padding: 3px 10px;
       font-size: 10.5px;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.13);
-      color: var(--gold-soft);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #e2f5eb;
+      color: var(--emerald-deep);
+      border: 1px solid #b6dfc9;
     }
     .badge.warn {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--yellow);
-      border-color: rgba(251, 191, 36, 0.35);
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f5d07a;
     }
+
     .reminder-card {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.11), rgba(12, 36, 30, 0.95));
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: linear-gradient(135deg, #ffffff 0%, #f0faf4 60%, #fcf8ea 100%);
+      border: 1px solid #c9e3d5;
+      border-left: 3.5px solid #0f8a62;
       border-radius: 14px;
       padding: 11px 13px;
       margin-bottom: 12px;
@@ -89,56 +207,57 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      box-shadow: 0 4px 14px rgba(10, 74, 52, 0.05);
     }
     .reminder-k {
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.7px;
-      color: var(--gold-soft);
-      font-weight: 700;
+      color: var(--gold-warm);
+      font-weight: 800;
       margin-bottom: 2px;
     }
-    .reminder-t { font-size: 12.5px; color: #f8fafc; line-height: 1.4; }
+    .reminder-t { font-size: 12.5px; color: var(--text); font-weight: 500; line-height: 1.42; }
     .reminder-btn {
       flex-shrink: 0;
-      padding: 5px 10px;
+      padding: 6px 11px;
       font-size: 11px;
       font-weight: 700;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(5, 19, 16, 0.7);
-      color: var(--gold-soft);
+      border-radius: 9px;
+      border: 1px solid #b9dec9;
+      background: #ffffff;
+      color: var(--emerald-deep);
       cursor: pointer;
     }
-    .modes {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .reminder-btn:active { background: #e8f6ee; }
+
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
     .mode-btn {
-      padding: 11px 6px;
-      border-radius: 12px;
+      padding: 9px 6px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #ffffff;
       color: var(--muted);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: 0.15s ease;
+      box-shadow: 0 2px 6px rgba(10, 74, 52, 0.04);
     }
     .mode-btn.active {
-      background: rgba(212, 175, 55, 0.15);
-      color: var(--gold-soft);
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.14);
+      background: linear-gradient(135deg, #0b7a56, #0f966a);
+      color: #ffffff;
+      border-color: #0b7a56;
+      box-shadow: 0 4px 12px rgba(11, 122, 86, 0.24);
     }
+
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid #d2e7dc;
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
+      box-shadow: 0 6px 20px rgba(10, 74, 52, 0.06);
     }
     .card-head {
       display: flex;
@@ -148,224 +267,227 @@
       margin-bottom: 10px;
     }
     .card h2 {
-      font-size: 15.5px;
-      color: var(--gold-soft);
+      font-size: 14.5px;
+      color: var(--emerald-deep);
       font-weight: 800;
+      margin-bottom: 3px;
     }
     .card-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
+      line-height: 1.35;
     }
     .pill-gold {
       flex-shrink: 0;
-      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--emerald-deep);
+      background: #e6f6ee;
+      border: 1px solid #b5dec8;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-soft);
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      white-space: nowrap;
     }
-    .screener-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .screener-list { display: flex; flex-direction: column; gap: 7px; }
     .scr-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       background: var(--row);
-      border: 1px solid var(--border);
+      border: 1px solid #d5e9de;
       border-radius: 12px;
-      padding: 10px 11px;
+      padding: 10px 10px;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: 0.14s ease;
     }
     .scr-row:active {
-      border-color: var(--gold);
-      background: var(--card-2);
+      border-color: #0f8a62;
+      background: #e8f6ee;
+      transform: scale(0.99);
     }
-    .scr-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .scr-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .scr-rank {
-      width: 22px;
-      font-size: 13.5px;
+      width: 20px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--muted);
+      text-align: center;
       flex-shrink: 0;
     }
-    .scr-rank.top { color: var(--gold); }
+    .scr-rank.top { color: var(--emerald-bright); }
     .scr-title {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
       font-size: 14.5px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text);
       white-space: nowrap;
     }
-    .scr-title span {
-      color: var(--border);
+    .scr-title .sep {
+      color: #b7d3c4;
       font-weight: 400;
-      margin: 0 4px;
-    }
-    .scr-chg {
       font-size: 12px;
-      font-weight: 700;
-      margin-top: 1px;
+    }
+    .scr-meta {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .scr-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .scr-score {
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      color: var(--gold-soft);
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.48);
-      min-width: 54px;
-      text-align: center;
+      color: var(--emerald-deep);
+      background: #e7f6ee;
+      border: 1px solid #b5dec8;
+      padding: 4px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
     .scr-badge {
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      min-width: 62px;
-      text-align: center;
       letter-spacing: 0.3px;
-    }
-    .scr-badge.go { background: #34d399; color: #052218; }
-    .scr-badge.wait { background: #fbbf24; color: #2a1d04; }
-    .scr-badge.skip { background: #f87171; color: #2c0909; }
-    .scr-empty {
+      padding: 4px 9px;
+      border-radius: 8px;
+      min-width: 58px;
       text-align: center;
-      padding: 18px 10px;
+      white-space: nowrap;
+    }
+    .scr-badge.go { background: #059669; color: #ffffff; }
+    .scr-badge.wait { background: #f59e0b; color: #ffffff; }
+    .scr-badge.skip { background: #ef4444; color: #ffffff; }
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
       font-size: 12.5px;
       color: var(--muted);
     }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 11px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      border: 1px solid #c5dfd1;
+      background: #f9fcfa;
       color: var(--text);
       font-size: 14.5px;
-      margin-bottom: 11px;
+      font-weight: 600;
     }
-    input:focus, select:focus { outline: none; border-color: var(--gold); }
-    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
-    .search-row input { margin-bottom: 0; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0f8a62;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 138, 98, 0.12);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
       padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: #d8ece4;
-      cursor: pointer;
-    }
-    .chip:active { border-color: var(--gold); color: var(--gold-soft); }
-    .btn-primary {
-      width: 100%;
-      padding: 11.5px 14px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #d4af37, #b89122);
-      color: #061813;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-primary:active { opacity: 0.88; }
-    .btn-inline {
-      width: auto;
-      padding: 11px 16px;
-      white-space: nowrap;
-    }
-    .btn-secondary {
-      width: 100%;
-      padding: 11.5px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 14px;
+      border: 1px solid #c7e1d3;
+      background: #f1f9f4;
+      color: var(--emerald-deep);
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-secondary:active { border-color: var(--gold); color: var(--gold-soft); }
-    .btn-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 2px; }
+    .chip:active { border-color: #0f8a62; background: #dff3e8; }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0b7a56, #0f9b6d);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 122, 86, 0.22);
+    }
+    .btn-primary:active { opacity: 0.9; }
+    .search-row .btn-primary { width: auto; padding: 0 18px; }
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #c4ded0;
+      margin-top: 8px;
+      background: #ffffff;
+      color: var(--emerald-deep);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-secondary:active { background: #eaf6ef; }
     .note {
       font-size: 12px;
-      color: #cde0d8;
-      background: var(--card-2);
-      border-left: 3px solid var(--gold);
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-top: 10px;
+      color: #2c4a3f;
+      background: #eef8f2;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border-left: 3px solid #0f8a62;
+      margin-top: 9px;
+      line-height: 1.45;
     }
-    .note ul { padding-left: 16px; margin-top: 4px; }
-    .note li { margin-bottom: 4px; }
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .stat {
       background: var(--bg-soft);
-      border: 1px solid var(--border);
+      border: 1px solid #d1e6db;
       border-radius: 10px;
-      padding: 10px;
+      padding: 9px 10px;
     }
-    .stat .k { font-size: 11px; color: var(--muted); }
-    .stat .v { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
-    .price-big { font-size: 26px; font-weight: 800; color: #fff; }
+    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 15px; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .price-big { font-size: 26px; font-weight: 800; color: var(--emerald-deep); }
     .verdict-box {
-      padding: 13px;
       border-radius: 12px;
+      padding: 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      margin-bottom: 10px;
+      margin-top: 8px;
     }
-    .verdict-box.go { border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.1); }
-    .verdict-box.wait { border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.09); }
-    .verdict-box.skip { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.09); }
-    .verdict-title { font-size: 18px; font-weight: 800; }
-    .score-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .verdict-box.go { border-color: #34d399; background: #ecfdf5; }
+    .verdict-box.wait { border-color: #fbbf24; background: #fffbeb; }
+    .verdict-box.skip { border-color: #f87171; background: #fef2f2; }
+    .verdict-title { font-size: 18px; font-weight: 800; margin: 2px 0; }
     .score-pill {
       display: inline-block;
+      margin-top: 5px;
+      margin-right: 6px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
+      background: #e2efe8;
+      color: var(--emerald-deep);
     }
-    .score-pill.flow-pos {
-      background: rgba(52, 211, 153, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+    .flow-pill-pos {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
     }
-    .score-pill.flow-neg {
-      background: rgba(248, 113, 113, 0.16);
-      color: var(--red);
-      border: 1px solid rgba(248, 113, 113, 0.35);
+    .flow-pill-neg {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
     }
-    .score-pill.flow-neu {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--yellow);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+    .flow-pill-mid {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
     }
     .flow-bar-wrap { margin-top: 10px; }
     .flow-bar-labels {
@@ -378,14 +500,14 @@
     .flow-bar {
       width: 100%;
       height: 10px;
-      background: rgba(248, 113, 113, 0.45);
+      background: #fecaca;
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid #d1e6db;
     }
     .flow-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #10b981, #34d399);
+      background: linear-gradient(90deg, #059669, #34d399);
       width: 50%;
       transition: width 0.25s ease;
     }
@@ -396,19 +518,19 @@
       align-items: center;
       gap: 8px;
       background: var(--row);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--border);
+      border: 1px solid #d4e8dd;
+      border-left: 3.5px solid var(--border);
       border-radius: 10px;
       padding: 9px 11px;
     }
-    .scen-row.loss { border-left-color: var(--red); }
-    .scen-row.tp1 { border-left-color: var(--green); }
-    .scen-row.tp2 { border-left-color: var(--gold); }
+    .scen-row.loss { border-left-color: #ef4444; background: #fef7f7; }
+    .scen-row.tp1 { border-left-color: #10b981; background: #f2fbf6; }
+    .scen-row.tp2 { border-left-color: #d4a017; background: #fdfaf0; }
     .scen-k { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .scen-sub { font-size: 11px; color: #b7ccc4; margin-top: 1px; }
+    .scen-sub { font-size: 11px; color: #3c5c50; margin-top: 1px; }
     .scen-v { font-size: 15px; font-weight: 800; text-align: right; white-space: nowrap; }
     .scen-pct { font-size: 11px; font-weight: 700; text-align: right; margin-top: 1px; }
-    .calc-ticker { font-size: 11.5px; color: var(--gold-soft); font-weight: 700; margin-bottom: 8px; }
+    .calc-ticker { font-size: 11.5px; color: var(--emerald-deep); font-weight: 700; margin-bottom: 8px; }
     .sub-hint {
       font-size: 11.5px;
       color: var(--muted);
@@ -418,7 +540,7 @@
     .green { color: var(--green); }
     .red { color: var(--red); }
     .yellow { color: var(--yellow); }
-    .gold { color: var(--gold-soft); }
+    .gold { color: var(--gold-warm); }
     .hidden { display: none !important; }
     footer {
       text-align: center;
@@ -427,7 +549,7 @@
       padding: 12px 6px 14px;
       line-height: 1.55;
     }
-    footer .doa { color: var(--gold-soft); font-weight: 600; margin-bottom: 3px; }
+    footer .doa { color: var(--emerald-deep); font-weight: 700; margin-bottom: 3px; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -435,9 +557,11 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 640px;
-      background: rgba(6, 22, 17, 0.97);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #cce3d6;
+      box-shadow: 0 -4px 16px rgba(10, 74, 52, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
@@ -446,7 +570,7 @@
     .nav-btn {
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: #6b887d;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -458,21 +582,29 @@
       cursor: pointer;
     }
     .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .nav-btn.active { color: var(--gold-soft); }
+    .nav-btn.active { color: var(--emerald-deep); font-weight: 800; }
   </style>
 </head>
 <body>
+  <div class="market-bar" role="status" aria-live="polite">
+    <div class="mb-left">
+      <span id="mbDot" class="mb-dot closed"></span>
+      <span id="mbStatus" class="mb-status closed">BEI</span>
+      <span id="mbCd" class="mb-cd">Memuat jadwal...</span>
+    </div>
+    <div id="mbClock" class="mb-clock">--:--:-- WIB</div>
+  </div>
   <header>
     <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
     <div class="brand-row">
       <div>
         <div class="brand">
           OJOL <span>INVESTOR</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b7a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
           </svg>
         </div>
-        <div class="subtitle">Stock Analyzer v0.9 • Screener Harian</div>
+        <div class="subtitle">Stock Analyzer v1.0 • Screener Harian</div>
       </div>
     </div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
@@ -553,7 +685,7 @@
             <span id="verdictScore" class="score-pill">Skor: -/100</span>
             <span id="verdictFlowPill" class="score-pill hidden">Flow: -</span>
           </div>
-          <div id="verdictSub" style="font-size:12px; color:#e6f2ed; margin-top:8px;">-</div>
+          <div id="verdictSub" style="font-size:12px; color:#1d3b30; margin-top:8px;">-</div>
         </div>
 
         <div id="planCard" class="result-grid hidden">
@@ -654,6 +786,10 @@
     <section class="card">
       <h2>Kalkulator Trading Plan (Amanah Modal)</h2>
       <div id="calcTickerInfo" class="calc-ticker">Otomatis terisi dari emiten yang dipilih, atau ketik manual.</div>
+      <div class="tick-row">
+        <span id="calcTickPill" class="tick-pill">Fraksi BEI: -</span>
+        <button type="button" class="btn-tick" onclick="snapCalcInputs()">Bulatkan ke Fraksi BEI</button>
+      </div>
       <div class="row">
         <div>
           <label for="modal">Modal Trading (Rp)</label>
@@ -747,7 +883,7 @@
 
   <nav class="bottom-nav" aria-label="Navigasi Utama">
     <button type="button" class="nav-btn active" data-tab="screener">
-      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#061611"/><circle cx="15" cy="12" r="2" fill="#061611"/><circle cx="10" cy="18" r="2" fill="#061611"/></svg>
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#ffffff"/><circle cx="15" cy="12" r="2" fill="#ffffff"/><circle cx="10" cy="18" r="2" fill="#ffffff"/></svg>
       <span>Screener</span>
     </button>
     <button type="button" class="nav-btn" data-tab="analisis">
@@ -1019,6 +1155,168 @@
       if (currentTicker) analisaSaham(false);
     }
 
+    // --- Fraksi Harga Resmi BEI (Peraturan II-A) ---
+    function getTickSize(price) {
+      const p = Number(price) || 0;
+      if (p < 200) return 1;
+      if (p < 500) return 2;
+      if (p < 2000) return 5;
+      if (p < 5000) return 10;
+      return 25;
+    }
+
+    function snapTick(price, dir = "nearest") {
+      let p = Math.max(1, Number(price) || 1);
+      const t = getTickSize(p);
+      let res;
+      if (dir === "down") res = Math.floor(p / t) * t;
+      else if (dir === "up") res = Math.ceil(p / t) * t;
+      else res = Math.round(p / t) * t;
+      res = Math.max(1, res);
+      const t2 = getTickSize(res);
+      if (t2 !== t && res % t2 !== 0) {
+        if (dir === "down") res = Math.floor(res / t2) * t2;
+        else if (dir === "up") res = Math.ceil(res / t2) * t2;
+        else res = Math.round(res / t2) * t2;
+      }
+      return Math.max(1, res);
+    }
+
+    function isValidTick(price) {
+      const p = Number(price);
+      if (!p || p < 1 || !Number.isInteger(p)) return false;
+      return p % getTickSize(p) === 0;
+    }
+
+    function stepDownTick(price) {
+      const p = Math.max(2, Number(price) || 2);
+      const t = getTickSize(p - 1);
+      return snapTick(p - t, "down");
+    }
+
+    function stepUpTick(price) {
+      const p = Math.max(1, Number(price) || 1);
+      const t = getTickSize(p);
+      return snapTick(p + t, "up");
+    }
+
+    function snapPlanLevels(entryRaw, slRaw, tp1Raw, tp2Raw) {
+      const entry = snapTick(entryRaw, "nearest");
+      let sl = snapTick(slRaw, "down");
+      if (sl >= entry) sl = entry > 1 ? stepDownTick(entry) : 1;
+      let tp1 = snapTick(tp1Raw, "up");
+      if (tp1 <= entry) tp1 = stepUpTick(entry);
+      let tp2 = snapTick(tp2Raw, "up");
+      if (tp2 <= tp1) tp2 = stepUpTick(tp1);
+      return { entry, sl, tp1, tp2 };
+    }
+
+    function snapCalcInputs() {
+      const eEl = document.getElementById("entry");
+      const sEl = document.getElementById("sl");
+      const t1El = document.getElementById("tp1");
+      const t2El = document.getElementById("tp2");
+      if (Number(eEl.value) > 0) eEl.value = snapTick(eEl.value, "nearest");
+      if (Number(sEl.value) > 0) sEl.value = snapTick(sEl.value, "down");
+      if (Number(t1El.value) > 0) t1El.value = snapTick(t1El.value, "up");
+      if (Number(t2El.value) > 0) t2El.value = snapTick(t2El.value, "up");
+      hitungPlan();
+    }
+
+    // --- Jam Digital WIB & Countdown Sesi BEI (Pasar Reguler) ---
+    function getWIBParts() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const map = {};
+      parts.forEach((p) => { map[p.type] = p.value; });
+      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const hh = Number(map.hour === "24" ? 0 : map.hour);
+      const mm = Number(map.minute);
+      const ss = Number(map.second);
+      return { dow: dayMap[map.weekday], hh, mm, ss, secOfDay: hh * 3600 + mm * 60 + ss };
+    }
+
+    function pad2(n) { return String(Math.floor(n)).padStart(2, "0"); }
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h >= 24) {
+        const d = Math.floor(h / 24);
+        return `${d}h ${pad2(h % 24)}:${pad2(m)}:${pad2(s)}`;
+      }
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
+    function updateMarketClock() {
+      const w = getWIBParts();
+      const clockEl = document.getElementById("mbClock");
+      const dotEl = document.getElementById("mbDot");
+      const statusEl = document.getElementById("mbStatus");
+      const cdEl = document.getElementById("mbCd");
+      if (!clockEl || !dotEl || !statusEl || !cdEl) return;
+
+      clockEl.textContent = `${pad2(w.hh)}:${pad2(w.mm)}:${pad2(w.ss)} WIB`;
+
+      const T = (h, m, s = 0) => h * 3600 + m * 60 + s;
+      const now = w.secOfDay;
+      const isFri = w.dow === 5;
+      const isWeekend = w.dow === 0 || w.dow === 6;
+
+      let status = "TUTUP";
+      let cls = "closed";
+      let nextLabel = "Buka";
+      let remain = 0;
+
+      if (isWeekend) {
+        const daysToMon = w.dow === 6 ? 2 : 1;
+        remain = (daysToMon * 86400 - now) + T(9, 0);
+        nextLabel = "Senin 09:00";
+      } else {
+        const s1End = isFri ? T(11, 30) : T(12, 0);
+        const s2Start = isFri ? T(14, 0) : T(13, 30);
+        if (now < T(8, 45)) {
+          status = "TUTUP"; cls = "closed";
+          nextLabel = "Buka"; remain = T(9, 0) - now;
+        } else if (now < T(9, 0)) {
+          status = "PRA-BUKA"; cls = "wait";
+          nextLabel = "Sesi I"; remain = T(9, 0) - now;
+        } else if (now < s1End) {
+          status = "SESI I"; cls = "open";
+          nextLabel = "Istirahat"; remain = s1End - now;
+        } else if (now < s2Start) {
+          status = "ISTIRAHAT"; cls = "wait";
+          nextLabel = "Sesi II"; remain = s2Start - now;
+        } else if (now < T(15, 50)) {
+          status = "SESI II"; cls = "open";
+          nextLabel = "Pra-tutup"; remain = T(15, 50) - now;
+        } else if (now < T(16, 2)) {
+          status = "PRA-TUTUP"; cls = "wait";
+          nextLabel = "Pasca"; remain = T(16, 2) - now;
+        } else if (now < T(16, 15)) {
+          status = "PASCA"; cls = "wait";
+          nextLabel = "Tutup"; remain = T(16, 15) - now;
+        } else {
+          status = "TUTUP"; cls = "closed";
+          const daysToNext = isFri ? 3 : 1;
+          nextLabel = isFri ? "Senin 09:00" : "Buka";
+          remain = (daysToNext * 86400 - now) + T(9, 0);
+        }
+      }
+
+      dotEl.className = "mb-dot " + cls;
+      statusEl.className = "mb-status " + cls;
+      statusEl.textContent = status;
+      cdEl.innerHTML = `• ${nextLabel} <strong>${fmtDur(remain)}</strong>`;
+    }
+
     function evaluateByMode(s, mode, flow) {
       const i = s.indicators || {};
       const livePrice = flow && flow.livePrice && flow.livePrice > 0 ? flow.livePrice : null;
@@ -1224,7 +1522,14 @@
         showPlan = false;
       }
 
-      return { score, techScore, fe, txVal, overextended, distributionWarn, illiquidWarn, livePriceUsed: livePrice, label, shortLabel, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
+      const snapped = snapPlanLevels(entry, sl, tp1, tp2);
+      entry = snapped.entry; sl = snapped.sl; tp1 = snapped.tp1; tp2 = snapped.tp2;
+      const tickSize = getTickSize(entry);
+      if (mode === "Scalping") invText = `Cut loss ketat jika turun < ${sl}`;
+      else if (mode === "Intraday") invText = `Batal jika breakdown < ${sl}`;
+      else invText = `Batal jika close harian < ${sl}`;
+
+      return { score, techScore, fe, txVal, tickSize, overextended, distributionWarn, illiquidWarn, livePriceUsed: livePrice, label, shortLabel, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
     }
 
     function renderScreener() {
@@ -1459,6 +1764,16 @@
       warn.classList.add("hidden");
       res.classList.add("hidden");
 
+      const tickPill = document.getElementById("calcTickPill");
+      if (tickPill) {
+        if (entry > 0) {
+          const ts = getTickSize(entry);
+          tickPill.textContent = `Fraksi BEI: Rp ${ts} / tik (${rupiah(ts * 100)} / lot)`;
+        } else {
+          tickPill.textContent = "Fraksi BEI: isi harga entry";
+        }
+      }
+
       if (!modal || !riskPct || !entry || !sl) {
         warn.textContent = "Isi Modal, Batas Risiko, Harga Entry, dan Stop Loss terlebih dahulu.";
         warn.classList.remove("hidden");
@@ -1554,12 +1869,23 @@
 
       res.classList.remove("hidden");
 
+      const invalidTicks = [];
+      if (!isValidTick(entry)) invalidTicks.push(`Entry ${entry} → ${snapTick(entry, "nearest")}`);
+      if (!isValidTick(sl)) invalidTicks.push(`SL ${sl} → ${snapTick(sl, "down")}`);
+      if (tp1 > 0 && !isValidTick(tp1)) invalidTicks.push(`TP1 ${tp1} → ${snapTick(tp1, "up")}`);
+      if (tp2 > 0 && !isValidTick(tp2)) invalidTicks.push(`TP2 ${tp2} → ${snapTick(tp2, "up")}`);
+
       if (finalLot === 0) {
         warn.textContent = "Risiko per lot melebihi batas risiko modal. Kurangi jarak SL atau sesuaikan modal.";
+        warn.classList.remove("hidden");
+      } else if (invalidTicks.length > 0) {
+        warn.textContent = `Ada harga belum sesuai fraksi BEI (${invalidTicks.join(", ")}). Klik "Bulatkan ke Fraksi BEI" supaya siap order.`;
         warn.classList.remove("hidden");
       }
     }
 
+    updateMarketClock();
+    setInterval(updateMarketClock, 1000);
     loadData();
   </script>
 </body>
