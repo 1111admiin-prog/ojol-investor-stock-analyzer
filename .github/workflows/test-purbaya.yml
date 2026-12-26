@@ -1,0 +1,144 @@
+name: Test Purbaya Endpoint (v1.2 Check)
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Kode saham"
+        required: true
+        default: "BBCA"
+      intraday:
+        description: "Timeframe intraday (5m / 15m / 1h)"
+        required: true
+        default: "5m"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek endpoint chart Purbaya
+        env:
+          STOCK_CODE: ${{ github.event.inputs.code }}
+          INTRADAY_TF: ${{ github.event.inputs.intraday }}
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          URL = "https://purbayasadewa.id/idx/_serverFn/0b060334af92380c08677b25b9bfa51f0e10296942655360496e0478212a987a"
+          code = os.environ["STOCK_CODE"].strip().upper()
+          tf = os.environ["INTRADAY_TF"].strip()
+
+          payload = {
+              "t": {
+                  "t": 10, "i": 0,
+                  "p": {
+                      "k": ["data"],
+                      "v": [{
+                          "t": 10, "i": 1,
+                          "p": {
+                              "k": ["code", "years", "intraday"],
+                              "v": [
+                                  {"t": 1, "s": code},
+                                  {"t": 0, "s": 1},
+                                  {"t": 1, "s": tf},
+                              ],
+                          },
+                          "o": 0,
+                      }],
+                  },
+                  "o": 0,
+              },
+              "f": 127,
+              "m": [],
+          }
+
+          req = urllib.request.Request(
+              URL,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "x-tsr-serverFn": "true",
+                  "Origin": "https://purbayasadewa.id",
+                  "Referer": f"https://purbayasadewa.id/idx/{code}",
+                  "User-Agent": "Mozilla/5.0",
+              },
+              method="POST",
+          )
+
+          def fmt_ts(ms):
+              try:
+                  dt = datetime.datetime.fromtimestamp(ms / 1000, tz=datetime.timezone(datetime.timedelta(hours=7)))
+                  return dt.strftime("%Y-%m-%d %H:%M WIB")
+              except Exception:
+                  return str(ms)
+
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  text = resp.read().decode("utf-8", errors="replace")
+                  print("HTTP:", resp.status)
+                  print("Content-Type:", resp.headers.get("Content-Type"))
+          except urllib.error.HTTPError as e:
+              body = e.read().decode("utf-8", errors="replace")
+              print("HTTP_ERROR:", e.code)
+              print("Content-Type:", e.headers.get("Content-Type"))
+              print("BODY_HEAD:", body[:500])
+              raise SystemExit(0)
+          except Exception as e:
+              print("REQUEST_ERROR:", repr(e))
+              raise SystemExit(0)
+
+          try:
+              raw = json.loads(text)
+          except Exception:
+              print("NON_JSON_HEAD:", text[:500])
+              raise SystemExit(0)
+
+          top = raw["t"] if isinstance(raw.get("t"), dict) else raw
+          top_map = dict(zip(top.get("p", {}).get("k", []), top.get("p", {}).get("v", [])))
+          res_node = top_map.get("result", {})
+
+          if "p" not in res_node:
+              print("NO_RESULT_NODE")
+              print("ERROR_NODE:", str(top_map.get("error"))[:500])
+              print("RAW_HEAD:", text[:500])
+              raise SystemExit(0)
+
+          result = dict(zip(res_node["p"]["k"], res_node["p"]["v"]))
+          print("status:", result.get("status"))
+          print("asOf:", result.get("asOf"))
+          print("usdIdr:", result.get("usdIdr"))
+
+          bars_str = result.get("bars", {}).get("s")
+          if isinstance(bars_str, str) and bars_str.startswith("["):
+              bars = json.loads(bars_str)
+              print("bars_count:", len(bars))
+              if bars:
+                  print("bars_last:", bars[-1], "|", fmt_ts(bars[-1][0]))
+          else:
+              print("bars_node:", str(result.get("bars"))[:300])
+
+          intr_node = result.get("intraday")
+          intr_str = intr_node.get("s") if isinstance(intr_node, dict) else None
+          if isinstance(intr_str, str) and intr_str != "null":
+              intr = json.loads(intr_str)
+              print("intraday_type:", type(intr).__name__)
+              if isinstance(intr, list):
+                  print("intraday_count:", len(intr))
+                  if intr:
+                      print("intraday_first:", intr[0], "|", fmt_ts(intr[0][0]) if isinstance(intr[0], list) else "")
+                      print("intraday_last:", intr[-1], "|", fmt_ts(intr[-1][0]) if isinstance(intr[-1], list) else "")
+              elif isinstance(intr, dict):
+                  print("intraday_keys:", list(intr.keys()))
+                  print("intraday_sample:", str(intr)[:500])
+              else:
+                  print("intraday_val:", str(intr)[:500])
+          else:
+              print("intraday_node:", str(intr_node)[:300])
+          EOF
