@@ -446,6 +446,14 @@
     .ocr-combined { margin-top:12px; padding-top:10px; border-top:1px dashed #b9dec9; }
     .ocr-raw-toggle { margin-top:8px; }
     .ocr-raw-toggle summary { font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer; padding:4px 0; }
+    .live-details { background: var(--card); border: 1px solid #cde3d7; border-radius: 16px; margin-bottom: 11px; box-shadow: 0 6px 20px rgba(10, 74, 52, 0.06); overflow: hidden; }
+    .live-details > summary { list-style: none; padding: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .live-details > summary::-webkit-details-marker { display: none; }
+    .live-details > summary::after { content: "▾"; font-size: 13px; color: var(--emerald-deep); font-weight: 800; flex-shrink: 0; }
+    .live-details[open] > summary::after { content: "▴"; }
+    .live-details-body { padding: 0 13px 13px; border-top: 1px solid #e4f2eb; }
+    .live-sum-title { font-size: 14px; font-weight: 800; color: var(--emerald-deep); }
+    .live-sum-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .note {
       font-size: 12px;
       color: #2c4a3f;
@@ -577,7 +585,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       z-index: 50;
     }
@@ -590,8 +598,8 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      padding: 5px 2px;
-      font-size: 9.5px;
+      padding: 6px 2px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -797,7 +805,7 @@
             <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
           </svg>
         </div>
-        <div class="subtitle">Stock Analyzer v1.2 Preview • Screener Harian</div>
+        <div class="subtitle">Stock Analyzer v1.2 Preview • 4 Tab Ringkas</div>
       </div>
     </div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
@@ -909,8 +917,139 @@
           <div class="stat"><div class="k">Pembatalan Skenario</div><div class="v yellow" id="planInv" style="font-size:12px;">-</div></div>
         </div>
 
+        <div id="flowSummary" class="hidden" style="margin-top:10px;">
+          <div class="result-grid">
+            <div class="stat"><div class="k">Bid / Offer Ratio</div><div class="v" id="outBORatio">-</div></div>
+            <div class="stat"><div class="k">Penyesuaian Skor</div><div class="v" id="outFlowAdj">-</div></div>
+          </div>
+          <div id="flowBarWrap" class="flow-bar-wrap hidden">
+            <div class="flow-bar-labels">
+              <span class="green" id="outHakaPct">HAKA 50%</span>
+              <span class="red" id="outHakiPct">HAKI 50%</span>
+            </div>
+            <div class="flow-bar"><div id="flowBarFill" class="flow-bar-fill"></div></div>
+          </div>
+          <div id="flowNote" class="note"></div>
+        </div>
+
         <div id="resNotes" class="note"></div>
       </div>
+
+      <details id="liveValidationPanel" class="live-details">
+        <summary>
+          <div>
+            <div class="live-sum-title">Validasi Live (Orderbook &amp; Trade Flow)</div>
+            <div id="flowTickerInfo" class="live-sum-sub">Opsional • Upload 2 screenshot Stockbit atau isi manual</div>
+          </div>
+        </summary>
+        <div class="live-details-body">
+          <div class="upload-panel" style="margin-top:10px; margin-bottom:10px;">
+            <span class="ocr-tag">OCR BETA • GALERI HP</span>
+            <p class="sub-hint" style="margin-bottom:8px;">Cukup 2 screenshot saham yang sama. Trade Flow wajib disetel ke <strong>TIME &rarr; ALL TRADER &rarr; VOLUME</strong>.</p>
+            <div class="upload-slot">
+              <label for="orderbookShot">1. Screenshot Orderbook</label>
+              <input id="orderbookShot" type="file" accept="image/*" onchange="previewStockbitImage('orderbookShot','orderbookPreview')" />
+              <img id="orderbookPreview" class="upload-preview" alt="Preview screenshot Orderbook" />
+            </div>
+            <div class="upload-slot">
+              <label for="tradeflowShot">2. Screenshot Trade Flow</label>
+              <input id="tradeflowShot" type="file" accept="image/*" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
+              <img id="tradeflowPreview" class="upload-preview" alt="Preview screenshot Trade Flow" />
+            </div>
+            <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca &amp; Gabungkan ke Kesimpulan</button>
+            <div id="ocrStatus" class="ocr-status" aria-live="polite">Belum ada screenshot yang diproses.</div>
+
+            <div id="ocrReview" class="hidden">
+              <div id="ocrTickerCheck" class="ocr-ok-box hidden"></div>
+              <div id="ocrBarHint" class="ocr-warn-box hidden"></div>
+              <div style="font-size:12px;font-weight:800;color:var(--emerald-deep);margin:8px 0 6px;">Koreksi Angka (bila ada yang kurang pas)</div>
+              <div class="row">
+                <div>
+                  <label for="ocrLivePrice">Harga Live <span id="tagLive" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrLivePrice" type="number" inputmode="decimal" placeholder="contoh: 171" />
+                </div>
+                <div>
+                  <label for="ocrBroker">Broker / Asing</label>
+                  <select id="ocrBroker">
+                    <option value="neutral">Netral / Tidak ada</option>
+                    <option value="acc">Net Buy / Akum</option>
+                    <option value="dist">Net Sell / Dist</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="ocrBid">Total Bid (Lot) <span id="tagBid" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrBid" type="number" inputmode="decimal" placeholder="contoh: 63690" />
+                </div>
+                <div>
+                  <label for="ocrOffer">Total Offer (Lot) <span id="tagOffer" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrOffer" type="number" inputmode="decimal" placeholder="contoh: 511207" />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="ocrHaka">Vol. Buy / HAKA (Lot) <span id="tagHaka" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrHaka" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
+                </div>
+                <div>
+                  <label for="ocrHaki">Vol. Sell / HAKI (Lot) <span id="tagHaki" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrHaki" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
+                </div>
+              </div>
+              <button type="button" class="btn-primary" style="margin-top:4px;" onclick="applyOcrAndConclude()">Perbarui Kesimpulan Utama</button>
+              <details class="ocr-raw-toggle">
+                <summary>Lihat teks mentah OCR</summary>
+                <textarea id="ocrTextResult" class="ocr-result" readonly></textarea>
+              </details>
+            </div>
+          </div>
+
+          <details style="margin:6px 0 8px;">
+            <summary style="font-size:12px;font-weight:800;color:var(--emerald-deep);cursor:pointer;padding:5px 0;">Input manual langsung (cadangan)</summary>
+            <div class="row" style="margin-top:6px;">
+              <div>
+                <label for="flowBid">Total Bid (Lot)</label>
+                <input id="flowBid" type="number" inputmode="decimal" placeholder="contoh: 125000" />
+              </div>
+              <div>
+                <label for="flowOffer">Total Offer (Lot)</label>
+                <input id="flowOffer" type="number" inputmode="decimal" placeholder="contoh: 80000" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="flowHaka">Vol. HAKA / Buy (Lot)</label>
+                <input id="flowHaka" type="number" inputmode="decimal" placeholder="contoh: 65000" />
+              </div>
+              <div>
+                <label for="flowHaki">Vol. HAKI / Sell (Lot)</label>
+                <input id="flowHaki" type="number" inputmode="decimal" placeholder="contoh: 32000" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="flowLivePrice">Harga Live (opsional)</label>
+                <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
+              </div>
+              <div>
+                <label for="flowBroker">Broker / Asing</label>
+                <select id="flowBroker">
+                  <option value="neutral">Netral</option>
+                  <option value="acc">Net Buy / Akum</option>
+                  <option value="dist">Net Sell / Dist</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" onclick="terapkanFlow()">Gabungkan ke Kesimpulan</button>
+            <button type="button" class="btn-secondary" onclick="resetFlow()">Reset Data Live</button>
+          </details>
+
+          <div class="note" style="border-left-color:var(--red);">
+            <strong>Pengingat jujur:</strong> Bid tebal, HAKA tinggi, atau broker net buy adalah <em>indikasi</em>, bukan kepastian bandar akumulasi. Tetap waspada <em>fake bid</em> dan disiplin SL.
+          </div>
+        </div>
+      </details>
 
       <div class="card">
         <h2>Indikator Teknikal (Harian)</h2>
@@ -924,161 +1063,6 @@
         </div>
       </div>
     </section>
-  </main>
-
-  <!-- TAB: ORDERBOOK & TRADE FLOW -->
-  <main id="tab-orderbook" class="tab-view hidden">
-    <div class="card">
-      <h2>Cek Live Orderbook & Trade Flow</h2>
-      <div id="flowTickerInfo" class="sub-hint">
-        Pilih emiten dari Screener atau Analisis terlebih dahulu. Upload screenshot Stockbit untuk dibaca OCR.
-      </div>
-      <div class="upload-panel">
-        <span class="ocr-tag">FITUR BARU • OCR BETA</span>
-        <h3 style="font-size:14px;color:var(--emerald-deep);margin-bottom:4px;">Upload Screenshot Stockbit</h3>
-        <p class="sub-hint" style="margin-bottom:8px;">Cukup 2 screenshot dari saham yang sama. Trade Flow wajib disetel ke <strong>TIME → ALL TRADER → VOLUME</strong>.</p>
-        <div class="upload-slot">
-          <label for="orderbookShot">1. Screenshot Orderbook</label>
-          <input id="orderbookShot" type="file" accept="image/*" onchange="previewStockbitImage('orderbookShot','orderbookPreview')" />
-          <img id="orderbookPreview" class="upload-preview" alt="Preview screenshot Orderbook" />
-        </div>
-        <div class="upload-slot">
-          <label for="tradeflowShot">2. Screenshot Trade Flow</label>
-          <input id="tradeflowShot" type="file" accept="image/*" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
-          <img id="tradeflowPreview" class="upload-preview" alt="Preview screenshot Trade Flow" />
-        </div>
-        <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca Kedua Screenshot</button>
-        <div id="ocrStatus" class="ocr-status" aria-live="polite">Belum ada screenshot yang diproses.</div>
-        <div id="ocrReview" class="hidden">
-          <div id="ocrTickerCheck" class="ocr-ok-box hidden"></div>
-          <div id="ocrBarHint" class="ocr-warn-box hidden"></div>
-          <div style="font-size:12px;font-weight:800;color:var(--emerald-deep);margin:8px 0 6px;">Hasil Bacaan Otomatis (silakan koreksi jika ada angka kurang pas)</div>
-          <div class="row">
-            <div>
-              <label for="ocrLivePrice">Harga Live <span id="tagLive" class="ocr-badge-miss">Cek</span></label>
-              <input id="ocrLivePrice" type="number" inputmode="decimal" placeholder="contoh: 171" />
-            </div>
-            <div>
-              <label for="ocrBroker">Broker / Asing</label>
-              <select id="ocrBroker">
-                <option value="neutral">Netral / Tidak ada</option>
-                <option value="acc">Net Buy / Akum</option>
-                <option value="dist">Net Sell / Dist</option>
-              </select>
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label for="ocrBid">Total Bid (Lot) <span id="tagBid" class="ocr-badge-miss">Cek</span></label>
-              <input id="ocrBid" type="number" inputmode="decimal" placeholder="contoh: 63690" />
-            </div>
-            <div>
-              <label for="ocrOffer">Total Offer (Lot) <span id="tagOffer" class="ocr-badge-miss">Cek</span></label>
-              <input id="ocrOffer" type="number" inputmode="decimal" placeholder="contoh: 511207" />
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <label for="ocrHaka">Vol. Buy / HAKA (Lot) <span id="tagHaka" class="ocr-badge-miss">Cek</span></label>
-              <input id="ocrHaka" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
-            </div>
-            <div>
-              <label for="ocrHaki">Vol. Sell / HAKI (Lot) <span id="tagHaki" class="ocr-badge-miss">Cek</span></label>
-              <input id="ocrHaki" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
-            </div>
-          </div>
-          <button type="button" class="btn-primary" style="margin-top:4px;" onclick="applyOcrAndConclude()">Gabungkan ke Analisis &amp; Lihat Kesimpulan</button>
-
-          <div id="ocrCombinedResult" class="ocr-combined hidden">
-            <div id="ocrVerdictBox" class="verdict-box">
-              <div id="ocrVerdictMode" style="font-size:11px;color:var(--muted);">-</div>
-              <div id="ocrVerdictTitle" class="verdict-title">-</div>
-              <div class="score-row">
-                <span id="ocrVerdictScore" class="score-pill">-</span>
-                <span id="ocrVerdictFlow" class="score-pill hidden">-</span>
-              </div>
-              <div id="ocrVerdictSub" style="font-size:12px;color:#1d3b30;margin-top:8px;">-</div>
-            </div>
-            <div id="ocrPlanGrid" class="result-grid hidden">
-              <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="ocrPlanEntry">-</div></div>
-              <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="ocrPlanSL">-</div></div>
-              <div class="stat"><div class="k">Target Profit 1</div><div class="v green" id="ocrPlanTP1">-</div></div>
-              <div class="stat"><div class="k">Target Profit 2</div><div class="v green" id="ocrPlanTP2">-</div></div>
-            </div>
-            <div id="ocrCombinedNotes" class="note"></div>
-            <div class="row" style="margin-top:9px;">
-              <button type="button" class="btn-secondary" style="margin-top:0;" onclick="switchTab('analisis')">Detail di Tab Analisis</button>
-              <button type="button" class="btn-secondary" style="margin-top:0;" onclick="switchTab('kalkulator')">Buka Kalkulator</button>
-            </div>
-          </div>
-
-          <details class="ocr-raw-toggle">
-            <summary>Lihat teks mentah OCR</summary>
-            <textarea id="ocrTextResult" class="ocr-result" readonly></textarea>
-          </details>
-        </div>
-      </div>
-      <details style="margin:8px 0 12px;">
-        <summary style="font-size:12px;font-weight:800;color:var(--emerald-deep);cursor:pointer;padding:5px 0;">Input manual (cadangan v1.1)</summary>
-      <div class="row">
-        <div>
-          <label for="flowBid">Total Bid (Lot)</label>
-          <input id="flowBid" type="number" inputmode="decimal" placeholder="contoh: 125000" />
-        </div>
-        <div>
-          <label for="flowOffer">Total Offer (Lot)</label>
-          <input id="flowOffer" type="number" inputmode="decimal" placeholder="contoh: 80000" />
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="flowHaka">Vol. HAKA / Buy (Lot)</label>
-          <input id="flowHaka" type="number" inputmode="decimal" placeholder="contoh: 65000" />
-        </div>
-        <div>
-          <label for="flowHaki">Vol. HAKI / Sell (Lot)</label>
-          <input id="flowHaki" type="number" inputmode="decimal" placeholder="contoh: 32000" />
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="flowLivePrice">Harga Live (opsional)</label>
-          <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
-        </div>
-        <div>
-          <label for="flowBroker">Broker / Asing</label>
-          <select id="flowBroker">
-            <option value="neutral">Netral</option>
-            <option value="acc">Net Buy / Akum</option>
-            <option value="dist">Net Sell / Dist</option>
-          </select>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn-primary" onclick="terapkanFlow()">Gabungkan ke Analisis</button>
-        <button type="button" class="btn-secondary" onclick="resetFlow()">Reset</button>
-      </div>
-      </details>
-
-      <div id="flowSummary" class="hidden">
-        <div class="result-grid">
-          <div class="stat"><div class="k">Bid / Offer Ratio</div><div class="v" id="outBORatio">-</div></div>
-          <div class="stat"><div class="k">Penyesuaian Skor</div><div class="v" id="outFlowAdj">-</div></div>
-        </div>
-        <div id="flowBarWrap" class="flow-bar-wrap hidden">
-          <div class="flow-bar-labels">
-            <span class="green" id="outHakaPct">HAKA 50%</span>
-            <span class="red" id="outHakiPct">HAKI 50%</span>
-          </div>
-          <div class="flow-bar"><div id="flowBarFill" class="flow-bar-fill"></div></div>
-        </div>
-        <div id="flowNote" class="note"></div>
-      </div>
-
-      <div class="note" style="border-left-color:var(--red);">
-        <strong>Pengingat jujur:</strong> Bid tebal, HAKA tinggi, atau broker net buy adalah <em>indikasi</em>, bukan kepastian bandar akumulasi. Tetap waspada <em>fake bid</em> dan disiplin SL.
-      </div>
-    </div>
   </main>
 
   <!-- TAB: KALKULATOR -->
@@ -1220,10 +1204,6 @@
       <svg viewBox="0 0 24 24"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>
       <span>Analisis</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="orderbook">
-      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
-      <span>Orderbook</span>
-    </button>
     <button type="button" class="nav-btn" data-tab="kalkulator">
       <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="9.01" y2="16"/><line x1="15" y1="16" x2="15.01" y2="16"/></svg>
       <span>Kalkulator</span>
@@ -1343,9 +1323,12 @@
       document.getElementById("flowBroker").value = saved.broker || "neutral";
       const info = document.getElementById("flowTickerInfo");
       if (ticker) {
-        info.innerHTML = `Emiten aktif: <strong class="gold">${ticker}</strong> • Salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).`;
+        const hasFlow = flowByTicker[ticker] && evaluateFlow(flowByTicker[ticker]).active;
+        info.innerHTML = hasFlow
+          ? `Aktif: <strong class="gold">${ticker}</strong> • Data live sudah digabung (ketuk untuk ubah/upload ulang)`
+          : `Opsional untuk <strong>${ticker}</strong> • Ketuk untuk upload 2 screenshot Stockbit atau isi manual`;
       } else {
-        info.textContent = "Pilih emiten dari Screener atau Analisis terlebih dahulu, lalu salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).";
+        info.textContent = "Opsional • Upload 2 screenshot Stockbit atau isi manual";
       }
       const cInfo = document.getElementById("calcTickerInfo");
       if (cInfo) {
@@ -1480,8 +1463,10 @@
         livePrice: parseOptNum("flowLivePrice"),
         broker: document.getElementById("flowBroker").value
       };
+      syncFlowInputs(currentTicker);
       analisaSaham(false);
-      switchTab("analisis");
+      const vb = document.getElementById("verdictHeading");
+      if (vb) vb.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function resetFlow() {
@@ -1692,7 +1677,6 @@
       button.disabled = true;
       button.textContent = "Sedang membaca...";
       document.getElementById("ocrReview").classList.add("hidden");
-      document.getElementById("ocrCombinedResult").classList.add("hidden");
 
       try {
         status.textContent = "Merapikan kontras gambar dark mode...";
@@ -1765,8 +1749,8 @@
 
         // Automatically compute combined conclusion right away if we parsed at least one key Orderbook number!
         if (obParsed.livePrice || (obParsed.totalBid && obParsed.totalOffer) || (tfParsed.haka && tfParsed.haki)) {
-          applyOcrAndConclude();
-          status.textContent = "Selesai! Angka sudah dibaca & digabungkan dengan data teknikal. Cek/koreksi jika ada angka yang kurang pas.";
+          applyOcrAndConclude(false);
+          status.textContent = "Selesai! Kartu Kesimpulan Utama di atas sudah diperbarui. Cek angka di bawah kalau ada yang perlu dikoreksi.";
         } else {
           status.textContent = "OCR selesai, tapi angka lot utama belum terbaca otomatis. Silakan isi angka dari screenshot di kolom di bawah lalu ketuk Gabungkan.";
         }
@@ -1775,11 +1759,11 @@
         status.textContent = "OCR gagal memproses gambar. Coba screenshot yang lebih jelas, tidak terpotong, dan tidak terlalu kecil.";
       } finally {
         button.disabled = false;
-        button.textContent = "Baca Kedua Screenshot";
+        button.textContent = "Baca & Gabungkan ke Kesimpulan";
       }
     }
 
-    function applyOcrAndConclude() {
+    function applyOcrAndConclude(scrollUp = true) {
       if (!currentTicker || !db || !db.stocks || !db.stocks[currentTicker]) {
         alert("Pilih emiten dari Screener atau Analisis terlebih dahulu.");
         return;
@@ -1791,7 +1775,7 @@
         return Number.isFinite(n) && n >= 0 ? n : null;
       };
 
-      const flowObj = {
+      flowByTicker[currentTicker] = {
         bid: getVal("ocrBid"),
         offer: getVal("ocrOffer"),
         haka: getVal("ocrHaka"),
@@ -1799,54 +1783,13 @@
         livePrice: getVal("ocrLivePrice"),
         broker: document.getElementById("ocrBroker").value || "neutral"
       };
-      flowByTicker[currentTicker] = flowObj;
 
-      // Sync to manual fallback inputs & update Analisis + Kalkulator tabs
       syncFlowInputs(currentTicker);
       analisaSaham(false);
-
-      // Render Combined Verdict Card directly inside Orderbook tab
-      const s = db.stocks[currentTicker];
-      const ev = evaluateByMode(s, selectedMode, flowObj);
-      const box = document.getElementById("ocrVerdictBox");
-      box.className = "verdict-box " + ev.cls;
-      document.getElementById("ocrVerdictMode").textContent = ev.fe.active
-        ? `Kesimpulan Gabungan (Teknikal + Screenshot) • ${currentTicker} • ${selectedMode}`
-        : `Kesimpulan Teknikal • ${currentTicker} • ${selectedMode}`;
-      const vt = document.getElementById("ocrVerdictTitle");
-      vt.textContent = ev.label;
-      vt.className = "verdict-title " + (ev.cls === "go" ? "green" : ev.cls === "wait" ? "yellow" : "red");
-      document.getElementById("ocrVerdictScore").textContent = ev.fe.active
-        ? `Skor Gabungan: ${ev.score}/100 (Tek ${ev.techScore})`
-        : `Skor ${selectedMode}: ${ev.score}/100`;
-
-      const fPill = document.getElementById("ocrVerdictFlow");
-      if (ev.fe.active) {
-        fPill.textContent = ev.fe.badgeText;
-        fPill.className = "score-pill " + ev.fe.badgeCls;
-      } else {
-        fPill.classList.add("hidden");
+      if (scrollUp) {
+        const vb = document.getElementById("verdictHeading");
+        if (vb) vb.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      document.getElementById("ocrVerdictSub").textContent = ev.summary;
-
-      const pg = document.getElementById("ocrPlanGrid");
-      if (ev.showPlan) {
-        const entryLow = Math.max(1, Math.round(ev.entry * 0.99));
-        document.getElementById("ocrPlanEntry").textContent = `${fmtInt(entryLow)} – ${fmtInt(ev.entry)}`;
-        document.getElementById("ocrPlanSL").textContent = fmtInt(ev.sl);
-        document.getElementById("ocrPlanTP1").textContent = fmtInt(ev.tp1);
-        document.getElementById("ocrPlanTP2").textContent = fmtInt(ev.tp2);
-        pg.classList.remove("hidden");
-      } else {
-        pg.classList.add("hidden");
-      }
-
-      const reasonsHtml = ev.reasons.map((r) => `<li>${r}</li>`).join("");
-      document.getElementById("ocrCombinedNotes").innerHTML = `<strong>Alasan Perpaduan Data (${selectedMode}):</strong><ul>${reasonsHtml}</ul>`;
-
-      const outWrap = document.getElementById("ocrCombinedResult");
-      outWrap.classList.remove("hidden");
-      outWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     // --- Fraksi Harga Resmi BEI (Peraturan II-A) ---
@@ -2084,10 +2027,11 @@
         else { techScore += 3; reasons.push(`RSI ${rsi ?? "-"} masih kurang bertenaga.`); }
 
         entry = close;
-        const risk = Math.max(1, Math.round(atr * 0.6));
+        const maxRiskCap = Math.max(getTickSize(entry), Math.round(entry * 0.03));
+        const risk = Math.max(getTickSize(entry), Math.min(Math.round(atr * 0.6), maxRiskCap));
         sl = Math.max(1, entry - risk);
-        tp1 = Math.round(entry + risk * 1.2);
-        tp2 = Math.round(entry + risk * 2.0);
+        tp1 = Math.round(entry + risk * 1.35);
+        tp2 = Math.min(Math.round(entry + risk * 2.5), Math.round(entry * 1.08));
         invText = `Cut loss ketat jika turun < ${sl}`;
       } else if (mode === "Intraday") {
         // 1. Tren MA (maks 25)
@@ -2125,10 +2069,11 @@
         }
 
         entry = Math.round(Math.min(close, close > ma5 && ma5 ? Math.round((close + ma5) / 2) : close));
-        const risk = Math.max(1, Math.round(atr * 1.0));
+        const maxRiskCap = Math.max(getTickSize(entry), Math.round(entry * 0.05));
+        const risk = Math.max(getTickSize(entry), Math.min(Math.round(atr * 1.0), maxRiskCap));
         sl = Math.max(1, entry - risk);
         tp1 = Math.round(entry + risk * 1.5);
-        tp2 = Math.round(entry + risk * 2.2);
+        tp2 = Math.min(Math.round(entry + risk * 2.2), Math.round(entry * 1.12));
         invText = `Batal jika breakdown < ${sl}`;
       } else {
         // Swing 2–10 Hari
@@ -2170,10 +2115,12 @@
 
         const p = s.plan_swing || {};
         entry = livePrice || p.entry || close;
-        sl = livePrice ? Math.max(1, Math.round(entry - atr * 1.5)) : (p.sl || Math.max(1, Math.round(entry - atr * 1.5)));
-        const risk = Math.max(1, entry - sl);
-        tp1 = livePrice ? Math.round(entry + risk * 1.5) : (p.tp1 || Math.round(entry + risk * 1.5));
-        tp2 = livePrice ? Math.round(entry + risk * 2.5) : (p.tp2 || Math.round(entry + risk * 2.5));
+        const maxRiskCap = Math.max(getTickSize(entry), Math.round(entry * 0.08));
+        const rawRisk = (!livePrice && p.sl && entry > p.sl) ? (entry - p.sl) : Math.round(atr * 1.5);
+        const risk = Math.max(getTickSize(entry), Math.min(rawRisk, maxRiskCap));
+        sl = Math.max(1, entry - risk);
+        tp1 = Math.round(entry + risk * 1.5);
+        tp2 = Math.min(Math.round(entry + risk * 2.5), Math.round(entry * 1.20));
         invText = `Batal jika close harian < ${sl}`;
       }
 
@@ -2184,7 +2131,7 @@
       if (fe.active) {
         fe.reasons.forEach((r) => reasons.push(r));
       } else if (mode !== "Swing (2–10 Hari)") {
-        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Buka tab Orderbook untuk input angka live sebelum entry.");
+        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Buka panel Validasi Live di bawah untuk tambah screenshot Orderbook & Trade Flow.");
       }
 
       let label, shortLabel, cls, summary, showPlan;
