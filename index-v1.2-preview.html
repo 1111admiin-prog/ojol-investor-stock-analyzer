@@ -932,12 +932,12 @@
         <p class="sub-hint" style="margin-bottom:8px;">Cukup 2 screenshot dari saham yang sama. Trade Flow wajib disetel ke <strong>TIME → ALL TRADER → VOLUME</strong>.</p>
         <div class="upload-slot">
           <label for="orderbookShot">1. Screenshot Orderbook</label>
-          <input id="orderbookShot" type="file" accept="image/*" capture="environment" onchange="previewStockbitImage('orderbookShot','orderbookPreview')" />
+          <input id="orderbookShot" type="file" accept="image/*" onchange="previewStockbitImage('orderbookShot','orderbookPreview')" />
           <img id="orderbookPreview" class="upload-preview" alt="Preview screenshot Orderbook" />
         </div>
         <div class="upload-slot">
           <label for="tradeflowShot">2. Screenshot Trade Flow</label>
-          <input id="tradeflowShot" type="file" accept="image/*" capture="environment" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
+          <input id="tradeflowShot" type="file" accept="image/*" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
           <img id="tradeflowPreview" class="upload-preview" alt="Preview screenshot Trade Flow" />
         </div>
         <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca Kedua Screenshot</button>
