@@ -1,17 +1,17 @@
 {
   "initial_capital": 10000000,
-  "updated_at": "2026-12-28 18:18 WIB",
-  "last_candle_date": "2026-12-28",
-  "days_tracked": 2,
+  "updated_at": "2026-12-29 18:20 WIB",
+  "last_candle_date": "2026-12-29",
+  "days_tracked": 3,
   "modes": {
     "Scalping": {
       "rule_label": "Rp500rb/emiten • 1 hr",
-      "cash": 9869538,
+      "cash": 9857466,
       "invested": 0,
-      "equity": 9869538,
-      "wins": 0,
-      "losses": 12,
-      "skipped_count": 8,
+      "equity": 9857466,
+      "wins": 1,
+      "losses": 14,
+      "skipped_count": 15,
       "open_positions": [],
       "closed_trades": [
         {
@@ -145,106 +145,55 @@
           "reason": "SL",
           "net_pnl": -9916,
           "pnl_pct": -2.05
+        },
+        {
+          "ticker": "ECII",
+          "lot": 31,
+          "entry_date": "2026-12-29",
+          "exit_date": "2026-12-29",
+          "entry": 158,
+          "exit_price": 155,
+          "reason": "SL",
+          "net_pnl": -11236,
+          "pnl_pct": -2.29
+        },
+        {
+          "ticker": "DEWI",
+          "lot": 15,
+          "entry_date": "2026-12-29",
+          "exit_date": "2026-12-29",
+          "entry": 326,
+          "exit_price": 320,
+          "reason": "SL",
+          "net_pnl": -10934,
+          "pnl_pct": -2.23
+        },
+        {
+          "ticker": "IDEA",
+          "lot": 8,
+          "entry_date": "2026-12-29",
+          "exit_date": "2026-12-29",
+          "entry": 585,
+          "exit_price": 600,
+          "reason": "TP1",
+          "net_pnl": 10098,
+          "pnl_pct": 2.15
         }
       ]
     },
     "Intraday": {
       "rule_label": "Rp500rb/emiten • maks 2 hr",
-      "cash": 6027401,
-      "invested": 3924878,
-      "equity": 9952279,
+      "cash": 7880110,
+      "invested": 1956931,
+      "equity": 9837041,
       "wins": 1,
-      "losses": 4,
-      "skipped_count": 7,
+      "losses": 11,
+      "skipped_count": 14,
       "open_positions": [
-        {
-          "ticker": "DOID",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 27,
-          "entry": 181,
-          "sl": 176,
-          "tp1": 189,
-          "tp2": 192,
-          "buy_value": 488700,
-          "buy_fee": 733
-        },
-        {
-          "ticker": "FILM",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 15,
-          "entry": 314,
-          "sl": 304,
-          "tp1": 328,
-          "tp2": 334,
-          "buy_value": 471000,
-          "buy_fee": 706
-        },
-        {
-          "ticker": "TOBA",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 14,
-          "entry": 348,
-          "sl": 338,
-          "tp1": 364,
-          "tp2": 370,
-          "buy_value": 487200,
-          "buy_fee": 731
-        },
-        {
-          "ticker": "POLA",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 26,
-          "entry": 188,
-          "sl": 182,
-          "tp1": 197,
-          "tp2": 202,
-          "buy_value": 488800,
-          "buy_fee": 733
-        },
-        {
-          "ticker": "PICO",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 31,
-          "entry": 160,
-          "sl": 155,
-          "tp1": 168,
-          "tp2": 171,
-          "buy_value": 496000,
-          "buy_fee": 744
-        },
-        {
-          "ticker": "BUKA",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 52,
-          "entry": 95,
-          "sl": 92,
-          "tp1": 100,
-          "tp2": 102,
-          "buy_value": 494000,
-          "buy_fee": 741
-        },
-        {
-          "ticker": "PCAR",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 63,
-          "entry": 79,
-          "sl": 77,
-          "tp1": 82,
-          "tp2": 84,
-          "buy_value": 497700,
-          "buy_fee": 747
-        },
         {
           "ticker": "DGNS",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 14,
           "entry": 354,
           "sl": 342,
@@ -252,6 +201,42 @@
           "tp2": 380,
           "buy_value": 495600,
           "buy_fee": 743
+        },
+        {
+          "ticker": "DEWI",
+          "entry_date": "2026-12-29",
+          "days_held": 0,
+          "lot": 15,
+          "entry": 326,
+          "sl": 316,
+          "tp1": 342,
+          "tp2": 348,
+          "buy_value": 489000,
+          "buy_fee": 734
+        },
+        {
+          "ticker": "ECII",
+          "entry_date": "2026-12-29",
+          "days_held": 0,
+          "lot": 31,
+          "entry": 158,
+          "sl": 153,
+          "tp1": 166,
+          "tp2": 169,
+          "buy_value": 489800,
+          "buy_fee": 735
+        },
+        {
+          "ticker": "PACK",
+          "entry_date": "2026-12-29",
+          "days_held": 0,
+          "lot": 22,
+          "entry": 218,
+          "sl": 210,
+          "tp1": 230,
+          "tp2": 234,
+          "buy_value": 479600,
+          "buy_fee": 719
         }
       ],
       "closed_trades": [
@@ -309,34 +294,99 @@
           "reason": "SL",
           "net_pnl": -18311,
           "pnl_pct": -3.75
+        },
+        {
+          "ticker": "DOID",
+          "lot": 27,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 181,
+          "exit_price": 176,
+          "reason": "SL",
+          "net_pnl": -15421,
+          "pnl_pct": -3.15
+        },
+        {
+          "ticker": "FILM",
+          "lot": 15,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 314,
+          "exit_price": 304,
+          "reason": "SL",
+          "net_pnl": -16846,
+          "pnl_pct": -3.57
+        },
+        {
+          "ticker": "TOBA",
+          "lot": 14,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 348,
+          "exit_price": 338,
+          "reason": "SL",
+          "net_pnl": -15914,
+          "pnl_pct": -3.26
+        },
+        {
+          "ticker": "POLA",
+          "lot": 26,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 188,
+          "exit_price": 182,
+          "reason": "SL",
+          "net_pnl": -17516,
+          "pnl_pct": -3.58
+        },
+        {
+          "ticker": "PICO",
+          "lot": 31,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 160,
+          "exit_price": 155,
+          "reason": "SL",
+          "net_pnl": -17445,
+          "pnl_pct": -3.51
+        },
+        {
+          "ticker": "BUKA",
+          "lot": 52,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 95,
+          "exit_price": 92,
+          "reason": "SL",
+          "net_pnl": -17537,
+          "pnl_pct": -3.54
+        },
+        {
+          "ticker": "PCAR",
+          "lot": 63,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 79,
+          "exit_price": 77,
+          "reason": "SL",
+          "net_pnl": -14560,
+          "pnl_pct": -2.92
         }
       ]
     },
     "Swing": {
       "rule_label": "Rp1jt/emiten • maks 10 hr",
-      "cash": 185015,
-      "invested": 9940589,
-      "equity": 10125604,
+      "cash": 28632,
+      "invested": 9908641,
+      "equity": 9937273,
       "wins": 1,
-      "losses": 1,
-      "skipped_count": 8,
+      "losses": 3,
+      "skipped_count": 16,
       "open_positions": [
-        {
-          "ticker": "ECII",
-          "entry_date": "2026-12-23",
-          "days_held": 1,
-          "lot": 62,
-          "entry": 161,
-          "sl": 142,
-          "tp1": 190,
-          "tp2": 208,
-          "buy_value": 998200,
-          "buy_fee": 1497
-        },
         {
           "ticker": "CLEO",
           "entry_date": "2026-12-23",
-          "days_held": 1,
+          "days_held": 2,
           "lot": 31,
           "entry": 322,
           "sl": 300,
@@ -348,7 +398,7 @@
         {
           "ticker": "DOID",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 57,
           "entry": 174,
           "sl": 149,
@@ -360,7 +410,7 @@
         {
           "ticker": "FILM",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 33,
           "entry": 302,
           "sl": 246,
@@ -372,7 +422,7 @@
         {
           "ticker": "TOBA",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 28,
           "entry": 348,
           "sl": 308,
@@ -384,7 +434,7 @@
         {
           "ticker": "POLA",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 62,
           "entry": 159,
           "sl": 136,
@@ -396,7 +446,7 @@
         {
           "ticker": "PICO",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 65,
           "entry": 153,
           "sl": 129,
@@ -406,21 +456,9 @@
           "buy_fee": 1492
         },
         {
-          "ticker": "BUKA",
-          "entry_date": "2026-12-28",
-          "days_held": 0,
-          "lot": 105,
-          "entry": 95,
-          "sl": 89,
-          "tp1": 104,
-          "tp2": 110,
-          "buy_value": 997500,
-          "buy_fee": 1496
-        },
-        {
           "ticker": "PCAR",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 133,
           "entry": 75,
           "sl": 65,
@@ -432,7 +470,7 @@
         {
           "ticker": "DGNS",
           "entry_date": "2026-12-28",
-          "days_held": 0,
+          "days_held": 1,
           "lot": 28,
           "entry": 354,
           "sl": 322,
@@ -440,6 +478,30 @@
           "tp2": 434,
           "buy_value": 991200,
           "buy_fee": 1487
+        },
+        {
+          "ticker": "DEWI",
+          "entry_date": "2026-12-29",
+          "days_held": 0,
+          "lot": 33,
+          "entry": 296,
+          "sl": 274,
+          "tp1": 330,
+          "tp2": 352,
+          "buy_value": 976800,
+          "buy_fee": 1465
+        },
+        {
+          "ticker": "ECII",
+          "entry_date": "2026-12-29",
+          "days_held": 0,
+          "lot": 70,
+          "entry": 141,
+          "sl": 119,
+          "tp1": 174,
+          "tp2": 196,
+          "buy_value": 987000,
+          "buy_fee": 1480
         }
       ],
       "closed_trades": [
@@ -464,6 +526,28 @@
           "reason": "SL",
           "net_pnl": -50646,
           "pnl_pct": -5.1
+        },
+        {
+          "ticker": "ECII",
+          "lot": 62,
+          "entry_date": "2026-12-23",
+          "exit_date": "2026-12-29",
+          "entry": 161,
+          "exit_price": 142,
+          "reason": "SL",
+          "net_pnl": -121498,
+          "pnl_pct": -12.15
+        },
+        {
+          "ticker": "BUKA",
+          "lot": 105,
+          "entry_date": "2026-12-28",
+          "exit_date": "2026-12-29",
+          "entry": 95,
+          "exit_price": 89,
+          "reason": "SL",
+          "net_pnl": -66832,
+          "pnl_pct": -6.69
         }
       ]
     }
