@@ -828,13 +828,16 @@
           </div>
           <div id="screenerSub" class="card-sub">Berubah otomatis tiap 17.00 WIB • Mode: Swing</div>
         </div>
-        <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 5M/hr</button>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">
+          <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 5M/hr</button>
+          <button type="button" id="priceBtn" class="pill-gold" onclick="cyclePriceRange()" style="cursor:pointer; background:#fdfaf0; border-color:#e6cf8a; color:#8d6812;">Rp 60 – 1.000</button>
+        </div>
       </div>
       <div id="screenerList" class="screener-list">
         <div class="scr-empty">Memindai seluruh emiten BEI...</div>
       </div>
       <div class="note">
-        <strong>Catatan:</strong> Default filter <strong>Min. Rp 5M/hr</strong> &amp; harga &ge; Rp 60. Ketuk tombol filter di kanan atas untuk ubah (Rp 1M / Rp 5M / Rp 20M / Semua).
+        <strong>Catatan:</strong> Default filter <strong>Min. Rp 5M/hr</strong> &amp; harga <strong>Rp 60 – 1.000</strong>. Ketuk tombol kanan atas untuk ubah likuiditas (Rp 1M / 5M / 20M / Semua) atau rentang harga (60–1.000 / 60–600 / Semua).
       </div>
     </div>
 
@@ -1278,16 +1281,29 @@
     }
 
     const LIQ_LEVELS = [
-      { label: "Min. Rp 1M/hr", minVal: 1e9, minPrice: 60 },
-      { label: "Min. Rp 5M/hr", minVal: 5e9, minPrice: 60 },
-      { label: "Min. Rp 20M/hr", minVal: 20e9, minPrice: 60 },
-      { label: "Semua Aktif", minVal: 0, minPrice: 0 }
+      { label: "Min. Rp 1M/hr", minVal: 1e9 },
+      { label: "Min. Rp 5M/hr", minVal: 5e9 },
+      { label: "Min. Rp 20M/hr", minVal: 20e9 },
+      { label: "Semua Aktif", minVal: 0 }
     ];
     let liqIdx = 1;
+
+    const PRICE_LEVELS = [
+      { label: "Rp 60 – 1.000", minPrice: 60, maxPrice: 1000 },
+      { label: "Rp 60 – 600", minPrice: 60, maxPrice: 600 },
+      { label: "Semua Harga", minPrice: 0, maxPrice: Infinity }
+    ];
+    let priceIdx = 0;
 
     function cycleLiquidity() {
       liqIdx = (liqIdx + 1) % LIQ_LEVELS.length;
       document.getElementById("liqBtn").textContent = LIQ_LEVELS[liqIdx].label;
+      renderScreener();
+    }
+
+    function cyclePriceRange() {
+      priceIdx = (priceIdx + 1) % PRICE_LEVELS.length;
+      document.getElementById("priceBtn").textContent = PRICE_LEVELS[priceIdx].label;
       renderScreener();
     }
 
@@ -2387,6 +2403,7 @@
       const subEl = document.getElementById("screenerSub");
       const shortMode = selectedMode.startsWith("Swing") ? "Swing" : selectedMode;
       const liq = LIQ_LEVELS[liqIdx];
+      const pr = PRICE_LEVELS[priceIdx];
       subEl.textContent = `Otomatis tiap 17.00 WIB • Mode: ${shortMode}`;
 
       if (!db || !db.stocks) {
@@ -2400,7 +2417,7 @@
           const vol = s.volume || 0;
           if (vol <= 0) return false;
           const txVal = s.close * vol;
-          if (s.close < liq.minPrice) return false;
+          if (s.close < pr.minPrice || s.close > pr.maxPrice) return false;
           if (txVal < liq.minVal) return false;
           return true;
         })
@@ -2417,7 +2434,7 @@
         .slice(0, 10);
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="scr-empty">Tidak ada emiten yang lolos filter <strong>${liq.label}</strong>. Ketuk tombol filter di kanan atas untuk melonggarkan.</div>`;
+        listEl.innerHTML = `<div class="scr-empty">Tidak ada emiten yang lolos filter <strong>${liq.label}</strong> &amp; <strong>${pr.label}</strong>. Ketuk tombol filter di kanan atas untuk melonggarkan.</div>`;
         return;
       }
 
