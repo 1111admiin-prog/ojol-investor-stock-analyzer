@@ -1349,7 +1349,11 @@
       let hakaPct = null;
       let hakiPct = null;
 
-      if (bid !== null && offer !== null && offer > 0) {
+      if (bid !== null && offer !== null && offer === 0 && bid > 0) {
+        hasAny = true;
+        adj += 6;
+        reasons.push("Orderbook: Offer kosong (indikasi ARA/permintaan penuh) — waspadai antrean semu & kunci untung.");
+      } else if (bid !== null && offer !== null && offer > 0) {
         hasAny = true;
         boRatio = bid / offer;
         if (boRatio >= 1.5) {
@@ -1497,12 +1501,14 @@
         const url = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(url);
+          const xStartFrac = opts.xStartFrac ?? 0;
+          const xEndFrac = opts.xEndFrac ?? 1;
           const yStartFrac = opts.yStartFrac ?? 0;
           const yEndFrac = opts.yEndFrac ?? 1;
+          const sx = Math.floor(img.width * xStartFrac);
+          const sw = Math.max(1, Math.floor(img.width * (xEndFrac - xStartFrac)));
           const sy = Math.floor(img.height * yStartFrac);
           const sh = Math.max(1, Math.floor(img.height * (yEndFrac - yStartFrac)));
-          const sx = 0;
-          const sw = img.width;
 
           const maxW = opts.maxW || 1400;
           const minW = opts.minW || 900;
@@ -1589,7 +1595,24 @@
       return null;
     }
 
-    function parseStockbitOrderbook(text, bottomText, expectedTicker) {
+    // Pick the Total Lot number from ONE half of the Orderbook summary row (never mixes Bid with Offer/Freq!)
+    function pickSideTotalLot(sideText) {
+      const lines = String(sideText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      // Scan from bottom up so we hit the summary row first (below individual price rows)
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const ln = lines[i];
+        const tokens = ln.match(/\d{1,3}(?:[.,]\d{3})+\b|\d{2,}\b/g);
+        if (!tokens || !tokens.length) continue;
+        // Take the largest number on that summary line (Total Lot is always larger than Freq)
+        const vals = tokens.map((tok) => parseCompactNum(tok)).filter((n) => n !== null && n > 0);
+        if (vals.length) {
+          return Math.max(...vals);
+        }
+      }
+      return null;
+    }
+
+    function parseStockbitOrderbook(text, leftBotText, rightBotText, expectedTicker) {
       const out = { detectedTicker: null, livePrice: null, totalBid: null, totalOffer: null };
       const t = String(text || "");
       const lines = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -1614,12 +1637,20 @@
         if (anyTk && db && db.stocks && db.stocks[anyTk[0]]) out.detectedTicker = anyTk[0];
       }
 
-      // Prefer zoomed bottom crop first, then fallback to last 8 lines of full OCR
-      const bLines = String(bottomText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).reverse();
-      const pair = extractTotalPairFromLines(bLines, true) || extractTotalPairFromLines(lines.slice(-8).reverse(), true);
-      if (pair) {
-        out.totalBid = pair[0];
-        out.totalOffer = pair[1];
+      // Split-side bottom OCR: immune to ARB (empty Bid) and ARA (empty Offer)!
+      const bidVal = pickSideTotalLot(leftBotText);
+      const offerVal = pickSideTotalLot(rightBotText);
+
+      // If Offer is present and Bid side is truly empty -> set Total Bid = 0 explicitly
+      if (bidVal === null && offerVal !== null) {
+        out.totalBid = 0;
+        out.totalOffer = offerVal;
+      } else if (bidVal !== null && offerVal === null) {
+        out.totalBid = bidVal;
+        out.totalOffer = 0;
+      } else {
+        out.totalBid = bidVal;
+        out.totalOffer = offerVal;
       }
       return out;
     }
@@ -1686,9 +1717,10 @@
 
       try {
         status.textContent = "Merapikan gambar & memotong baris Total...";
-        const [obCanvas, obBottomCanvas, tfBottomCanvas] = await Promise.all([
+        const [obCanvas, obLeftBotCanvas, obRightBotCanvas, tfBottomCanvas] = await Promise.all([
           preprocessForOCR(obFile, { maxW: 1200 }),
-          preprocessForOCR(obFile, { yStartFrac: 0.78, yEndFrac: 1.0, forceScale: 2 }),
+          preprocessForOCR(obFile, { xStartFrac: 0.0, xEndFrac: 0.48, yStartFrac: 0.78, yEndFrac: 0.90, forceScale: 2.5 }),
+          preprocessForOCR(obFile, { xStartFrac: 0.52, xEndFrac: 1.0, yStartFrac: 0.78, yEndFrac: 0.90, forceScale: 2.5 }),
           preprocessForOCR(tfFile, { yStartFrac: 0.90, yEndFrac: 1.0, forceScale: 2 })
         ]);
 
@@ -1700,17 +1732,21 @@
         });
 
         const ob = await worker.recognize(obCanvas);
-        status.textContent = "Orderbook terbaca. Membaca total Bid/Offer...";
-        const obBot = await worker.recognize(obBottomCanvas);
+        status.textContent = "Membaca Total Bid (sisi kiri)...";
+        const obLeftBot = await worker.recognize(obLeftBotCanvas);
+        status.textContent = "Membaca Total Offer/Ask (sisi kanan)...";
+        const obRightBot = await worker.recognize(obRightBotCanvas);
         status.textContent = "Membaca baris Total Trade Flow...";
         const tfBot = await worker.recognize(tfBottomCanvas);
         await worker.terminate();
 
         const obText = ob.data.text || "";
-        const obBotText = obBot.data.text || "";
+        const obLeftText = obLeftBot.data.text || "";
+        const obRightText = obRightBot.data.text || "";
         const tfBotText = tfBot.data.text || "";
 
-        const obParsed = parseStockbitOrderbook(obText, obBotText, currentTicker);
+        const obParsed = parseStockbitOrderbook(obText, obLeftText, obRightText, currentTicker);
+        const obBotText = `[KIRI/BID] ${obLeftText}\n[KANAN/OFFER] ${obRightText}`;
         const tfParsed = parseStockbitTradeFlow("", tfBotText);
 
         document.getElementById("ocrLivePrice").value = obParsed.livePrice ?? "";
@@ -1752,7 +1788,7 @@
           barEl.classList.remove("hidden");
         }
 
-        const combined = `EMITEN AKTIF: ${currentTicker}\n\n=== ORDERBOOK ===\n${obText || "(Kosong)"}\n\n=== ORDERBOOK TOTAL (BAWAH) ===\n${obBotText || "(Kosong)"}\n\n=== TRADE FLOW TOTAL (BAWAH) ===\n${tfBotText || "(Kosong)"}`;
+        const combined = `EMITEN AKTIF: ${currentTicker}\n\n=== ORDERBOOK ===\n${obText || "(Kosong)"}\n\n=== ORDERBOOK TOTAL (BAWAH KIRI/KANAN) ===\n${obBotText || "(Kosong)"}\n\n=== TRADE FLOW TOTAL (BAWAH) ===\n${tfBotText || "(Kosong)"}`;
         document.getElementById("ocrTextResult").value = combined;
         document.getElementById("ocrReview").classList.remove("hidden");
 
