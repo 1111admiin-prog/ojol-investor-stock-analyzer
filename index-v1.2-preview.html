@@ -464,6 +464,15 @@
       margin-top: 9px;
       line-height: 1.45;
     }
+    .note ul { padding-left: 18px; margin-top: 5px; }
+    .note li { margin-bottom: 3px; }
+    .recent-wrap { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d2e7dc; }
+    .recent-k { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; }
+    .chip-recent { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid #c7e1d3; background: #ffffff; color: var(--text); cursor: pointer; }
+    .chip-recent .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .chip-recent .dot.go { background: #059669; }
+    .chip-recent .dot.wait { background: #f59e0b; }
+    .chip-recent .dot.skip { background: #ef4444; }
     .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .stat {
       background: var(--bg-soft);
@@ -805,7 +814,7 @@
             <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
           </svg>
         </div>
-        <div class="subtitle">Stock Analyzer v1.2 Preview • 4 Tab Ringkas</div>
+        <div class="subtitle">Stock Analyzer v1.2 Preview • 4 Tab Siap Pakai</div>
       </div>
     </div>
     <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
@@ -875,6 +884,10 @@
         <button type="button" class="btn-primary btn-inline" onclick="analisaSaham(true)">Analisa</button>
       </div>
       <div id="chipList" class="chips"></div>
+      <div id="recentWrap" class="recent-wrap hidden">
+        <div class="recent-k">Terakhir Dicek</div>
+        <div id="recentList" class="chips" style="margin-top:0;"></div>
+      </div>
       <div id="statusBox" class="note hidden"></div>
     </section>
 
@@ -1243,7 +1256,54 @@
     let activeTab = "screener";
     let db = null;
     let currentTicker = null;
+    const STORAGE_FLOW_KEY = "ojol_flow_v12";
+    const STORAGE_RECENT_KEY = "ojol_recent_v12";
     const flowByTicker = {};
+    try {
+      const savedFlows = JSON.parse(localStorage.getItem(STORAGE_FLOW_KEY) || "{}");
+      if (savedFlows && typeof savedFlows === "object") Object.assign(flowByTicker, savedFlows);
+    } catch (e) {}
+
+    function saveFlowStorage() {
+      try { localStorage.setItem(STORAGE_FLOW_KEY, JSON.stringify(flowByTicker)); } catch (e) {}
+    }
+
+    function loadRecentChecks() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_RECENT_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveRecentCheck(item) {
+      try {
+        const prev = loadRecentChecks().filter((x) => x && x.ticker !== item.ticker);
+        const next = [item, ...prev].slice(0, 5);
+        localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(next));
+        renderRecentChecks();
+      } catch (e) {}
+    }
+
+    function renderRecentChecks() {
+      const wrap = document.getElementById("recentWrap");
+      const list = document.getElementById("recentList");
+      if (!wrap || !list) return;
+      const items = loadRecentChecks();
+      if (!items.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      items.forEach((it) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip-recent";
+        b.innerHTML = `<span class="dot ${it.cls || "wait"}"></span><span>${it.ticker}</span><span style="color:var(--muted);font-weight:600;">${it.score ?? "-"}</span>`;
+        b.onclick = () => {
+          document.getElementById("ticker").value = it.ticker;
+          analisaSaham(false);
+        };
+        list.appendChild(b);
+      });
+    }
 
     function switchTab(tabName) {
       activeTab = tabName;
@@ -1463,9 +1523,16 @@
 
       const notes = [...fe.reasons];
       if (livePriceUsed) {
-        notes.push(`Harga live ${livePriceUsed} dipakai untuk menghitung ulang Entry/SL/TP (menggantikan close harian ${closeDaily}).`);
+        if (Number(livePriceUsed) === Number(closeDaily)) {
+          notes.push(`Harga live sama dengan close harian (${fmtInt(closeDaily)}).`);
+        } else {
+          notes.push(`Harga live ${fmtInt(livePriceUsed)} dipakai menghitung ulang Entry/SL/TP (close harian ${fmtInt(closeDaily)}).`);
+        }
       }
-      const statusLabel = fe.adj >= 8 ? "Indikasi Beli Kuat" : fe.adj >= 3 ? "Indikasi Positif Ringan" : fe.adj <= -8 ? "Indikasi Jual Kuat" : fe.adj <= -3 ? "Indikasi Negatif Ringan" : "Netral / Campuran";
+      const isEmptyBid = fe.boRatio === 0;
+      const statusLabel = isEmptyBid
+        ? (fe.adj >= 3 ? "Campuran — Waspada Bid Kosong" : "Waspada Bid Kosong / Tekanan Jual")
+        : (fe.adj >= 8 ? "Indikasi Beli Kuat" : fe.adj >= 3 ? "Indikasi Positif Ringan" : fe.adj <= -8 ? "Indikasi Jual Kuat" : fe.adj <= -3 ? "Indikasi Negatif Ringan" : "Netral / Campuran");
       document.getElementById("flowNote").innerHTML = `<strong>${fe.active ? statusLabel : "Pembaruan Harga Live"}:</strong><ul>${notes.map((r) => `<li>${r}</li>`).join("")}</ul>`;
     }
 
@@ -1483,6 +1550,7 @@
         livePrice: parseOptNum("flowLivePrice"),
         broker: document.getElementById("flowBroker").value
       };
+      saveFlowStorage();
       syncFlowInputs(currentTicker);
       analisaSaham(false);
       const vb = document.getElementById("verdictHeading");
@@ -1490,7 +1558,7 @@
     }
 
     function resetFlow() {
-      if (currentTicker) delete flowByTicker[currentTicker];
+      if (currentTicker) { delete flowByTicker[currentTicker]; saveFlowStorage(); }
       syncFlowInputs(currentTicker);
       if (currentTicker) analisaSaham(false);
     }
@@ -1844,6 +1912,7 @@
         broker: document.getElementById("ocrBroker").value || "neutral"
       };
 
+      saveFlowStorage();
       syncFlowInputs(currentTicker);
       analisaSaham(false);
       if (scrollUp) {
@@ -2188,9 +2257,7 @@
       const fe = evaluateFlow(flow);
       const score = Math.max(0, Math.min(100, techScore + fe.adj));
 
-      if (fe.active) {
-        fe.reasons.forEach((r) => reasons.push(r));
-      } else if (mode !== "Swing (2–10 Hari)") {
+      if (!fe.active && mode !== "Swing (2–10 Hari)") {
         reasons.push("Catatan penting: data ini harian (EOD/Delayed). Buka panel Validasi Live di bawah untuk tambah screenshot Orderbook & Trade Flow.");
       }
 
@@ -2620,6 +2687,7 @@
       setMoneyInput("tp2", ev.tp2);
       hitungPlan();
 
+      saveRecentCheck({ ticker, score: ev.score, cls: ev.cls, shortLabel: ev.shortLabel, mode: selectedMode });
       sec.classList.remove("hidden");
       if (goToAnalysis && activeTab !== "analisis") switchTab("analisis");
     }
@@ -2760,6 +2828,7 @@
 
     updateMarketClock();
     setInterval(updateMarketClock, 1000);
+    renderRecentChecks();
     loadData();
     loadBacktest();
   </script>
