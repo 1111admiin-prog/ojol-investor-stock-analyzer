@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ojol Investor • Stock Analyzer v1.2 Preview</title>
+  <style>
+    :root {
+      --bg: #f3faf6;
+      --bg-soft: #e9f5ee;
+      --card: #ffffff;
+      --card-2: #edf7f1;
+      --row: #f6fbf8;
+      --border: #cde3d7;
+      --emerald: #0a6e4d;
+      --emerald-deep: #07533a;
+      --emerald-bright: #059669;
+      --gold: #a67c15;
+      --gold-soft: #0a6346;
+      --gold-warm: #8d6812;
+      --text: #0e281f;
+      --muted: #4d6b5f;
+      --green: #047857;
+      --green-bg: #10b981;
+      --yellow: #b45309;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.10), transparent 48%),
+        radial-gradient(ellipse at 90% 18%, rgba(201, 162, 39, 0.08), transparent 40%),
+        linear-gradient(180deg, #eff9f3 0%, #f5fbf7 50%, #ebf6ef 100%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0 12px 92px;
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Live Market Bar (WIB + Countdown Sesi BEI) */
+    .market-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      margin: 0 -12px 8px;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #cce3d6;
+      box-shadow: 0 3px 12px rgba(10, 74, 52, 0.07);
+      font-size: 11px;
+    }
+    .mb-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mb-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9ca3af;
+    }
+    .mb-dot.open {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: mbPulse 1.8s ease-in-out infinite;
+    }
+    .mb-dot.wait {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.20);
+    }
+    .mb-dot.closed {
+      background: #ef4444;
+    }
+    @keyframes mbPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.9); }
+    }
+    .mb-status {
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: var(--text);
+    }
+    .mb-status.open { color: var(--green); }
+    .mb-status.wait { color: var(--yellow); }
+    .mb-status.closed { color: #b91c1c; }
+    .mb-cd {
+      color: var(--muted);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mb-cd strong { color: var(--emerald-deep); font-weight: 800; }
+    .mb-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      background: #e6f6ee;
+      border: 1px solid #b5dec8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.25px;
+    }
+
+    .tick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: -2px 0 8px;
+    }
+    .tick-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald-deep);
+      background: #e7f6ee;
+      border: 1px solid #bde0cd;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .btn-tick {
+      background: #ffffff;
+      border: 1px solid #0f8a62;
+      color: #0a6e4d;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-tick:active { background: #e7f6ee; }
+
+    header {
+      padding: 8px 4px 10px;
+      margin-bottom: 8px;
+    }
+    .bismillah {
+      text-align: center;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--emerald-deep);
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      letter-spacing: 0.4px;
+    }
+    .brand span { color: var(--emerald-bright); }
+    .subtitle { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+    .badge {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: #e2f5eb;
+      color: var(--emerald-deep);
+      border: 1px solid #b6dfc9;
+    }
+    .badge.warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f5d07a;
+    }
+
+    .reminder-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0faf4 60%, #fcf8ea 100%);
+      border: 1px solid #c9e3d5;
+      border-left: 3.5px solid #0f8a62;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(10, 74, 52, 0.05);
+    }
+    .reminder-k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold-warm);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .reminder-t { font-size: 12.5px; color: var(--text); font-weight: 500; line-height: 1.42; }
+    .reminder-btn {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid #b9dec9;
+      background: #ffffff;
+      color: var(--emerald-deep);
+      cursor: pointer;
+    }
+    .reminder-btn:active { background: #e8f6ee; }
+
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
+    .mode-btn {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+      box-shadow: 0 2px 6px rgba(10, 74, 52, 0.04);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0b7a56, #0f966a);
+      color: #ffffff;
+      border-color: #0b7a56;
+      box-shadow: 0 4px 12px rgba(11, 122, 86, 0.24);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #d2e7dc;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 11px;
+      box-shadow: 0 6px 20px rgba(10, 74, 52, 0.06);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card h2 {
+      font-size: 14.5px;
+      color: var(--emerald-deep);
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .pill-gold {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--emerald-deep);
+      background: #e6f6ee;
+      border: 1px solid #b5dec8;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .screener-list { display: flex; flex-direction: column; gap: 7px; }
+    .scr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--row);
+      border: 1px solid #d5e9de;
+      border-radius: 12px;
+      padding: 10px 10px;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+    .scr-row:active {
+      border-color: #0f8a62;
+      background: #e8f6ee;
+      transform: scale(0.99);
+    }
+    .scr-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .scr-rank {
+      width: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .scr-rank.top { color: var(--emerald-bright); }
+    .scr-title {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .scr-title .sep {
+      color: #b7d3c4;
+      font-weight: 400;
+      font-size: 12px;
+    }
+    .scr-meta {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .scr-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .scr-score {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      background: #e7f6ee;
+      border: 1px solid #b5dec8;
+      padding: 4px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .scr-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      min-width: 58px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .scr-badge.go { background: #059669; color: #ffffff; }
+    .scr-badge.wait { background: #f59e0b; color: #ffffff; }
+    .scr-badge.skip { background: #ef4444; color: #ffffff; }
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid #c5dfd1;
+      background: #f9fcfa;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0f8a62;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 138, 98, 0.12);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #c7e1d3;
+      background: #f1f9f4;
+      color: var(--emerald-deep);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:active { border-color: #0f8a62; background: #dff3e8; }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0b7a56, #0f9b6d);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 122, 86, 0.22);
+    }
+    .btn-primary:active { opacity: 0.9; }
+    .search-row .btn-primary { width: auto; padding: 0 18px; }
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #c4ded0;
+      margin-top: 8px;
+      background: #ffffff;
+      color: var(--emerald-deep);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-secondary:active { background: #eaf6ef; }
+    .upload-panel { border: 1px solid #cde3d7; border-radius: 12px; padding: 12px; margin: 10px 0 14px; background: #f8fcf9; }
+    .upload-slot { border: 1.5px dashed #9bcbb2; border-radius: 10px; padding: 12px; background: #fff; margin: 8px 0; }
+    .upload-slot label { display:block; font-weight:800; color:var(--emerald-deep); margin-bottom:5px; }
+    .upload-slot input[type=file] { width:100%; font-size:12px; }
+    .upload-preview { display:none; max-width:100%; max-height:190px; object-fit:contain; margin:8px auto 0; border-radius:8px; }
+    .ocr-status { font-size:12px; color:var(--muted); margin:8px 0; white-space:pre-wrap; }
+    .ocr-result { width:100%; min-height:115px; resize:vertical; border:1px solid var(--border); border-radius:9px; padding:9px; font-size:11px; color:var(--text); background:#fff; }
+    .ocr-tag { display:inline-block; padding:3px 8px; border-radius:999px; background:#e5f5ec; color:#07533a; font-size:10px; font-weight:800; margin-bottom:6px; }
+    .note {
+      font-size: 12px;
+      color: #2c4a3f;
+      background: #eef8f2;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border-left: 3px solid #0f8a62;
+      margin-top: 9px;
+      line-height: 1.45;
+    }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .stat {
+      background: var(--bg-soft);
+      border: 1px solid #d1e6db;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 15px; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .price-big { font-size: 26px; font-weight: 800; color: var(--emerald-deep); }
+    .verdict-box {
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .verdict-box.go { border-color: #34d399; background: #ecfdf5; }
+    .verdict-box.wait { border-color: #fbbf24; background: #fffbeb; }
+    .verdict-box.skip { border-color: #f87171; background: #fef2f2; }
+    .verdict-title { font-size: 18px; font-weight: 800; margin: 2px 0; }
+    .score-pill {
+      display: inline-block;
+      margin-top: 5px;
+      margin-right: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2efe8;
+      color: var(--emerald-deep);
+    }
+    .flow-pill-pos {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .flow-pill-neg {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .flow-pill-mid {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .flow-bar-wrap { margin-top: 10px; }
+    .flow-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .flow-bar {
+      width: 100%;
+      height: 10px;
+      background: #fecaca;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #d1e6db;
+    }
+    .flow-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #34d399);
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+    .scen-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .scen-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--row);
+      border: 1px solid #d4e8dd;
+      border-left: 3.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .scen-row.loss { border-left-color: #ef4444; background: #fef7f7; }
+    .scen-row.tp1 { border-left-color: #10b981; background: #f2fbf6; }
+    .scen-row.tp2 { border-left-color: #d4a017; background: #fdfaf0; }
+    .scen-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .scen-sub { font-size: 11px; color: #3c5c50; margin-top: 1px; }
+    .scen-v { font-size: 15px; font-weight: 800; text-align: right; white-space: nowrap; }
+    .scen-pct { font-size: 11px; font-weight: 700; text-align: right; margin-top: 1px; }
+    .calc-ticker { font-size: 11.5px; color: var(--emerald-deep); font-weight: 700; margin-bottom: 8px; }
+    .sub-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .yellow { color: var(--yellow); }
+    .gold { color: var(--gold-warm); }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 12px 6px 14px;
+      line-height: 1.55;
+    }
+    footer .doa { color: var(--emerald-deep); font-weight: 700; margin-bottom: 3px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #cce3d6;
+      box-shadow: 0 -4px 16px rgba(10, 74, 52, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #6b887d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn.active { color: var(--emerald-deep); font-weight: 800; }
+
+    /* Screener Row 2 Split Layout: % besar kiri = NT + RVOL atas-bawah kanan */
+    .scr-metrics {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 3px;
+    }
+    .scr-pct {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      min-width: 50px;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+    }
+    .scr-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      border-left: 1px solid #d5e9de;
+      padding-left: 7px;
+      line-height: 1.18;
+    }
+    .scr-mini {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .scr-mini strong { color: var(--emerald-deep); font-weight: 800; }
+
+    /* Help ? button & Kamus Istilah */
+    .h2-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .help-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #b5dec8;
+      background: #e7f6ee;
+      color: var(--emerald-deep);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .help-btn:active { background: #ccebd9; }
+    .kamus-box {
+      background: #ffffff;
+      border: 1px solid #d2e7dc;
+      border-radius: 14px;
+      margin-bottom: 11px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(10, 74, 52, 0.05);
+    }
+    .kamus-box summary {
+      list-style: none;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kamus-box summary::-webkit-details-marker { display: none; }
+    .kamus-box summary::after { content: "▾"; font-size: 12px; color: var(--muted); }
+    .kamus-box[open] summary::after { content: "▴"; }
+    .kamus-grid {
+      padding: 0 13px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      border-top: 1px solid #e4f2eb;
+      padding-top: 10px;
+    }
+    .kamus-item {
+      background: #f6fbf8;
+      border: 1px solid #d8ebe1;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #2b4a3e;
+    }
+    .kamus-item strong { color: var(--emerald-deep); }
+
+    /* Tab Rekap (3 Akun Simulasi Otomatis) */
+    .rk-cards { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .rk-card {
+      background: #f7fbf9;
+      border: 1px solid #cfe4d9;
+      border-left: 4px solid #0f8a62;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .rk-card.lead {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f7fbf9 100%);
+      border-color: #6ee7b7;
+      border-left-color: #059669;
+    }
+    .rk-card.neg { border-left-color: #ef4444; }
+    .rk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .rk-name { font-size: 13.5px; font-weight: 800; color: var(--emerald-deep); }
+    .rk-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .rk-eq { font-size: 17px; font-weight: 800; color: var(--text); }
+    .rk-pnl { font-size: 12px; font-weight: 800; margin-top: 1px; }
+    .rk-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #dceee4;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .rk-stats strong { display: block; font-size: 11.5px; color: var(--text); margin-top: 1px; }
+    .rk-meta { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+    .rk-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .rk-fbtn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #c7e1d3;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rk-fbtn.active {
+      background: #0b7a56;
+      color: #ffffff;
+      border-color: #0b7a56;
+    }
+    .rk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f6fbf8;
+      border: 1px solid #d7eae0;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .rk-row-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .rk-empty {
+      text-align: center;
+      padding: 16px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="market-bar" role="status" aria-live="polite">
+    <div class="mb-left">
+      <span id="mbDot" class="mb-dot closed"></span>
+      <span id="mbStatus" class="mb-status closed">BEI</span>
+      <span id="mbCd" class="mb-cd">Memuat jadwal...</span>
+    </div>
+    <div id="mbClock" class="mb-clock">--:--:-- WIB</div>
+  </div>
+  <header>
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="brand-row">
+      <div>
+        <div class="brand">
+          OJOL <span>INVESTOR</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b7a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+          </svg>
+        </div>
+        <div class="subtitle">Stock Analyzer v1.2 Preview • Screener Harian</div>
+      </div>
+    </div>
+    <span id="dataBadge" class="badge warn">Memuat data saham BEI...</span>
+  </header>
+
+  <div class="modes" aria-label="Mode Trading">
+    <button type="button" class="mode-btn" data-mode="Scalping">Scalping</button>
+    <button type="button" class="mode-btn active" data-mode="Swing (2–10 Hari)">Swing 2–10 Hr</button>
+    <button type="button" class="mode-btn" data-mode="Intraday">Intraday</button>
+  </div>
+
+  <!-- TAB: SCREENER -->
+  <main id="tab-screener" class="tab-view">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="h2-row">
+            <h2>Top 10 Screener Harian</h2>
+            <button type="button" class="help-btn" onclick="openKamus()" title="Lihat Kamus Istilah">?</button>
+          </div>
+          <div id="screenerSub" class="card-sub">Berubah otomatis tiap 17.00 WIB • Mode: Swing</div>
+        </div>
+        <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 5M/hr</button>
+      </div>
+      <div id="screenerList" class="screener-list">
+        <div class="scr-empty">Memindai seluruh emiten BEI...</div>
+      </div>
+      <div class="note">
+        <strong>Catatan:</strong> Default filter <strong>Min. Rp 5M/hr</strong> &amp; harga &ge; Rp 60. Ketuk tombol filter di kanan atas untuk ubah (Rp 1M / Rp 5M / Rp 20M / Semua).
+      </div>
+    </div>
+
+    <details id="kamusBox" class="kamus-box">
+      <summary>Kamus Istilah &amp; Cara Hitung</summary>
+      <div class="kamus-grid">
+        <div class="kamus-item"><strong>NT (Nilai Transaksi):</strong> perkiraan uang berputar harian = <em>Harga Close &times; Volume lembar</em>. Huruf <strong>M = Miliar</strong> (misal Rp 281.0M = Rp 281 miliar). Dipakai menyaring saham likuid agar mudah masuk &amp; keluar.</div>
+        <div class="kamus-item"><strong>RVOL (Relative Volume):</strong> perbandingan volume hari ini vs rata-rata 20 hari (MA20). RVOL <strong>2.0x</strong> artinya 2&times; lebih ramai dari biasanya.</div>
+        <div class="kamus-item"><strong>ATR (Average True Range):</strong> rata-rata jarak ayunan harga harian. Dipakai untuk menentukan jarak Stop Loss (SL) &amp; Target Profit (TP) yang realistis.</div>
+        <div class="kamus-item"><strong>MA (Moving Average):</strong> garis rata-rata harga (MA5 jangka pendek, MA20 tren menengah). Harga di atas MA menandakan momentum naik.</div>
+        <div class="kamus-item"><strong>RSI (Relative Strength Index):</strong> pengukur tenaga harga (0–100). Di atas 70 rawan panas/koreksi; kisaran 50–68 sehat untuk naik.</div>
+        <div class="kamus-item"><strong>BB (Bollinger Bands):</strong> pita batas wajar pergerakan harga (Upper, Middle, Lower). Penutupan di luar BB Upper rawan pullback.</div>
+        <div class="kamus-item"><strong>SL / TP1 / TP2:</strong> Stop Loss (batas rugi aman) &amp; Target Profit 1/2 (area ambil untung). Semua dibulatkan otomatis ke fraksi harga BEI yang sah.</div>
+        <div class="kamus-item"><strong>R/R (Risk/Reward):</strong> perbandingan potensi untung vs risiko rugi. Contoh R/R <strong>2.0x</strong> artinya tiap risiko Rp 1 berpotensi dapat Rp 2.</div>
+        <div class="kamus-item"><strong>Fraksi BEI:</strong> kelipatan harga order sah (&lt;200 = Rp1, 200–&lt;500 = Rp2, 500–&lt;2.000 = Rp5, 2.000–&lt;5.000 = Rp10, &ge;5.000 = Rp25).</div>
+        <div class="kamus-item"><strong>HAKA / HAKI:</strong> Hajar Kanan (beli agresif di harga offer, indikasi dorongan naik) vs Hajar Kiri (jual agresif di bid, indikasi tekanan turun).</div>
+      </div>
+    </details>
+
+    <div class="reminder-card">
+      <div>
+        <div class="reminder-k">Pengingat Hati Trader</div>
+        <div id="reminderText" class="reminder-t">-</div>
+      </div>
+      <button type="button" class="reminder-btn" onclick="nextReminder()">Ganti</button>
+    </div>
+  </main>
+
+  <!-- TAB: ANALISIS -->
+  <main id="tab-analisis" class="tab-view hidden">
+    <section class="card">
+      <h2>Cari Emiten BEI</h2>
+      <div class="search-row">
+        <input id="ticker" type="text" placeholder="Ketik kode (contoh: ECII, BUVA)" maxlength="6" autocapitalize="characters" />
+        <button type="button" class="btn-primary btn-inline" onclick="analisaSaham(true)">Analisa</button>
+      </div>
+      <div id="chipList" class="chips"></div>
+      <div id="statusBox" class="note hidden"></div>
+    </section>
+
+    <section id="analysisSection" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <div id="resTicker" style="font-size:18px; font-weight:800; color:var(--gold-soft);">-</div>
+            <div id="resMeta" style="font-size:11px; color:var(--muted);">-</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="resPrice" class="price-big">-</div>
+            <div id="resChange" style="font-size:13px; font-weight:700;">-</div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="stat"><div class="k">OHLC</div><div class="v" id="resOHLC" style="font-size:12px;">-</div></div>
+          <div class="stat"><div class="k">Volume / RVOL</div><div class="v" id="resVol" style="font-size:13px;">-</div></div>
+          <div class="stat"><div class="k">Tren</div><div class="v" id="resTrend" style="font-size:13px;">-</div></div>
+          <div class="stat"><div class="k">Support / Resist (20H)</div><div class="v" id="resSR" style="font-size:13px;">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="verdictHeading">Kesimpulan Teknikal</h2>
+        <div id="verdictBox" class="verdict-box">
+          <div id="verdictModeLabel" style="font-size:11px; color:var(--muted);">-</div>
+          <div id="verdictTitle" class="verdict-title">-</div>
+          <div class="score-row">
+            <span id="verdictScore" class="score-pill">Skor: -/100</span>
+            <span id="verdictFlowPill" class="score-pill hidden">Flow: -</span>
+          </div>
+          <div id="verdictSub" style="font-size:12px; color:#1d3b30; margin-top:8px;">-</div>
+        </div>
+
+        <div id="planCard" class="result-grid hidden">
+          <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="planEntry">-</div></div>
+          <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="planSL">-</div></div>
+          <div class="stat"><div class="k">Target Profit 1 (TP1)</div><div class="v green" id="planTP1">-</div></div>
+          <div class="stat"><div class="k">Target Profit 2 (TP2)</div><div class="v green" id="planTP2">-</div></div>
+          <div class="stat"><div class="k">Risk / Reward</div><div class="v" id="planRR">-</div></div>
+          <div class="stat"><div class="k">Pembatalan Skenario</div><div class="v yellow" id="planInv" style="font-size:12px;">-</div></div>
+        </div>
+
+        <div id="resNotes" class="note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Indikator Teknikal (Harian)</h2>
+        <div class="result-grid">
+          <div class="stat"><div class="k">MA5 / MA20</div><div class="v" id="indMA">-</div></div>
+          <div class="stat"><div class="k">EMA9 / EMA20</div><div class="v" id="indEMA">-</div></div>
+          <div class="stat"><div class="k">RSI (14)</div><div class="v" id="indRSI">-</div></div>
+          <div class="stat"><div class="k">ATR (14)</div><div class="v" id="indATR">-</div></div>
+          <div class="stat"><div class="k">BB Up / Mid / Low</div><div class="v" id="indBB" style="font-size:12px;">-</div></div>
+          <div class="stat"><div class="k">BBW</div><div class="v" id="indBBW">-</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB: ORDERBOOK & TRADE FLOW -->
+  <main id="tab-orderbook" class="tab-view hidden">
+    <div class="card">
+      <h2>Cek Live Orderbook & Trade Flow</h2>
+      <div id="flowTickerInfo" class="sub-hint">
+        Pilih emiten dari Screener atau Analisis terlebih dahulu. Upload screenshot Stockbit untuk dibaca OCR.
+      </div>
+      <div class="upload-panel">
+        <span class="ocr-tag">FITUR BARU • OCR BETA</span>
+        <h3 style="font-size:14px;color:var(--emerald-deep);margin-bottom:4px;">Upload Screenshot Stockbit</h3>
+        <p class="sub-hint" style="margin-bottom:8px;">Cukup 2 screenshot dari saham yang sama. Trade Flow wajib disetel ke <strong>TIME → ALL TRADER → VOLUME</strong>.</p>
+        <div class="upload-slot">
+          <label for="orderbookShot">1. Screenshot Orderbook</label>
+          <input id="orderbookShot" type="file" accept="image/*" capture="environment" onchange="previewStockbitImage('orderbookShot','orderbookPreview')" />
+          <img id="orderbookPreview" class="upload-preview" alt="Preview screenshot Orderbook" />
+        </div>
+        <div class="upload-slot">
+          <label for="tradeflowShot">2. Screenshot Trade Flow</label>
+          <input id="tradeflowShot" type="file" accept="image/*" capture="environment" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
+          <img id="tradeflowPreview" class="upload-preview" alt="Preview screenshot Trade Flow" />
+        </div>
+        <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca Kedua Screenshot</button>
+        <div id="ocrStatus" class="ocr-status" aria-live="polite">Belum ada screenshot yang diproses.</div>
+        <div id="ocrReview" class="hidden">
+          <label for="ocrTextResult">Hasil teks OCR (periksa sebelum digunakan)</label>
+          <textarea id="ocrTextResult" class="ocr-result" readonly></textarea>
+          <div class="note" style="margin-top:8px;border-left-color:var(--yellow);"><strong>Validasi wajib:</strong> OCR tahap awal hanya mengekstrak teks. Angka belum otomatis dimasukkan ke perhitungan karena format tampilan Stockbit perlu dicocokkan dengan screenshot asli agar tidak salah membaca bid, offer, atau arah transaksi.</div>
+        </div>
+      </div>
+      <details style="margin:8px 0 12px;">
+        <summary style="font-size:12px;font-weight:800;color:var(--emerald-deep);cursor:pointer;padding:5px 0;">Input manual (cadangan v1.1)</summary>
+      <div class="row">
+        <div>
+          <label for="flowBid">Total Bid (Lot)</label>
+          <input id="flowBid" type="number" inputmode="decimal" placeholder="contoh: 125000" />
+        </div>
+        <div>
+          <label for="flowOffer">Total Offer (Lot)</label>
+          <input id="flowOffer" type="number" inputmode="decimal" placeholder="contoh: 80000" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="flowHaka">Vol. HAKA / Buy (Lot)</label>
+          <input id="flowHaka" type="number" inputmode="decimal" placeholder="contoh: 65000" />
+        </div>
+        <div>
+          <label for="flowHaki">Vol. HAKI / Sell (Lot)</label>
+          <input id="flowHaki" type="number" inputmode="decimal" placeholder="contoh: 32000" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="flowLivePrice">Harga Live (opsional)</label>
+          <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
+        </div>
+        <div>
+          <label for="flowBroker">Broker / Asing</label>
+          <select id="flowBroker">
+            <option value="neutral">Netral</option>
+            <option value="acc">Net Buy / Akum</option>
+            <option value="dist">Net Sell / Dist</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="terapkanFlow()">Gabungkan ke Analisis</button>
+        <button type="button" class="btn-secondary" onclick="resetFlow()">Reset</button>
+      </div>
+      </details>
+
+      <div id="flowSummary" class="hidden">
+        <div class="result-grid">
+          <div class="stat"><div class="k">Bid / Offer Ratio</div><div class="v" id="outBORatio">-</div></div>
+          <div class="stat"><div class="k">Penyesuaian Skor</div><div class="v" id="outFlowAdj">-</div></div>
+        </div>
+        <div id="flowBarWrap" class="flow-bar-wrap hidden">
+          <div class="flow-bar-labels">
+            <span class="green" id="outHakaPct">HAKA 50%</span>
+            <span class="red" id="outHakiPct">HAKI 50%</span>
+          </div>
+          <div class="flow-bar"><div id="flowBarFill" class="flow-bar-fill"></div></div>
+        </div>
+        <div id="flowNote" class="note"></div>
+      </div>
+
+      <div class="note" style="border-left-color:var(--red);">
+        <strong>Pengingat jujur:</strong> Bid tebal, HAKA tinggi, atau broker net buy adalah <em>indikasi</em>, bukan kepastian bandar akumulasi. Tetap waspada <em>fake bid</em> dan disiplin SL.
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB: KALKULATOR -->
+  <main id="tab-kalkulator" class="tab-view hidden">
+    <section class="card">
+      <h2>Kalkulator Trading Plan (Amanah Modal)</h2>
+      <div id="calcTickerInfo" class="calc-ticker">Otomatis terisi dari emiten yang dipilih, atau ketik manual.</div>
+      <div class="tick-row">
+        <span id="calcTickPill" class="tick-pill">Fraksi BEI: -</span>
+        <button type="button" class="btn-tick" onclick="snapCalcInputs()">Bulatkan ke Fraksi BEI</button>
+      </div>
+      <div class="row">
+        <div>
+          <label for="modal">Modal Trading (Rp)</label>
+          <input id="modal" type="text" inputmode="numeric" value="10.000.000" oninput="formatMoneyInput(this); hitungPlan();" />
+        </div>
+        <div>
+          <label for="riskPct">Batas Risiko (%)</label>
+          <input id="riskPct" type="number" inputmode="decimal" step="0.5" value="2" oninput="hitungPlan()" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="entry">Harga Entry</label>
+          <input id="entry" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
+        </div>
+        <div>
+          <label for="sl">Stop Loss (SL)</label>
+          <input id="sl" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="tp1">Target Profit 1 (TP1)</label>
+          <input id="tp1" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
+        </div>
+        <div>
+          <label for="tp2">Target Profit 2 (TP2)</label>
+          <input id="tp2" type="text" inputmode="numeric" placeholder="Otomatis / manual" oninput="formatMoneyInput(this); hitungPlan();" />
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="hitungPlan()">Hitung Ulang</button>
+
+      <div id="planResult" class="hidden">
+        <div class="result-grid">
+          <div class="stat">
+            <div class="k">Rekomendasi Lot</div>
+            <div class="v gold" id="outLot">-</div>
+            <div class="k" id="outCashLeft" style="margin-top:2px;">Sisa modal: -</div>
+          </div>
+          <div class="stat">
+            <div class="k">Nilai Pembelian</div>
+            <div class="v" id="outValue">-</div>
+            <div class="k" id="outMaxRisk" style="margin-top:2px;">Batas rugi: -</div>
+          </div>
+        </div>
+
+        <div class="scen-list">
+          <div class="scen-row loss">
+            <div>
+              <div class="scen-k">Jika Kena SL</div>
+              <div class="scen-sub" id="outSLSub">Rugi aktual • -</div>
+            </div>
+            <div>
+              <div class="scen-v red" id="outSLLoss">-</div>
+              <div class="scen-pct red" id="outSLPct">-</div>
+            </div>
+          </div>
+          <div class="scen-row tp1">
+            <div>
+              <div class="scen-k">Jika Kena TP1</div>
+              <div class="scen-sub" id="outTP1Sub">R/R -</div>
+            </div>
+            <div>
+              <div class="scen-v green" id="outTP1Profit">-</div>
+              <div class="scen-pct green" id="outTP1Pct">-</div>
+            </div>
+          </div>
+          <div class="scen-row tp2">
+            <div>
+              <div class="scen-k">Jika Kena TP2</div>
+              <div class="scen-sub" id="outTP2Sub">R/R -</div>
+            </div>
+            <div>
+              <div class="scen-v gold" id="outTP2Profit">-</div>
+              <div class="scen-pct gold" id="outTP2Pct">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="outSplitNote" class="note"></div>
+      </div>
+      <div id="planWarn" class="note hidden"></div>
+    </section>
+  </main>
+
+  <!-- TAB: REKAP -->
+  <main id="tab-rekap" class="tab-view hidden">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Rekap Uji Kinerja Otomatis</h2>
+          <div id="rekapMeta" class="card-sub">3 akun simulasi &bull; Modal awal Rp 10.000.000 / mode</div>
+        </div>
+        <span class="pill-gold">NT &ge; 5M &bull; &le; Rp 600</span>
+      </div>
+      <div id="rekapSummary" class="rk-cards">
+        <div class="rk-empty">Memuat data rekap simulasi...</div>
+      </div>
+      <div class="note">
+        <strong>Aturan Simulasi Otomatis (Rp 0):</strong> Setiap update data harian (17.00 WIB), sistem mengambil saham dari <strong>Top 10 (NT &ge; Rp 5M/hr)</strong> yang harganya <strong>&le; Rp 600</strong>. Jika dalam 1 hari harga High kena TP dan Low kena SL sekaligus, dianggap <strong>kena SL duluan</strong> (konservatif) dan sudah termasuk estimasi fee beli 0,15% &amp; jual 0,25%.
+      </div>
+    </section>
+
+    <section id="rekapDetailCard" class="card hidden">
+      <h2 id="rekapDetailTitle">Posisi Aktif &amp; Riwayat</h2>
+      <div class="rk-filters">
+        <button type="button" class="rk-fbtn active" data-rk="Scalping" onclick="setRekapMode('Scalping')">Scalping</button>
+        <button type="button" class="rk-fbtn" data-rk="Intraday" onclick="setRekapMode('Intraday')">Intraday</button>
+        <button type="button" class="rk-fbtn" data-rk="Swing" onclick="setRekapMode('Swing')">Swing</button>
+      </div>
+      <div id="rekapActiveWrap"></div>
+      <div id="rekapClosedWrap" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="doa">Alhamdulillah atas setiap hasil • InsyaAllah berkah.</div>
+    Jaga niat, jaga shalat, jaga risiko. Rezeki tidak akan tertukar.<br />
+    Data harian BEI • Bukan ajakan membeli atau menjual saham.
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="nav-btn active" data-tab="screener">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#ffffff"/><circle cx="15" cy="12" r="2" fill="#ffffff"/><circle cx="10" cy="18" r="2" fill="#ffffff"/></svg>
+      <span>Screener</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="analisis">
+      <svg viewBox="0 0 24 24"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>
+      <span>Analisis</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="orderbook">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+      <span>Orderbook</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="kalkulator">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="9.01" y2="16"/><line x1="15" y1="16" x2="15.01" y2="16"/></svg>
+      <span>Kalkulator</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="rekap">
+      <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      <span>Rekap</span>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    const REMINDERS = [
+      "Rezeki sudah Allah tetapkan — jangan FOMO, jangan kejar harga tanpa rencana.",
+      "Profit disyukuri dengan alhamdulillah, cut loss diterima dengan sabar dan evaluasi.",
+      "Trading itu ikhtiar, bukan judi. Jaga risiko seperti menjaga amanah.",
+      "Kalau waktu shalat tiba, tutup dulu layar chart. Dunia tak pernah lebih penting dari panggilan-Nya.",
+      "Cukup (qana'ah) itu menenangkan hati — serakah sering jadi awal dari kerugian.",
+      "Luruskan niat mencari rezeki yang halal dan berkah untuk keluarga.",
+      "Tawakal setelah analisa matang dan batas risiko jelas. Serahkan hasil pada Allah."
+    ];
+    let reminderIdx = Math.floor(Math.random() * REMINDERS.length);
+    function showReminder() {
+      document.getElementById("reminderText").textContent = REMINDERS[reminderIdx];
+    }
+    function nextReminder() {
+      reminderIdx = (reminderIdx + 1) % REMINDERS.length;
+      showReminder();
+    }
+    showReminder();
+
+    const PINNED = ["ECII", "BUVA", "ASPR", "BBCA", "BBRI", "TLKM", "BRIS", "CUAN", "INET", "ANTM"];
+    let selectedMode = "Swing (2–10 Hari)";
+    let activeTab = "screener";
+    let db = null;
+    let currentTicker = null;
+    const flowByTicker = {};
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+        renderScreener();
+        if (currentTicker) {
+          document.getElementById("ticker").value = currentTicker;
+          analisaSaham(false);
+        }
+      });
+    });
+
+    document.getElementById("ticker").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") analisaSaham(true);
+    });
+
+    function rupiah(n) {
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
+
+    const LIQ_LEVELS = [
+      { label: "Min. Rp 1M/hr", minVal: 1e9, minPrice: 60 },
+      { label: "Min. Rp 5M/hr", minVal: 5e9, minPrice: 60 },
+      { label: "Min. Rp 20M/hr", minVal: 20e9, minPrice: 60 },
+      { label: "Semua Aktif", minVal: 0, minPrice: 0 }
+    ];
+    let liqIdx = 1;
+
+    function cycleLiquidity() {
+      liqIdx = (liqIdx + 1) % LIQ_LEVELS.length;
+      document.getElementById("liqBtn").textContent = LIQ_LEVELS[liqIdx].label;
+      renderScreener();
+    }
+
+    function fmtValRp(v) {
+      if (!v || v <= 0) return "Rp 0";
+      if (v >= 1e12) return "Rp " + (v / 1e12).toFixed(1) + "T";
+      if (v >= 1e9) return "Rp " + (v / 1e9).toFixed(1) + "M";
+      if (v >= 1e6) return "Rp " + (v / 1e6).toFixed(0) + "jt";
+      return "Rp " + Math.round(v).toLocaleString("id-ID");
+    }
+
+    function fmtVol(v) {
+      if (v === null || v === undefined) return "-";
+      if (v >= 1e6) return (v / 1e6).toFixed(1) + " jt";
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + " rb";
+      return String(v);
+    }
+
+    function parseOptNum(id) {
+      const raw = document.getElementById(id).value.trim();
+      if (!raw) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function syncFlowInputs(ticker) {
+      const saved = flowByTicker[ticker] || {};
+      document.getElementById("flowBid").value = saved.bid ?? "";
+      document.getElementById("flowOffer").value = saved.offer ?? "";
+      document.getElementById("flowHaka").value = saved.haka ?? "";
+      document.getElementById("flowHaki").value = saved.haki ?? "";
+      document.getElementById("flowLivePrice").value = saved.livePrice ?? "";
+      document.getElementById("flowBroker").value = saved.broker || "neutral";
+      const info = document.getElementById("flowTickerInfo");
+      if (ticker) {
+        info.innerHTML = `Emiten aktif: <strong class="gold">${ticker}</strong> • Salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).`;
+      } else {
+        info.textContent = "Pilih emiten dari Screener atau Analisis terlebih dahulu, lalu salin cepat angka live dari Stockbit/sekuritas (Rp0, aman tanpa login API).";
+      }
+      const cInfo = document.getElementById("calcTickerInfo");
+      if (cInfo) {
+        cInfo.textContent = ticker
+          ? `Emiten aktif: ${ticker} • Ubah angka untuk hitung otomatis.`
+          : "Otomatis terisi dari emiten yang dipilih, atau ketik manual.";
+      }
+    }
+
+    function evaluateFlow(flow) {
+      if (!flow) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+
+      const { bid, offer, haka, haki, broker } = flow;
+      let hasAny = false;
+      let adj = 0;
+      const reasons = [];
+      let boRatio = null;
+      let hakaPct = null;
+      let hakiPct = null;
+
+      if (bid !== null && offer !== null && offer > 0) {
+        hasAny = true;
+        boRatio = bid / offer;
+        if (boRatio >= 1.5) {
+          adj += 6;
+          reasons.push(`Orderbook: Bid tebal (${boRatio.toFixed(2)}x Offer) — indikasi dukungan beli, tetap waspadai fake bid.`);
+        } else if (boRatio >= 1.15) {
+          adj += 3;
+          reasons.push(`Orderbook: Bid sedikit lebih unggul (${boRatio.toFixed(2)}x Offer).`);
+        } else if (boRatio <= 0.65) {
+          adj -= 6;
+          reasons.push(`Orderbook: Offer tebal (${boRatio.toFixed(2)}x Offer) — indikasi tekanan jual/tahanan di atas.`);
+        } else if (boRatio <= 0.85) {
+          adj -= 3;
+          reasons.push(`Orderbook: Offer sedikit lebih besar (${boRatio.toFixed(2)}x Offer).`);
+        } else {
+          reasons.push(`Orderbook: Bid dan Offer relatif seimbang (${boRatio.toFixed(2)}x).`);
+        }
+      }
+
+      if (haka !== null && haki !== null && (haka + haki) > 0) {
+        hasAny = true;
+        hakaPct = (haka / (haka + haki)) * 100;
+        hakiPct = 100 - hakaPct;
+        if (hakaPct >= 65) {
+          adj += 10;
+          reasons.push(`Trade Flow: Dominan HAKA (${hakaPct.toFixed(0)}%) — indikasi dorongan beli agresif.`);
+        } else if (hakaPct >= 55) {
+          adj += 5;
+          reasons.push(`Trade Flow: HAKA unggul ringan (${hakaPct.toFixed(0)}%).`);
+        } else if (hakaPct <= 35) {
+          adj -= 10;
+          reasons.push(`Trade Flow: Dominan HAKI (${hakiPct.toFixed(0)}%) — indikasi distribusi/tekanan jual agresif.`);
+        } else if (hakaPct <= 45) {
+          adj -= 5;
+          reasons.push(`Trade Flow: HAKI unggul ringan (${hakiPct.toFixed(0)}%).`);
+        } else {
+          reasons.push(`Trade Flow: HAKA (${hakaPct.toFixed(0)}%) vs HAKI (${hakiPct.toFixed(0)}%) relatif seimbang.`);
+        }
+      }
+
+      if (broker === "acc") {
+        hasAny = true;
+        adj += 4;
+        reasons.push("Broker/Asing: Indikasi awal Net Buy / akumulasi (bukan kepastian).");
+      } else if (broker === "dist") {
+        hasAny = true;
+        adj -= 4;
+        reasons.push("Broker/Asing: Indikasi awal Net Sell / distribusi.");
+      }
+
+      if (!hasAny) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+
+      adj = Math.max(-20, Math.min(20, adj));
+      const sign = adj > 0 ? "+" : "";
+      const badgeCls = adj >= 5 ? "flow-pos" : adj <= -5 ? "flow-neg" : "flow-neu";
+      const badgeText = `Flow: ${sign}${adj}`;
+      return { active: true, adj, boRatio, hakaPct, hakiPct, reasons, badgeText, badgeCls };
+    }
+
+    function renderFlowSummary(fe, livePriceUsed, closeDaily) {
+      const wrap = document.getElementById("flowSummary");
+      if (!fe.active && !livePriceUsed) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+
+      const boEl = document.getElementById("outBORatio");
+      if (fe.boRatio !== null) {
+        boEl.textContent = fe.boRatio.toFixed(2) + "x";
+        boEl.className = "v " + (fe.boRatio >= 1.15 ? "green" : fe.boRatio <= 0.85 ? "red" : "yellow");
+      } else {
+        boEl.textContent = "-";
+        boEl.className = "v";
+      }
+
+      const adjEl = document.getElementById("outFlowAdj");
+      const sign = fe.adj > 0 ? "+" : "";
+      adjEl.textContent = fe.active ? `${sign}${fe.adj} poin` : "Harga live";
+      adjEl.className = "v " + (fe.adj >= 5 ? "green" : fe.adj <= -5 ? "red" : "yellow");
+
+      const barWrap = document.getElementById("flowBarWrap");
+      if (fe.hakaPct !== null) {
+        barWrap.classList.remove("hidden");
+        document.getElementById("outHakaPct").textContent = `HAKA ${fe.hakaPct.toFixed(0)}%`;
+        document.getElementById("outHakiPct").textContent = `HAKI ${fe.hakiPct.toFixed(0)}%`;
+        document.getElementById("flowBarFill").style.width = `${fe.hakaPct.toFixed(1)}%`;
+      } else {
+        barWrap.classList.add("hidden");
+      }
+
+      const notes = [...fe.reasons];
+      if (livePriceUsed) {
+        notes.push(`Harga live ${livePriceUsed} dipakai untuk menghitung ulang Entry/SL/TP (menggantikan close harian ${closeDaily}).`);
+      }
+      const statusLabel = fe.adj >= 8 ? "Indikasi Beli Kuat" : fe.adj >= 3 ? "Indikasi Positif Ringan" : fe.adj <= -8 ? "Indikasi Jual Kuat" : fe.adj <= -3 ? "Indikasi Negatif Ringan" : "Netral / Campuran";
+      document.getElementById("flowNote").innerHTML = `<strong>${fe.active ? statusLabel : "Pembaruan Harga Live"}:</strong><ul>${notes.map((r) => `<li>${r}</li>`).join("")}</ul>`;
+    }
+
+    function terapkanFlow() {
+      if (!currentTicker) {
+        alert("Pilih atau analisa kode emiten terlebih dahulu.");
+        switchTab("screener");
+        return;
+      }
+      flowByTicker[currentTicker] = {
+        bid: parseOptNum("flowBid"),
+        offer: parseOptNum("flowOffer"),
+        haka: parseOptNum("flowHaka"),
+        haki: parseOptNum("flowHaki"),
+        livePrice: parseOptNum("flowLivePrice"),
+        broker: document.getElementById("flowBroker").value
+      };
+      analisaSaham(false);
+      switchTab("analisis");
+    }
+
+    function resetFlow() {
+      if (currentTicker) delete flowByTicker[currentTicker];
+      syncFlowInputs(currentTicker);
+      if (currentTicker) analisaSaham(false);
+    }
+
+    // --- Stockbit screenshot OCR (beta; browser-side, no image upload to app server) ---
+    const stockbitObjectUrls = {};
+    function previewStockbitImage(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      const preview = document.getElementById(previewId);
+      const file = input.files && input.files[0];
+      if (!file) { preview.style.display = "none"; preview.removeAttribute("src"); return; }
+      if (!file.type.startsWith("image/")) { alert("File harus berupa gambar."); input.value = ""; return; }
+      if (stockbitObjectUrls[previewId]) URL.revokeObjectURL(stockbitObjectUrls[previewId]);
+      stockbitObjectUrls[previewId] = URL.createObjectURL(file);
+      preview.src = stockbitObjectUrls[previewId];
+      preview.style.display = "block";
+      document.getElementById("ocrStatus").textContent = "Screenshot siap. Pastikan kedua gambar berasal dari emiten yang sama.";
+    }
+
+    async function processStockbitOCR() {
+      const obFile = document.getElementById("orderbookShot").files[0];
+      const tfFile = document.getElementById("tradeflowShot").files[0];
+      const status = document.getElementById("ocrStatus");
+      const button = document.getElementById("runOcrBtn");
+      if (!currentTicker) { alert("Pilih emiten dari Screener atau Analisis terlebih dahulu."); return; }
+      if (!obFile || !tfFile) { alert("Upload kedua screenshot: Orderbook dan Trade Flow TIME → ALL TRADER → VOLUME."); return; }
+      if (!window.Tesseract) { status.textContent = "Library OCR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman."; return; }
+      button.disabled = true;
+      button.textContent = "Sedang membaca...";
+      document.getElementById("ocrReview").classList.add("hidden");
+      try {
+        const worker = await Tesseract.createWorker("eng", 1, {
+          logger: m => {
+            if (m.status === "recognizing text") status.textContent = `OCR ${m.progressType || ""}: ${Math.round((m.progress || 0) * 100)}%`;
+            else status.textContent = `Menyiapkan OCR: ${m.status || "memproses"}...`;
+          }
+        });
+        const ob = await worker.recognize(obFile);
+        status.textContent = "Orderbook terbaca. Melanjutkan Trade Flow...";
+        const tf = await worker.recognize(tfFile);
+        await worker.terminate();
+        const combined = `EMITEN AKTIF: ${currentTicker}
+
+=== ORDERBOOK ===
+${ob.data.text || "(Tidak ada teks terbaca)"}
+
+=== TRADE FLOW (TIME / ALL TRADER / VOLUME) ===
+${tf.data.text || "(Tidak ada teks terbaca)"}`;
+        document.getElementById("ocrTextResult").value = combined;
+        document.getElementById("ocrReview").classList.remove("hidden");
+        status.textContent = "OCR selesai. Periksa hasil teks. Belum ada angka yang otomatis diterapkan ke sinyal.";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "OCR gagal memproses gambar. Coba screenshot yang lebih jelas, tidak terpotong, dan tidak terlalu kecil.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Baca Kedua Screenshot";
+      }
+    }
+
+    // --- Fraksi Harga Resmi BEI (Peraturan II-A) ---
+    function getTickSize(price) {
+      const p = Number(price) || 0;
+      if (p < 200) return 1;
+      if (p < 500) return 2;
+      if (p < 2000) return 5;
+      if (p < 5000) return 10;
+      return 25;
+    }
+
+    function snapTick(price, dir = "nearest") {
+      let p = Math.max(1, Number(price) || 1);
+      const t = getTickSize(p);
+      let res;
+      if (dir === "down") res = Math.floor(p / t) * t;
+      else if (dir === "up") res = Math.ceil(p / t) * t;
+      else res = Math.round(p / t) * t;
+      res = Math.max(1, res);
+      const t2 = getTickSize(res);
+      if (t2 !== t && res % t2 !== 0) {
+        if (dir === "down") res = Math.floor(res / t2) * t2;
+        else if (dir === "up") res = Math.ceil(res / t2) * t2;
+        else res = Math.round(res / t2) * t2;
+      }
+      return Math.max(1, res);
+    }
+
+    function isValidTick(price) {
+      const p = Number(price);
+      if (!p || p < 1 || !Number.isInteger(p)) return false;
+      return p % getTickSize(p) === 0;
+    }
+
+    function stepDownTick(price) {
+      const p = Math.max(2, Number(price) || 2);
+      const t = getTickSize(p - 1);
+      return snapTick(p - t, "down");
+    }
+
+    function stepUpTick(price) {
+      const p = Math.max(1, Number(price) || 1);
+      const t = getTickSize(p);
+      return snapTick(p + t, "up");
+    }
+
+    function snapPlanLevels(entryRaw, slRaw, tp1Raw, tp2Raw) {
+      const entry = snapTick(entryRaw, "nearest");
+      let sl = snapTick(slRaw, "down");
+      if (sl >= entry) sl = entry > 1 ? stepDownTick(entry) : 1;
+      let tp1 = snapTick(tp1Raw, "up");
+      if (tp1 <= entry) tp1 = stepUpTick(entry);
+      let tp2 = snapTick(tp2Raw, "up");
+      if (tp2 <= tp1) tp2 = stepUpTick(tp1);
+      return { entry, sl, tp1, tp2 };
+    }
+
+    function snapCalcInputs() {
+      const eEl = document.getElementById("entry");
+      const sEl = document.getElementById("sl");
+      const t1El = document.getElementById("tp1");
+      const t2El = document.getElementById("tp2");
+      if (parseIdNum(eEl.value) > 0) setMoneyInput("entry", snapTick(parseIdNum(eEl.value), "nearest"));
+      if (parseIdNum(sEl.value) > 0) setMoneyInput("sl", snapTick(parseIdNum(sEl.value), "down"));
+      if (parseIdNum(t1El.value) > 0) setMoneyInput("tp1", snapTick(parseIdNum(t1El.value), "up"));
+      if (parseIdNum(t2El.value) > 0) setMoneyInput("tp2", snapTick(parseIdNum(t2El.value), "up"));
+      hitungPlan();
+    }
+
+    // --- Jam Digital WIB & Countdown Sesi BEI (Pasar Reguler) ---
+    function getWIBParts() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const map = {};
+      parts.forEach((p) => { map[p.type] = p.value; });
+      const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const hh = Number(map.hour === "24" ? 0 : map.hour);
+      const mm = Number(map.minute);
+      const ss = Number(map.second);
+      return { dow: dayMap[map.weekday], hh, mm, ss, secOfDay: hh * 3600 + mm * 60 + ss };
+    }
+
+    function pad2(n) { return String(Math.floor(n)).padStart(2, "0"); }
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h >= 24) {
+        const d = Math.floor(h / 24);
+        return `${d}h ${pad2(h % 24)}:${pad2(m)}:${pad2(s)}`;
+      }
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
+    function updateMarketClock() {
+      const w = getWIBParts();
+      const clockEl = document.getElementById("mbClock");
+      const dotEl = document.getElementById("mbDot");
+      const statusEl = document.getElementById("mbStatus");
+      const cdEl = document.getElementById("mbCd");
+      if (!clockEl || !dotEl || !statusEl || !cdEl) return;
+
+      clockEl.textContent = `${pad2(w.hh)}:${pad2(w.mm)}:${pad2(w.ss)} WIB`;
+
+      const T = (h, m, s = 0) => h * 3600 + m * 60 + s;
+      const now = w.secOfDay;
+      const isFri = w.dow === 5;
+      const isWeekend = w.dow === 0 || w.dow === 6;
+
+      let status = "TUTUP";
+      let cls = "closed";
+      let nextLabel = "Buka";
+      let remain = 0;
+
+      if (isWeekend) {
+        const daysToMon = w.dow === 6 ? 2 : 1;
+        remain = (daysToMon * 86400 - now) + T(9, 0);
+        nextLabel = "Senin 09:00";
+      } else {
+        const s1End = isFri ? T(11, 30) : T(12, 0);
+        const s2Start = isFri ? T(14, 0) : T(13, 30);
+        if (now < T(8, 45)) {
+          status = "TUTUP"; cls = "closed";
+          nextLabel = "Buka"; remain = T(9, 0) - now;
+        } else if (now < T(9, 0)) {
+          status = "PRA-BUKA"; cls = "wait";
+          nextLabel = "Sesi I"; remain = T(9, 0) - now;
+        } else if (now < s1End) {
+          status = "SESI I"; cls = "open";
+          nextLabel = "Istirahat"; remain = s1End - now;
+        } else if (now < s2Start) {
+          status = "ISTIRAHAT"; cls = "wait";
+          nextLabel = "Sesi II"; remain = s2Start - now;
+        } else if (now < T(15, 50)) {
+          status = "SESI II"; cls = "open";
+          nextLabel = "Pra-tutup"; remain = T(15, 50) - now;
+        } else if (now < T(16, 2)) {
+          status = "PRA-TUTUP"; cls = "wait";
+          nextLabel = "Pasca"; remain = T(16, 2) - now;
+        } else if (now < T(16, 15)) {
+          status = "PASCA"; cls = "wait";
+          nextLabel = "Tutup"; remain = T(16, 15) - now;
+        } else {
+          status = "TUTUP"; cls = "closed";
+          const daysToNext = isFri ? 3 : 1;
+          nextLabel = isFri ? "Senin 09:00" : "Buka";
+          remain = (daysToNext * 86400 - now) + T(9, 0);
+        }
+      }
+
+      dotEl.className = "mb-dot " + cls;
+      statusEl.className = "mb-status " + cls;
+      statusEl.textContent = status;
+      cdEl.innerHTML = `• ${nextLabel} <strong>${fmtDur(remain)}</strong>`;
+    }
+
+    function evaluateByMode(s, mode, flow) {
+      const i = s.indicators || {};
+      const livePrice = flow && flow.livePrice && flow.livePrice > 0 ? flow.livePrice : null;
+      const close = livePrice || s.close;
+      const ma5 = i.ma5;
+      const ma20 = i.ma20;
+      const rsi = i.rsi14;
+      const rvol = s.rvol;
+      const vol = s.volume || 0;
+      const txVal = (s.close || 0) * vol; // estimasi nilai transaksi harian (Rp)
+      const chg = Number(s.change_pct || 0);
+      const atr = i.atr14 || close * 0.03;
+      const atrPct = close > 0 ? (atr / close) * 100 : 0;
+      const bbUp = i.bb_upper;
+      const bbMid = i.bb_middle;
+
+      let techScore = 0;
+      const reasons = [];
+      let entry, sl, tp1, tp2, invText;
+      let overextended = false;
+      let distributionWarn = false;
+      let illiquidWarn = false;
+
+      if (txVal > 0 && txVal < 1e9) {
+        illiquidWarn = true;
+      }
+
+      if (mode === "Scalping") {
+        // 1. Likuiditas / Nilai Transaksi Harian (maks 25)
+        if (txVal >= 20e9) { techScore += 25; reasons.push(`Likuiditas sangat tebal (${fmtValRp(txVal)}/hr) — nyaman keluar-masuk cepat.`); }
+        else if (txVal >= 5e9) { techScore += 19; reasons.push(`Likuiditas tebal (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 2e9) { techScore += 13; reasons.push(`Likuiditas cukup (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 1e9) { techScore += 8; reasons.push(`Likuiditas pas-pasan (${fmtValRp(txVal)}/hr) — batasi ukuran lot.`); }
+        else { techScore += 0; reasons.push(`Likuiditas tipis (${fmtValRp(txVal)}/hr) — rawan susah jual/slippage.`); }
+
+        // 2. RVOL (maks 25) — bertingkat halus
+        if (rvol !== null && rvol >= 4.0) { techScore += 25; reasons.push(`Volume meledak (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 3.0) { techScore += 21; reasons.push(`Volume sangat ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 2.0) { techScore += 16; reasons.push(`Volume ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.5) { techScore += 11; reasons.push(`Volume di atas rata-rata (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.0) { techScore += 6; reasons.push(`Volume normal (${rvol}x MA20).`); }
+        else { techScore += 2; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20).`); }
+
+        // 3. Volatilitas ATR% (maks 15)
+        if (atrPct >= 3.0 && atrPct <= 8.0) { techScore += 15; reasons.push(`Volatilitas ideal (ATR ${atrPct.toFixed(1)}%).`); }
+        else if (atrPct > 8.0) { techScore += 9; overextended = true; reasons.push(`Volatilitas ekstrem (ATR ${atrPct.toFixed(1)}%) — rawan ayunan liar.`); }
+        else if (atrPct >= 2.0) { techScore += 10; reasons.push(`Volatilitas sedang (ATR ${atrPct.toFixed(1)}%).`); }
+        else { techScore += 3; reasons.push(`Volatilitas sempit (ATR ${atrPct.toFixed(1)}%).`); }
+
+        // 4. Momentum Harga & Candle (maks 20)
+        if (ma5 && close > ma5) { techScore += 10; reasons.push("Harga di atas MA5 (momentum cepat positif)."); }
+        else { techScore += 2; reasons.push("Harga di bawah MA5 (momentum cepat lemah)."); }
+
+        if (chg >= 1 && chg <= 10) { techScore += 10; reasons.push(`Candle naik sehat (+${chg.toFixed(1)}%).`); }
+        else if (chg > 10) { techScore += 4; overextended = true; reasons.push(`Harga sudah melonjak +${chg.toFixed(1)}% — jangan kejar di pucuk.`); }
+        else if (chg >= 0) { techScore += 6; reasons.push(`Candle datar/hijau tipis (+${chg.toFixed(1)}%).`); }
+        else if (chg <= -2) {
+          techScore -= 12;
+          distributionWarn = true;
+          reasons.push(`Candle turun tajam (${chg.toFixed(1)}%) — waspadai tekanan jual/distribusi.`);
+        } else {
+          techScore += 2;
+          reasons.push(`Candle merah tipis (${chg.toFixed(1)}%).`);
+        }
+
+        // 5. RSI (maks 15)
+        if (rsi !== null && rsi >= 55 && rsi <= 68) { techScore += 15; reasons.push(`RSI ${rsi} bertenaga & belum jenuh beli.`); }
+        else if (rsi !== null && rsi >= 48 && rsi < 55) { techScore += 11; reasons.push(`RSI ${rsi} mulai aktif.`); }
+        else if (rsi !== null && rsi > 68 && rsi <= 75) { techScore += 7; overextended = true; reasons.push(`RSI ${rsi} mulai panas — rawan bantingan cepat.`); }
+        else if (rsi !== null && rsi > 75) { techScore += 2; overextended = true; reasons.push(`RSI ${rsi} sangat jenuh beli — hati-hati reversal.`); }
+        else { techScore += 3; reasons.push(`RSI ${rsi ?? "-"} masih kurang bertenaga.`); }
+
+        entry = close;
+        const risk = Math.max(1, Math.round(atr * 0.6));
+        sl = Math.max(1, entry - risk);
+        tp1 = Math.round(entry + risk * 1.2);
+        tp2 = Math.round(entry + risk * 2.0);
+        invText = `Cut loss ketat jika turun < ${sl}`;
+      } else if (mode === "Intraday") {
+        // 1. Tren MA (maks 25)
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { techScore += 25; reasons.push("Momentum intraday kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { techScore += 16; reasons.push("Harga bertahan di atas MA20."); }
+        else { techScore += 3; reasons.push("Harga di bawah MA20 (tekanan jual masih dominan)."); }
+
+        // 2. Likuiditas (maks 15)
+        if (txVal >= 15e9) { techScore += 15; reasons.push(`Likuiditas sangat baik (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 3e9) { techScore += 11; reasons.push(`Likuiditas cukup baik (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 1e9) { techScore += 6; reasons.push(`Likuiditas sedang (${fmtValRp(txVal)}/hr).`); }
+        else { techScore += 0; reasons.push(`Likuiditas tipis (${fmtValRp(txVal)}/hr) — rawan slippage.`); }
+
+        // 3. RVOL (maks 20)
+        if (rvol !== null && rvol >= 2.5) { techScore += 20; reasons.push(`Volume sangat kuat (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.5) { techScore += 15; reasons.push(`Volume di atas rata-rata (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.1) { techScore += 9; reasons.push(`Volume normal-aktif (${rvol}x MA20).`); }
+        else { techScore += 3; reasons.push(`Volume kurang mendukung (${rvol ?? "-"}x MA20).`); }
+
+        // 4. RSI (maks 20)
+        if (rsi !== null && rsi >= 50 && rsi <= 68) { techScore += 20; reasons.push(`RSI ${rsi} ideal untuk trading harian.`); }
+        else if (rsi !== null && rsi >= 45 && rsi < 50) { techScore += 13; reasons.push(`RSI ${rsi} netral cenderung menguat.`); }
+        else if (rsi !== null && rsi > 68) { techScore += 7; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — hati-hati profit taking.`); }
+        else { techScore += 5; reasons.push(`RSI ${rsi ?? "-"} masih lemah.`); }
+
+        // 5. Posisi BB (maks 20)
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { techScore += 20; reasons.push("Harga bergerak di jalur atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { techScore += 7; overextended = true; reasons.push("Harga di luar Bollinger Upper — rawan balik arah."); }
+        else { techScore += 6; reasons.push("Harga di bawah garis tengah Bollinger Band."); }
+
+        if (chg <= -3 && rvol !== null && rvol >= 1.5) {
+          techScore -= 12;
+          distributionWarn = true;
+          reasons.push(`Turun ${chg.toFixed(1)}% dengan volume tinggi — indikasi tekanan jual.`);
+        }
+
+        entry = Math.round(Math.min(close, close > ma5 && ma5 ? Math.round((close + ma5) / 2) : close));
+        const risk = Math.max(1, Math.round(atr * 1.0));
+        sl = Math.max(1, entry - risk);
+        tp1 = Math.round(entry + risk * 1.5);
+        tp2 = Math.round(entry + risk * 2.2);
+        invText = `Batal jika breakdown < ${sl}`;
+      } else {
+        // Swing 2–10 Hari
+        // 1. Tren MA (maks 25)
+        if (ma5 && ma20 && close > ma5 && ma5 > ma20) { techScore += 25; reasons.push("Tren swing kuat: harga > MA5 > MA20."); }
+        else if (ma20 && close > ma20) { techScore += 17; reasons.push("Tren mulai pulih: harga di atas MA20."); }
+        else if (ma5 && ma20 && ma5 > ma20) { techScore += 10; reasons.push("MA5 di atas MA20, harga sedang pullback."); }
+        else { techScore += 2; reasons.push("Tren lemah: harga di bawah MA20."); }
+
+        // 2. Likuiditas (maks 15)
+        if (txVal >= 10e9) { techScore += 15; reasons.push(`Likuiditas sangat aman (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 2e9) { techScore += 11; reasons.push(`Likuiditas memadai (${fmtValRp(txVal)}/hr).`); }
+        else if (txVal >= 1e9) { techScore += 6; reasons.push(`Likuiditas sedang (${fmtValRp(txVal)}/hr).`); }
+        else { techScore += 0; reasons.push(`Likuiditas tipis (${fmtValRp(txVal)}/hr) — kurang ideal.`); }
+
+        // 3. RVOL (maks 20)
+        if (rvol !== null && rvol >= 2.2) { techScore += 20; reasons.push(`Volume sangat ramai (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 1.3) { techScore += 15; reasons.push(`Volume mendukung (${rvol}x MA20).`); }
+        else if (rvol !== null && rvol >= 0.9) { techScore += 9; reasons.push(`Volume normal (${rvol}x MA20).`); }
+        else { techScore += 2; reasons.push(`Volume sepi (${rvol ?? "-"}x MA20).`); }
+
+        // 4. RSI (maks 20)
+        if (rsi !== null && rsi >= 50 && rsi <= 66) { techScore += 20; reasons.push(`RSI ${rsi} sehat (momentum naik, belum panas).`); }
+        else if (rsi !== null && rsi >= 42 && rsi < 50) { techScore += 13; reasons.push(`RSI ${rsi} netral cenderung menguat.`); }
+        else if (rsi !== null && rsi > 66 && rsi < 74) { techScore += 10; overextended = true; reasons.push(`RSI ${rsi} mulai panas — rawan koreksi.`); }
+        else if (rsi !== null && rsi >= 74) { techScore += 4; overextended = true; reasons.push(`RSI ${rsi} jenuh beli — jangan kejar harga.`); }
+        else { techScore += 5; reasons.push(`RSI ${rsi ?? "-"} lemah, tunggu konfirmasi reversal.`); }
+
+        // 5. Posisi BB (maks 20)
+        if (bbMid && bbUp && close >= bbMid && close <= bbUp) { techScore += 20; reasons.push("Harga sehat di paruh atas Bollinger Band."); }
+        else if (bbUp && close > bbUp) { techScore += 5; overextended = true; reasons.push("Penutupan di luar Bollinger Upper — rawan pullback."); }
+        else { techScore += 8; reasons.push("Harga masih di paruh bawah Bollinger Band."); }
+
+        if (chg <= -4 && rvol !== null && rvol >= 1.5) {
+          techScore -= 12;
+          distributionWarn = true;
+          reasons.push(`Candle turun ${chg.toFixed(1)}% dengan volume ramai — waspadai distribusi.`);
+        }
+
+        const p = s.plan_swing || {};
+        entry = livePrice || p.entry || close;
+        sl = livePrice ? Math.max(1, Math.round(entry - atr * 1.5)) : (p.sl || Math.max(1, Math.round(entry - atr * 1.5)));
+        const risk = Math.max(1, entry - sl);
+        tp1 = livePrice ? Math.round(entry + risk * 1.5) : (p.tp1 || Math.round(entry + risk * 1.5));
+        tp2 = livePrice ? Math.round(entry + risk * 2.5) : (p.tp2 || Math.round(entry + risk * 2.5));
+        invText = `Batal jika close harian < ${sl}`;
+      }
+
+      techScore = Math.max(0, Math.min(100, techScore));
+      const fe = evaluateFlow(flow);
+      const score = Math.max(0, Math.min(100, techScore + fe.adj));
+
+      if (fe.active) {
+        fe.reasons.forEach((r) => reasons.push(r));
+      } else if (mode !== "Swing (2–10 Hari)") {
+        reasons.push("Catatan penting: data ini harian (EOD/Delayed). Buka tab Orderbook untuk input angka live sebelum entry.");
+      }
+
+      let label, shortLabel, cls, summary, showPlan;
+      if (score >= 78 && !overextended && !distributionWarn && !illiquidWarn && (!fe.active || fe.adj >= -3)) {
+        label = "LANJUT / LAYAK ENTRY";
+        shortLabel = "LANJUT";
+        cls = "go";
+        summary = fe.active
+          ? `Skor gabungan teknikal + live flow cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`
+          : `Secara teknikal & likuiditas cocok untuk ${mode}. Tetap masuk bertahap sesuai area entry & disiplin SL.`;
+        showPlan = true;
+      } else if (score >= 58 || (score >= 72 && (overextended || distributionWarn || illiquidWarn))) {
+        label = "TUNGGU PULLBACK / KONFIRMASI";
+        shortLabel = "TUNGGU";
+        cls = "wait";
+        summary = distributionWarn
+          ? `Ada tekanan jual pada candle terakhir. Tunggu konfirmasi pantulan dulu sebelum entry.`
+          : illiquidWarn
+          ? `Likuiditas masih tipis (${fmtValRp(txVal)}/hr). Hati-hati slippage dan batasi lot.`
+          : overextended
+          ? `Momentum ${mode} kencang tapi harga sudah terlalu panas. Tunggu koreksi sehat ke area entry.`
+          : `Sinyal ${mode} belum kompak. Tunggu konfirmasi volume, flow HAKA, atau penembusan MA/resistance.`;
+        showPlan = true;
+      } else {
+        label = "SKIP DULU";
+        shortLabel = "SKIP";
+        cls = "skip";
+        summary = `Skor ${mode} belum mendukung${distributionWarn ? " (tekanan jual tinggi)" : illiquidWarn ? " (likuiditas tipis)" : fe.active && fe.adj < 0 ? " (tekanan jual live flow kuat)" : ""}. Lebih tenang cari kandidat lain.`;
+        showPlan = false;
+      }
+
+      const snapped = snapPlanLevels(entry, sl, tp1, tp2);
+      entry = snapped.entry; sl = snapped.sl; tp1 = snapped.tp1; tp2 = snapped.tp2;
+      const tickSize = getTickSize(entry);
+      if (mode === "Scalping") invText = `Cut loss ketat jika turun < ${sl}`;
+      else if (mode === "Intraday") invText = `Batal jika breakdown < ${sl}`;
+      else invText = `Batal jika close harian < ${sl}`;
+
+      return { score, techScore, fe, txVal, tickSize, overextended, distributionWarn, illiquidWarn, livePriceUsed: livePrice, label, shortLabel, cls, summary, showPlan, reasons, entry, sl, tp1, tp2, invText };
+    }
+
+    function parseIdNum(val) {
+      if (val === null || val === undefined) return 0;
+      const clean = String(val).replace(/[^0-9]/g, "");
+      return clean ? Number(clean) : 0;
+    }
+
+    function fmtInt(n) {
+      const num = Math.round(Number(n) || 0);
+      return num.toLocaleString("id-ID");
+    }
+
+    function formatMoneyInput(el) {
+      if (!el) return;
+      const raw = String(el.value || "").replace(/[^0-9]/g, "");
+      el.value = raw ? Number(raw).toLocaleString("id-ID") : "";
+    }
+
+    function setMoneyInput(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val ? Math.round(Number(val)).toLocaleString("id-ID") : "";
+    }
+
+    function openKamus() {
+      const k = document.getElementById("kamusBox");
+      if (!k) return;
+      k.open = true;
+      k.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    let backtestData = null;
+    let rekapMode = "Scalping";
+
+    function setRekapMode(m) {
+      rekapMode = m;
+      document.querySelectorAll(".rk-fbtn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.rk === m);
+      });
+      renderRekap();
+    }
+
+    async function loadBacktest() {
+      try {
+        const res = await fetch("data/backtest.json?t=" + Date.now());
+        if (!res.ok) throw new Error("not found");
+        backtestData = await res.json();
+      } catch (e) {
+        backtestData = null;
+      }
+      renderRekap();
+    }
+
+    function renderRekap() {
+      const sumEl = document.getElementById("rekapSummary");
+      const metaEl = document.getElementById("rekapMeta");
+      const detailCard = document.getElementById("rekapDetailCard");
+      if (!sumEl || !metaEl || !detailCard) return;
+
+      if (!backtestData || !backtestData.modes) {
+        detailCard.classList.add("hidden");
+        sumEl.innerHTML = `
+          <div class="rk-empty">
+            <strong>Belum ada file data rekap otomatis (<code>data/backtest.json</code>).</strong><br/>
+            Setelah kamu menambahkan <code>scripts/backtest_engine.py</code> ke GitHub Actions, hasil adu kinerja 3 akun otomatis (masing-masing Rp 10.000.000) akan langsung muncul di sini setiap hari jam 17.00 WIB:<br/><br/>
+            &bull; <strong>Scalping:</strong> Rp 500.000 / emiten &bull; tutup hari sama<br/>
+            &bull; <strong>Intraday:</strong> Rp 500.000 / emiten &bull; maks 2 hari bursa<br/>
+            &bull; <strong>Swing:</strong> Rp 1.000.000 / emiten &bull; maks 10 hari (maks 10 slot aktif)
+          </div>
+        `;
+        return;
+      }
+
+      const initCap = Number(backtestData.initial_capital || 10000000);
+      metaEl.textContent = `Update: ${backtestData.updated_at || "-"} • ${backtestData.days_tracked || 0} hari bursa`;
+
+      const modeOrder = ["Scalping", "Intraday", "Swing"];
+      let bestMode = null;
+      let bestEq = -Infinity;
+      modeOrder.forEach((m) => {
+        const md = backtestData.modes[m];
+        if (!md) return;
+        const eq = Number(md.equity ?? initCap);
+        if (eq > bestEq) { bestEq = eq; bestMode = m; }
+      });
+
+      sumEl.innerHTML = modeOrder.map((m) => {
+        const md = backtestData.modes[m];
+        if (!md) return "";
+        const eq = Number(md.equity ?? initCap);
+        const cash = Number(md.cash ?? initCap);
+        const invested = Number(md.invested ?? 0);
+        const pnl = eq - initCap;
+        const pnlPct = initCap > 0 ? (pnl / initCap) * 100 : 0;
+        const wins = Number(md.wins ?? 0);
+        const losses = Number(md.losses ?? 0);
+        const total = wins + losses;
+        const wr = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
+        const isLead = m === bestMode && total > 0;
+        const pnlCls = pnl >= 0 ? "green" : "red";
+        const sign = pnl >= 0 ? "+" : "-";
+        return `
+          <div class="rk-card ${isLead ? "lead" : ""} ${pnl < 0 ? "neg" : ""}" onclick="setRekapMode('${m}')" style="cursor:pointer;">
+            <div class="rk-top">
+              <div class="rk-name">${m} <span style="font-size:10.5px; color:var(--muted); font-weight:600;">(${md.rule_label || "-"})</span></div>
+              ${isLead ? '<span class="rk-tag">Unggul</span>' : ''}
+            </div>
+            <div class="rk-eq">${rupiah(eq)}</div>
+            <div class="rk-pnl ${pnlCls}">${sign}${rupiah(Math.abs(pnl))} (${sign}${Math.abs(pnlPct).toFixed(2)}%)</div>
+            <div class="rk-stats">
+              <div>Win Rate<strong>${wr}% (${wins}W/${losses}L)</strong></div>
+              <div>Kas Bebas<strong>${rupiah(cash)}</strong></div>
+              <div>Aktif<strong>${(md.open_positions || []).length} pos • ${rupiah(invested)}</strong></div>
+            </div>
+            <div class="rk-meta">Dilewati (> Rp 600 / slot penuh / kas): ${md.skipped_count || 0} kali</div>
+          </div>
+        `;
+      }).join("");
+
+      const activeMd = backtestData.modes[rekapMode];
+      if (!activeMd) { detailCard.classList.add("hidden"); return; }
+      detailCard.classList.remove("hidden");
+
+      const openWrap = document.getElementById("rekapActiveWrap");
+      const closedWrap = document.getElementById("rekapClosedWrap");
+      const openList = activeMd.open_positions || [];
+      const closedList = (activeMd.closed_trades || []).slice().reverse().slice(0, 20);
+
+      if (openList.length) {
+        openWrap.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:var(--emerald-deep); margin-bottom:6px;">Posisi Sedang Jalan (${openList.length})</div>` +
+          openList.map((p) => `
+            <div class="rk-row">
+              <div>
+                <strong>${p.ticker}</strong> &bull; ${p.lot} lot @ Rp ${fmtInt(p.entry)}
+                <div class="rk-row-sub">Beli ${p.entry_date} &bull; Hari ke-${p.days_held || 0} &bull; SL ${fmtInt(p.sl)} / TP1 ${fmtInt(p.tp1)}</div>
+              </div>
+              <div style="text-align:right; font-weight:700; color:var(--emerald-deep);">${rupiah(p.buy_value)}</div>
+            </div>
+          `).join("");
+      } else {
+        openWrap.innerHTML = `<div class="rk-row-sub" style="margin-bottom:6px;">Tidak ada posisi aktif di mode <strong>${rekapMode}</strong>.</div>`;
+      }
+
+      if (closedList.length) {
+        closedWrap.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:var(--emerald-deep); margin-bottom:6px;">Riwayat Selesai Terbaru (${closedList.length})</div>` +
+          closedList.map((t) => {
+            const pCls = t.net_pnl >= 0 ? "green" : "red";
+            const sgn = t.net_pnl >= 0 ? "+" : "-";
+            return `
+              <div class="rk-row">
+                <div>
+                  <strong>${t.ticker}</strong> &bull; ${t.lot} lot (${t.reason})
+                  <div class="rk-row-sub">${t.entry_date} (${fmtInt(t.entry)}) &rarr; ${t.exit_date} (${fmtInt(t.exit_price)})</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="${pCls}" style="font-weight:800;">${sgn}${rupiah(Math.abs(t.net_pnl))}</div>
+                  <div class="rk-row-sub ${pCls}">${sgn}${Math.abs(t.pnl_pct).toFixed(1)}%</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+      } else {
+        closedWrap.innerHTML = `<div class="rk-row-sub">Belum ada transaksi selesai di mode <strong>${rekapMode}</strong>.</div>`;
+      }
+    }
+
+    function renderScreener() {
+      const listEl = document.getElementById("screenerList");
+      const subEl = document.getElementById("screenerSub");
+      const shortMode = selectedMode.startsWith("Swing") ? "Swing" : selectedMode;
+      const liq = LIQ_LEVELS[liqIdx];
+      subEl.textContent = `Otomatis tiap 17.00 WIB • Mode: ${shortMode}`;
+
+      if (!db || !db.stocks) {
+        listEl.innerHTML = '<div class="scr-empty">Data belum tersedia.</div>';
+        return;
+      }
+
+      const items = Object.values(db.stocks)
+        .filter((s) => {
+          if (!s || !s.close || s.close <= 0) return false;
+          const vol = s.volume || 0;
+          if (vol <= 0) return false;
+          const txVal = s.close * vol;
+          if (s.close < liq.minPrice) return false;
+          if (txVal < liq.minVal) return false;
+          return true;
+        })
+        .map((s) => {
+          const ev = evaluateByMode(s, selectedMode, null);
+          return { s, ev };
+        })
+        .sort((a, b) => {
+          if (b.ev.score !== a.ev.score) return b.ev.score - a.ev.score;
+          if (a.ev.distributionWarn !== b.ev.distributionWarn) return a.ev.distributionWarn ? 1 : -1;
+          if (a.ev.overextended !== b.ev.overextended) return a.ev.overextended ? 1 : -1;
+          return (b.ev.txVal || 0) - (a.ev.txVal || 0);
+        })
+        .slice(0, 10);
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="scr-empty">Tidak ada emiten yang lolos filter <strong>${liq.label}</strong>. Ketuk tombol filter di kanan atas untuk melonggarkan.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach(({ s, ev }, idx) => {
+        const row = document.createElement("div");
+        row.className = "scr-row";
+        const chg = Number(s.change_pct || 0);
+        const sign = chg > 0 ? "+" : "";
+        const chgCls = chg > 0 ? "green" : chg < 0 ? "red" : "yellow";
+        const priceFmt = "Rp " + Math.round(s.close).toLocaleString("id-ID");
+
+        row.innerHTML = `
+          <div class="scr-left">
+            <div class="scr-rank ${idx < 3 ? "top" : ""}">${idx + 1}.</div>
+            <div>
+              <div class="scr-title">${s.ticker}<span>|</span>${priceFmt}</div>
+              <div class="scr-metrics">
+                <div class="scr-pct ${chgCls}">${sign}${chg.toFixed(1)}%</div>
+                <div class="scr-stack">
+                  <div class="scr-mini">NT: <strong>${fmtValRp(ev.txVal)}</strong></div>
+                  <div class="scr-mini">RVOL: <strong>${s.rvol ?? "-"}x</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="scr-right">
+            <div class="scr-score">${ev.score}/100</div>
+            <div class="scr-badge ${ev.cls}">${ev.shortLabel}</div>
+          </div>
+        `;
+        row.onclick = () => {
+          document.getElementById("ticker").value = s.ticker;
+          analisaSaham(true);
+          switchTab("analisis");
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadData() {
+      const badge = document.getElementById("dataBadge");
+      try {
+        const res = await fetch("data/stocks.json?t=" + Date.now());
+        if (!res.ok) throw new Error("data/stocks.json belum ditemukan");
+        db = await res.json();
+        badge.classList.remove("warn");
+        badge.textContent = `${db.count} emiten • Update: ${db.updated_at} (${db.data_status})`;
+
+        const chips = document.getElementById("chipList");
+        chips.innerHTML = "";
+        PINNED.filter((t) => db.stocks && db.stocks[t]).forEach((t) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = t;
+          b.onclick = () => {
+            document.getElementById("ticker").value = t;
+            analisaSaham(true);
+          };
+          chips.appendChild(b);
+        });
+
+        renderScreener();
+      } catch (e) {
+        badge.classList.add("warn");
+        badge.textContent = "data/stocks.json belum tersedia — jalankan Actions dulu";
+        document.getElementById("screenerList").innerHTML = '<div class="scr-empty">Gagal memuat data/stocks.json. Pastikan GitHub Actions sudah berjalan.</div>';
+      }
+    }
+
+    function analisaSaham(goToAnalysis) {
+      const ticker = document.getElementById("ticker").value.trim().toUpperCase();
+      const box = document.getElementById("statusBox");
+      const sec = document.getElementById("analysisSection");
+      box.classList.add("hidden");
+
+      if (!ticker) {
+        box.textContent = "Masukkan kode emiten BEI dulu (contoh: ECII atau BUVA).";
+        box.classList.remove("hidden");
+        return;
+      }
+      if (!db || !db.stocks) {
+        box.textContent = "Data otomatis belum berhasil dimuat.";
+        box.classList.remove("hidden");
+        sec.classList.add("hidden");
+        return;
+      }
+
+      const s = db.stocks[ticker];
+      if (!s) {
+        box.textContent = `Kode ${ticker} tidak ditemukan di ${db.count} emiten pada database saat ini. Cek ejaan kode atau pastikan kode aktif di BEI.`;
+        box.classList.remove("hidden");
+        sec.classList.add("hidden");
+        return;
+      }
+
+      if (currentTicker !== ticker) {
+        currentTicker = ticker;
+        syncFlowInputs(ticker);
+      }
+      const currentFlow = flowByTicker[ticker] || null;
+
+      document.getElementById("resTicker").textContent = s.ticker;
+      document.getElementById("resMeta").textContent = `Candle: ${s.date} • Data Harian BEI`;
+      document.getElementById("resPrice").textContent = (currentFlow && currentFlow.livePrice) ? currentFlow.livePrice : s.close;
+
+      const chgEl = document.getElementById("resChange");
+      if (currentFlow && currentFlow.livePrice) {
+        const pctLive = s.close > 0 ? (((currentFlow.livePrice - s.close) / s.close) * 100) : 0;
+        const signL = pctLive > 0 ? "+" : "";
+        chgEl.textContent = `Live vs close: ${signL}${pctLive.toFixed(2)}%`;
+        chgEl.className = pctLive > 0 ? "green" : pctLive < 0 ? "red" : "yellow";
+      } else {
+        const sign = s.change_pct > 0 ? "+" : "";
+        chgEl.textContent = `${sign}${s.change_pct}%`;
+        chgEl.className = s.change_pct > 0 ? "green" : s.change_pct < 0 ? "red" : "yellow";
+      }
+
+      document.getElementById("resOHLC").textContent = `O:${s.open} H:${s.high} L:${s.low} C:${s.close}`;
+      document.getElementById("resVol").textContent = `${fmtVol(s.volume)} (${s.rvol ?? "-"}x)`;
+      document.getElementById("resTrend").textContent = s.structure.trend;
+      document.getElementById("resSR").textContent = `${s.structure.support_20} / ${s.structure.resistance_20}`;
+
+      const i = s.indicators;
+      document.getElementById("indMA").textContent = `${i.ma5 ?? "-"} / ${i.ma20 ?? "-"}`;
+      document.getElementById("indEMA").textContent = `${i.ema9 ?? "-"} / ${i.ema20 ?? "-"}`;
+      document.getElementById("indRSI").textContent = i.rsi14 ?? "-";
+      document.getElementById("indATR").textContent = i.atr14 ?? "-";
+      document.getElementById("indBB").textContent = `${i.bb_upper ?? "-"} / ${i.bb_middle ?? "-"} / ${i.bb_lower ?? "-"}`;
+      document.getElementById("indBBW").textContent = i.bbw ?? "-";
+
+      const ev = evaluateByMode(s, selectedMode, currentFlow);
+      const vb = document.getElementById("verdictBox");
+      vb.className = "verdict-box " + ev.cls;
+      document.getElementById("verdictHeading").textContent = `Kesimpulan Mode ${selectedMode}`;
+      document.getElementById("verdictModeLabel").textContent = ev.fe.active
+        ? `Keputusan Gabungan (Teknikal + Live Flow) • ${selectedMode}`
+        : `Keputusan Teknikal • ${selectedMode}`;
+      const vt = document.getElementById("verdictTitle");
+      vt.textContent = ev.label;
+      vt.className = "verdict-title " + (ev.cls === "go" ? "green" : ev.cls === "wait" ? "yellow" : "red");
+      document.getElementById("verdictScore").textContent = ev.fe.active
+        ? `Skor Gabungan: ${ev.score}/100 (Tek ${ev.techScore})`
+        : `Skor ${selectedMode}: ${ev.score}/100`;
+
+      const flowPill = document.getElementById("verdictFlowPill");
+      if (ev.fe.active) {
+        flowPill.textContent = ev.fe.badgeText;
+        flowPill.className = "score-pill " + ev.fe.badgeCls;
+      } else {
+        flowPill.classList.add("hidden");
+      }
+
+      document.getElementById("verdictSub").textContent = ev.summary;
+
+      renderFlowSummary(ev.fe, ev.livePriceUsed, s.close);
+
+      const riskPerShare = Math.max(1, ev.entry - ev.sl);
+      const rr1 = ((ev.tp1 - ev.entry) / riskPerShare).toFixed(2) + "x";
+      const rr2 = ((ev.tp2 - ev.entry) / riskPerShare).toFixed(2) + "x";
+
+      const planCard = document.getElementById("planCard");
+      if (ev.showPlan) {
+        const entryLow = Math.max(1, Math.round(ev.entry * 0.99));
+        document.getElementById("planEntry").textContent = `${entryLow} – ${ev.entry}`;
+        document.getElementById("planSL").textContent = ev.sl;
+        document.getElementById("planTP1").textContent = ev.tp1;
+        document.getElementById("planTP2").textContent = ev.tp2;
+        document.getElementById("planRR").textContent = `${rr1} / ${rr2}`;
+        document.getElementById("planInv").textContent = ev.invText;
+        planCard.classList.remove("hidden");
+      } else {
+        planCard.classList.add("hidden");
+      }
+
+      const reasonsHtml = ev.reasons.map((r) => `<li>${r}</li>`).join("");
+      document.getElementById("resNotes").innerHTML = `<strong>Alasan Analisis (${selectedMode}):</strong><ul>${reasonsHtml}</ul>`;
+
+      setMoneyInput("entry", ev.entry);
+      setMoneyInput("sl", ev.sl);
+      setMoneyInput("tp1", ev.tp1);
+      setMoneyInput("tp2", ev.tp2);
+      hitungPlan();
+
+      sec.classList.remove("hidden");
+      if (goToAnalysis && activeTab !== "analisis") switchTab("analisis");
+    }
+
+    function hitungPlan() {
+      const modal = parseIdNum(document.getElementById("modal").value);
+      const riskPct = Number(String(document.getElementById("riskPct").value).replace(",", "."));
+      const entry = parseIdNum(document.getElementById("entry").value);
+      const sl = parseIdNum(document.getElementById("sl").value);
+      const tp1 = parseIdNum(document.getElementById("tp1").value);
+      const tp2 = parseIdNum(document.getElementById("tp2").value);
+
+      const warn = document.getElementById("planWarn");
+      const res = document.getElementById("planResult");
+      warn.classList.add("hidden");
+      res.classList.add("hidden");
+
+      const tickPill = document.getElementById("calcTickPill");
+      if (tickPill) {
+        if (entry > 0) {
+          const ts = getTickSize(entry);
+          tickPill.textContent = `Fraksi BEI: Rp ${ts} / tik (${rupiah(ts * 100)} / lot)`;
+        } else {
+          tickPill.textContent = "Fraksi BEI: isi harga entry";
+        }
+      }
+
+      if (!modal || !riskPct || !entry || !sl) {
+        warn.textContent = "Isi Modal, Batas Risiko, Harga Entry, dan Stop Loss terlebih dahulu.";
+        warn.classList.remove("hidden");
+        return;
+      }
+      if (sl >= entry) {
+        warn.textContent = "Stop Loss harus lebih kecil dari Harga Entry untuk skenario beli.";
+        warn.classList.remove("hidden");
+        return;
+      }
+
+      const FEE_BUY = 0.0015;  // estimasi umum 0,15%
+      const FEE_SELL = 0.0025; // estimasi umum 0,25%
+      const maxRiskRp = modal * (riskPct / 100);
+      const riskPerShare = entry - sl;
+      const estFeePerShareAtSL = entry * FEE_BUY + sl * FEE_SELL;
+      const totalRiskPerLot = (riskPerShare + estFeePerShareAtSL) * 100;
+      const riskPerLot = riskPerShare * 100;
+      const rawLot = Math.floor(maxRiskRp / totalRiskPerLot);
+      const maxLotByModal = Math.floor(modal / (entry * 100 * (1 + FEE_BUY)));
+      const finalLot = Math.max(0, Math.min(rawLot, maxLotByModal));
+      const shares = finalLot * 100;
+      const buyValue = shares * entry;
+      const buyFee = buyValue * FEE_BUY;
+      const cashLeft = Math.max(0, modal - buyValue - buyFee);
+
+      document.getElementById("outLot").textContent = finalLot + " lot";
+      document.getElementById("outValue").textContent = rupiah(buyValue);
+      document.getElementById("outCashLeft").textContent = "Sisa modal: " + rupiah(cashLeft);
+      document.getElementById("outMaxRisk").textContent = `Batas rugi (${riskPct}%): ${rupiah(maxRiskRp)}`;
+
+      if (finalLot > 0) {
+        const slGross = (sl - entry) * shares;
+        const slSellFee = sl * shares * FEE_SELL;
+        const slNet = slGross - buyFee - slSellFee;
+        const slPctEntry = ((sl - entry) / entry) * 100;
+        const slPctModal = (slNet / modal) * 100;
+        document.getElementById("outSLLoss").textContent = "-" + rupiah(Math.abs(slNet));
+        document.getElementById("outSLPct").textContent = `${slPctEntry.toFixed(1)}% dari entry • ${slPctModal.toFixed(1)}% modal`;
+        document.getElementById("outSLSub").textContent = `SL ${fmtInt(sl)} • Kotor -${rupiah(Math.abs(slGross))}`;
+
+        if (tp1 > entry) {
+          const tp1Gross = (tp1 - entry) * shares;
+          const tp1Net = tp1Gross - buyFee - (tp1 * shares * FEE_SELL);
+          const tp1Pct = ((tp1 - entry) / entry) * 100;
+          const rr1 = ((tp1 - entry) / riskPerShare).toFixed(2) + "x";
+          document.getElementById("outTP1Profit").textContent = (tp1Net >= 0 ? "+" : "-") + rupiah(Math.abs(tp1Net));
+          document.getElementById("outTP1Pct").textContent = `+${tp1Pct.toFixed(1)}% dari entry`;
+          document.getElementById("outTP1Sub").textContent = `TP1 ${fmtInt(tp1)} • R/R ${rr1} • Kotor +${rupiah(tp1Gross)}`;
+        } else {
+          document.getElementById("outTP1Profit").textContent = "-";
+          document.getElementById("outTP1Pct").textContent = "Isi > harga entry";
+          document.getElementById("outTP1Sub").textContent = "TP1 belum diisi";
+        }
+
+        if (tp2 > entry) {
+          const tp2Gross = (tp2 - entry) * shares;
+          const tp2Net = tp2Gross - buyFee - (tp2 * shares * FEE_SELL);
+          const tp2Pct = ((tp2 - entry) / entry) * 100;
+          const rr2 = ((tp2 - entry) / riskPerShare).toFixed(2) + "x";
+          document.getElementById("outTP2Profit").textContent = (tp2Net >= 0 ? "+" : "-") + rupiah(Math.abs(tp2Net));
+          document.getElementById("outTP2Pct").textContent = `+${tp2Pct.toFixed(1)}% dari entry`;
+          document.getElementById("outTP2Sub").textContent = `TP2 ${fmtInt(tp2)} • R/R ${rr2} • Kotor +${rupiah(tp2Gross)}`;
+        } else {
+          document.getElementById("outTP2Profit").textContent = "-";
+          document.getElementById("outTP2Pct").textContent = "Isi > harga entry";
+          document.getElementById("outTP2Sub").textContent = "TP2 belum diisi";
+        }
+
+        const splitEl = document.getElementById("outSplitNote");
+        if (tp1 > entry && tp2 > entry && finalLot >= 2) {
+          const lot1 = Math.floor(finalLot / 2);
+          const lot2 = finalLot - lot1;
+          const g1 = (tp1 - entry) * lot1 * 100;
+          const g2 = (tp2 - entry) * lot2 * 100;
+          const sellFees = (tp1 * lot1 * 100 + tp2 * lot2 * 100) * FEE_SELL;
+          const totalNet = g1 + g2 - buyFee - sellFees;
+          splitEl.innerHTML = `<strong>Strategi Bertahap (${lot1} lot TP1 + ${lot2} lot TP2):</strong> Estimasi untung bersih <strong class="${totalNet >= 0 ? 'green' : 'red'}">${totalNet >= 0 ? '+' : '-'}${rupiah(Math.abs(totalNet))}</strong>.<br><span style="color:var(--muted);">*Angka bersih sudah dikurangi estimasi fee broker beli 0,15% & jual 0,25%.</span>`;
+        } else {
+          splitEl.innerHTML = `<span style="color:var(--muted);">*Angka bersih sudah dikurangi estimasi fee broker beli 0,15% & jual 0,25% (bisa berbeda tipis tiap sekuritas).</span>`;
+        }
+      } else {
+        document.getElementById("outSLLoss").textContent = "-";
+        document.getElementById("outSLPct").textContent = "-";
+        document.getElementById("outSLSub").textContent = `Risiko/lot ${rupiah(riskPerLot)} > batas rugi`;
+        document.getElementById("outTP1Profit").textContent = "-";
+        document.getElementById("outTP1Pct").textContent = "-";
+        document.getElementById("outTP1Sub").textContent = "-";
+        document.getElementById("outTP2Profit").textContent = "-";
+        document.getElementById("outTP2Pct").textContent = "-";
+        document.getElementById("outTP2Sub").textContent = "-";
+        document.getElementById("outSplitNote").textContent = "Kurangi jarak SL atau sesuaikan modal agar bisa beli minimal 1 lot.";
+      }
+
+      res.classList.remove("hidden");
+
+      const invalidTicks = [];
+      if (!isValidTick(entry)) invalidTicks.push(`Entry ${fmtInt(entry)} → ${fmtInt(snapTick(entry, "nearest"))}`);
+      if (!isValidTick(sl)) invalidTicks.push(`SL ${fmtInt(sl)} → ${fmtInt(snapTick(sl, "down"))}`);
+      if (tp1 > 0 && !isValidTick(tp1)) invalidTicks.push(`TP1 ${fmtInt(tp1)} → ${fmtInt(snapTick(tp1, "up"))}`);
+      if (tp2 > 0 && !isValidTick(tp2)) invalidTicks.push(`TP2 ${fmtInt(tp2)} → ${fmtInt(snapTick(tp2, "up"))}`);
+
+      if (finalLot === 0) {
+        warn.textContent = "Risiko per lot melebihi batas risiko modal. Kurangi jarak SL atau sesuaikan modal.";
+        warn.classList.remove("hidden");
+      } else if (invalidTicks.length > 0) {
+        warn.textContent = `Ada harga belum sesuai fraksi BEI (${invalidTicks.join(", ")}). Klik "Bulatkan ke Fraksi BEI" supaya siap order.`;
+        warn.classList.remove("hidden");
+      }
+    }
+
+    updateMarketClock();
+    setInterval(updateMarketClock, 1000);
+    loadData();
+    loadBacktest();
+  </script>
+</body>
+</html>
+```
