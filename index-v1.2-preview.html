@@ -439,6 +439,13 @@
     .ocr-status { font-size:12px; color:var(--muted); margin:8px 0; white-space:pre-wrap; }
     .ocr-result { width:100%; min-height:115px; resize:vertical; border:1px solid var(--border); border-radius:9px; padding:9px; font-size:11px; color:var(--text); background:#fff; }
     .ocr-tag { display:inline-block; padding:3px 8px; border-radius:999px; background:#e5f5ec; color:#07533a; font-size:10px; font-weight:800; margin-bottom:6px; }
+    .ocr-badge-ok { display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; background:#d1fae5; color:#065f46; margin-left:4px; }
+    .ocr-badge-miss { display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; background:#fef3c7; color:#92400e; margin-left:4px; }
+    .ocr-warn-box { font-size:11.5px; padding:8px 10px; border-radius:9px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; margin:8px 0; line-height:1.4; }
+    .ocr-ok-box { font-size:11.5px; padding:8px 10px; border-radius:9px; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; margin:8px 0; line-height:1.4; }
+    .ocr-combined { margin-top:12px; padding-top:10px; border-top:1px dashed #b9dec9; }
+    .ocr-raw-toggle { margin-top:8px; }
+    .ocr-raw-toggle summary { font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer; padding:4px 0; }
     .note {
       font-size: 12px;
       color: #2c4a3f;
@@ -943,9 +950,72 @@
         <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca Kedua Screenshot</button>
         <div id="ocrStatus" class="ocr-status" aria-live="polite">Belum ada screenshot yang diproses.</div>
         <div id="ocrReview" class="hidden">
-          <label for="ocrTextResult">Hasil teks OCR (periksa sebelum digunakan)</label>
-          <textarea id="ocrTextResult" class="ocr-result" readonly></textarea>
-          <div class="note" style="margin-top:8px;border-left-color:var(--yellow);"><strong>Validasi wajib:</strong> OCR tahap awal hanya mengekstrak teks. Angka belum otomatis dimasukkan ke perhitungan karena format tampilan Stockbit perlu dicocokkan dengan screenshot asli agar tidak salah membaca bid, offer, atau arah transaksi.</div>
+          <div id="ocrTickerCheck" class="ocr-ok-box hidden"></div>
+          <div id="ocrBarHint" class="ocr-warn-box hidden"></div>
+          <div style="font-size:12px;font-weight:800;color:var(--emerald-deep);margin:8px 0 6px;">Hasil Bacaan Otomatis (silakan koreksi jika ada angka kurang pas)</div>
+          <div class="row">
+            <div>
+              <label for="ocrLivePrice">Harga Live <span id="tagLive" class="ocr-badge-miss">Cek</span></label>
+              <input id="ocrLivePrice" type="number" inputmode="decimal" placeholder="contoh: 171" />
+            </div>
+            <div>
+              <label for="ocrBroker">Broker / Asing</label>
+              <select id="ocrBroker">
+                <option value="neutral">Netral / Tidak ada</option>
+                <option value="acc">Net Buy / Akum</option>
+                <option value="dist">Net Sell / Dist</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="ocrBid">Total Bid (Lot) <span id="tagBid" class="ocr-badge-miss">Cek</span></label>
+              <input id="ocrBid" type="number" inputmode="decimal" placeholder="contoh: 63690" />
+            </div>
+            <div>
+              <label for="ocrOffer">Total Offer (Lot) <span id="tagOffer" class="ocr-badge-miss">Cek</span></label>
+              <input id="ocrOffer" type="number" inputmode="decimal" placeholder="contoh: 511207" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="ocrHaka">Vol. Buy / HAKA (Lot) <span id="tagHaka" class="ocr-badge-miss">Cek</span></label>
+              <input id="ocrHaka" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
+            </div>
+            <div>
+              <label for="ocrHaki">Vol. Sell / HAKI (Lot) <span id="tagHaki" class="ocr-badge-miss">Cek</span></label>
+              <input id="ocrHaki" type="number" inputmode="decimal" placeholder="isi manual jika kosong" />
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:4px;" onclick="applyOcrAndConclude()">Gabungkan ke Analisis &amp; Lihat Kesimpulan</button>
+
+          <div id="ocrCombinedResult" class="ocr-combined hidden">
+            <div id="ocrVerdictBox" class="verdict-box">
+              <div id="ocrVerdictMode" style="font-size:11px;color:var(--muted);">-</div>
+              <div id="ocrVerdictTitle" class="verdict-title">-</div>
+              <div class="score-row">
+                <span id="ocrVerdictScore" class="score-pill">-</span>
+                <span id="ocrVerdictFlow" class="score-pill hidden">-</span>
+              </div>
+              <div id="ocrVerdictSub" style="font-size:12px;color:#1d3b30;margin-top:8px;">-</div>
+            </div>
+            <div id="ocrPlanGrid" class="result-grid hidden">
+              <div class="stat"><div class="k">Area Entry Ideal</div><div class="v gold" id="ocrPlanEntry">-</div></div>
+              <div class="stat"><div class="k">Stop Loss (SL)</div><div class="v red" id="ocrPlanSL">-</div></div>
+              <div class="stat"><div class="k">Target Profit 1</div><div class="v green" id="ocrPlanTP1">-</div></div>
+              <div class="stat"><div class="k">Target Profit 2</div><div class="v green" id="ocrPlanTP2">-</div></div>
+            </div>
+            <div id="ocrCombinedNotes" class="note"></div>
+            <div class="row" style="margin-top:9px;">
+              <button type="button" class="btn-secondary" style="margin-top:0;" onclick="switchTab('analisis')">Detail di Tab Analisis</button>
+              <button type="button" class="btn-secondary" style="margin-top:0;" onclick="switchTab('kalkulator')">Buka Kalkulator</button>
+            </div>
+          </div>
+
+          <details class="ocr-raw-toggle">
+            <summary>Lihat teks mentah OCR</summary>
+            <textarea id="ocrTextResult" class="ocr-result" readonly></textarea>
+          </details>
         </div>
       </div>
       <details style="margin:8px 0 12px;">
@@ -1286,7 +1356,7 @@
     }
 
     function evaluateFlow(flow) {
-      if (!flow) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+      if (!flow) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-pill-mid" };
 
       const { bid, offer, haka, haki, broker } = flow;
       let hasAny = false;
@@ -1347,11 +1417,11 @@
         reasons.push("Broker/Asing: Indikasi awal Net Sell / distribusi.");
       }
 
-      if (!hasAny) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-neu" };
+      if (!hasAny) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-pill-mid" };
 
       adj = Math.max(-20, Math.min(20, adj));
       const sign = adj > 0 ? "+" : "";
-      const badgeCls = adj >= 5 ? "flow-pos" : adj <= -5 ? "flow-neg" : "flow-neu";
+      const badgeCls = adj >= 5 ? "flow-pill-pos" : adj <= -5 ? "flow-pill-neg" : "flow-pill-mid";
       const badgeText = `Flow: ${sign}${adj}`;
       return { active: true, adj, boRatio, hakaPct, hakiPct, reasons, badgeText, badgeCls };
     }
@@ -1435,6 +1505,181 @@
       document.getElementById("ocrStatus").textContent = "Screenshot siap. Pastikan kedua gambar berasal dari emiten yang sama.";
     }
 
+    // Preprocess dark-mode Stockbit screenshots for much cleaner Tesseract OCR
+    function preprocessForOCR(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxW = 1400;
+          const scale = img.width > maxW ? maxW / img.width : (img.width < 900 ? 1.5 : 1);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // Sample brightness to detect dark mode
+          let sum = 0, cnt = 0;
+          for (let i = 0; i < d.length; i += 40) {
+            sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            cnt++;
+          }
+          const isDark = cnt > 0 && (sum / cnt) < 120;
+
+          for (let i = 0; i < d.length; i += 4) {
+            let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (isDark) g = 255 - g;
+            // Mild contrast boost
+            g = (g - 128) * 1.45 + 128;
+            g = g < 0 ? 0 : g > 255 ? 255 : g;
+            d[i] = d[i + 1] = d[i + 2] = g;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    // Visual-only estimate of green vs red horizontal bar area in Trade Flow screenshot
+    function estimateTradeFlowBars(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxW = 480;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const yStart = Math.floor(h * 0.18);
+          const yEnd = Math.floor(h * 0.88);
+          const d = ctx.getImageData(0, yStart, w, Math.max(1, yEnd - yStart)).data;
+          let greenPx = 0, redPx = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (g > 110 && g > r * 1.35 && g > b * 1.2) greenPx++;
+            else if (r > 120 && r > g * 1.4 && r > b * 1.3) redPx++;
+          }
+          const total = greenPx + redPx;
+          if (total < 150) { resolve(null); return; }
+          const greenPct = (greenPx / total) * 100;
+          resolve({ greenPct, redPct: 100 - greenPct, greenPx, redPx });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    function parseCompactNum(raw) {
+      if (!raw) return null;
+      let s = String(raw).trim().toUpperCase().replace(/\s+/g, "");
+      let mult = 1;
+      if (s.endsWith("B")) { mult = 1e9; s = s.slice(0, -1); }
+      else if (s.endsWith("M")) { mult = 1e6; s = s.slice(0, -1); }
+      else if (s.endsWith("K")) { mult = 1e3; s = s.slice(0, -1); }
+
+      // Distinguish decimal vs thousand separator
+      if (mult > 1) {
+        s = s.replace(",", ".");
+        const n = Number(s);
+        return Number.isFinite(n) && n > 0 ? Math.round(n * mult) : null;
+      }
+      // Integer lot style: 63,690 or 511.207
+      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+        const n = Number(s.replace(/[.,]/g, ""));
+        return Number.isFinite(n) && n > 0 ? n : null;
+      }
+      const n = Number(s.replace(/[^0-9]/g, ""));
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
+    function parseStockbitOrderbook(text, expectedTicker) {
+      const out = { detectedTicker: null, livePrice: null, totalBid: null, totalOffer: null };
+      const t = String(text || "");
+      const lines = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      // 1. Ticker & Live Price: e.g. "DOID 171-10(-5.52%)" or "DOID 171 +5 (+3.01%)"
+      const headerRe = /\b([A-Z]{4})\b\s+([\d.,]+)\s*[+-−]\s*[\d.,]+\s*\(/;
+      const hm = t.match(headerRe);
+      if (hm) {
+        out.detectedTicker = hm[1];
+        const p = parseCompactNum(hm[2]);
+        if (p && p >= 1 && p <= 200000) out.livePrice = p;
+      } else if (expectedTicker) {
+        const tkRe = new RegExp("\\b" + expectedTicker + "\\b\\s+([\\d.,]{2,7})");
+        const tm = t.match(tkRe);
+        if (tm) {
+          out.detectedTicker = expectedTicker;
+          const p = parseCompactNum(tm[1]);
+          if (p && p >= 1 && p <= 200000) out.livePrice = p;
+        }
+      }
+      if (!out.detectedTicker) {
+        const anyTk = lines.slice(0, 8).join(" ").match(/\b(?!KEY|VAL|LOT|BID|ASK|AVG|LOW|OPEN|HIGH|WIB|TIME)[A-Z]{4}\b/);
+        if (anyTk && db && db.stocks && db.stocks[anyTk[0]]) out.detectedTicker = anyTk[0];
+      }
+
+      // 2. Total Bid & Offer from bottom summary row (typically 2 large comma/dot numbers like 63,690  511,207)
+      const tailLines = lines.slice(-6).reverse();
+      for (const ln of tailLines) {
+        const tokens = ln.match(/\d{1,3}(?:[.,]\d{3})+(?:\.\d+)?|\d{4,}/g);
+        if (tokens && tokens.length >= 2) {
+          const vals = tokens.map((tok) => ({ tok, n: parseCompactNum(tok) })).filter((x) => x.n && x.n >= 100);
+          if (vals.length >= 2) {
+            // If 3-4 numbers (e.g. freq_bid, tot_bid, tot_offer, freq_offer), take the middle/two largest while preserving left-to-right order
+            if (vals.length >= 4) {
+              const sortedByVal = [...vals].sort((a, b) => b.n - a.n).slice(0, 2);
+              const keepSet = new Set(sortedByVal.map((x) => x.tok));
+              const ordered = vals.filter((x) => keepSet.has(x.tok));
+              if (ordered.length >= 2) {
+                out.totalBid = ordered[0].n;
+                out.totalOffer = ordered[1].n;
+                break;
+              }
+            } else {
+              out.totalBid = vals[0].n;
+              out.totalOffer = vals[vals.length - 1].n;
+              break;
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    function parseStockbitTradeFlow(text) {
+      const out = { haka: null, haki: null };
+      const t = String(text || "");
+      const buyM = t.match(/(?:BUY|HAKA|B\.\s*VOL)[^\d]{0,10}([\d.,]+\s*[KMB]?)/i);
+      const sellM = t.match(/(?:SELL|HAKI|S\.\s*VOL)[^\d]{0,10}([\d.,]+\s*[KMB]?)/i);
+      if (buyM) out.haka = parseCompactNum(buyM[1]);
+      if (sellM) out.haki = parseCompactNum(sellM[1]);
+      return out;
+    }
+
+    function setOcrTag(id, ok) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = ok ? "Terbaca" : "Cek manual";
+      el.className = ok ? "ocr-badge-ok" : "ocr-badge-miss";
+    }
+
     async function processStockbitOCR() {
       const obFile = document.getElementById("orderbookShot").files[0];
       const tfFile = document.getElementById("tradeflowShot").files[0];
@@ -1443,30 +1688,88 @@
       if (!currentTicker) { alert("Pilih emiten dari Screener atau Analisis terlebih dahulu."); return; }
       if (!obFile || !tfFile) { alert("Upload kedua screenshot: Orderbook dan Trade Flow TIME → ALL TRADER → VOLUME."); return; }
       if (!window.Tesseract) { status.textContent = "Library OCR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman."; return; }
+
       button.disabled = true;
       button.textContent = "Sedang membaca...";
       document.getElementById("ocrReview").classList.add("hidden");
+      document.getElementById("ocrCombinedResult").classList.add("hidden");
+
       try {
+        status.textContent = "Merapikan kontras gambar dark mode...";
+        const [obCanvas, tfCanvas, barEst] = await Promise.all([
+          preprocessForOCR(obFile),
+          preprocessForOCR(tfFile),
+          estimateTradeFlowBars(tfFile)
+        ]);
+
         const worker = await Tesseract.createWorker("eng", 1, {
           logger: m => {
-            if (m.status === "recognizing text") status.textContent = `OCR ${m.progressType || ""}: ${Math.round((m.progress || 0) * 100)}%`;
+            if (m.status === "recognizing text") status.textContent = `Membaca teks: ${Math.round((m.progress || 0) * 100)}%`;
             else status.textContent = `Menyiapkan OCR: ${m.status || "memproses"}...`;
           }
         });
-        const ob = await worker.recognize(obFile);
-        status.textContent = "Orderbook terbaca. Melanjutkan Trade Flow...";
-        const tf = await worker.recognize(tfFile);
+        const ob = await worker.recognize(obCanvas);
+        status.textContent = "Orderbook terbaca. Membaca Trade Flow...";
+        const tf = await worker.recognize(tfCanvas);
         await worker.terminate();
-        const combined = `EMITEN AKTIF: ${currentTicker}
 
-=== ORDERBOOK ===
-${ob.data.text || "(Tidak ada teks terbaca)"}
+        const obText = ob.data.text || "";
+        const tfText = tf.data.text || "";
 
-=== TRADE FLOW (TIME / ALL TRADER / VOLUME) ===
-${tf.data.text || "(Tidak ada teks terbaca)"}`;
+        const obParsed = parseStockbitOrderbook(obText, currentTicker);
+        const tfParsed = parseStockbitTradeFlow(tfText);
+
+        // Fill editable confirmation inputs
+        document.getElementById("ocrLivePrice").value = obParsed.livePrice ?? "";
+        document.getElementById("ocrBid").value = obParsed.totalBid ?? "";
+        document.getElementById("ocrOffer").value = obParsed.totalOffer ?? "";
+        document.getElementById("ocrHaka").value = tfParsed.haka ?? "";
+        document.getElementById("ocrHaki").value = tfParsed.haki ?? "";
+        document.getElementById("ocrBroker").value = "neutral";
+
+        setOcrTag("tagLive", obParsed.livePrice !== null);
+        setOcrTag("tagBid", obParsed.totalBid !== null);
+        setOcrTag("tagOffer", obParsed.totalOffer !== null);
+        setOcrTag("tagHaka", tfParsed.haka !== null);
+        setOcrTag("tagHaki", tfParsed.haki !== null);
+
+        // Ticker check banner
+        const checkEl = document.getElementById("ocrTickerCheck");
+        if (obParsed.detectedTicker && obParsed.detectedTicker !== currentTicker) {
+          checkEl.className = "ocr-warn-box";
+          checkEl.innerHTML = `<strong>Perhatian:</strong> Di screenshot terbaca kode <strong>${obParsed.detectedTicker}</strong>, sedangkan emiten aktif <strong>${currentTicker}</strong>. Pastikan kedua screenshot dari emiten yang sama.`;
+          checkEl.classList.remove("hidden");
+        } else if (obParsed.detectedTicker === currentTicker) {
+          checkEl.className = "ocr-ok-box";
+          checkEl.innerHTML = `Kode emiten cocok: <strong>${currentTicker}</strong>. Periksa angka di bawah lalu ketuk <strong>Gabungkan ke Analisis &amp; Lihat Kesimpulan</strong>.`;
+          checkEl.classList.remove("hidden");
+        } else {
+          checkEl.className = "ocr-warn-box";
+          checkEl.innerHTML = `Kode emiten tidak terbaca jelas di header screenshot. Pastikan screenshot ini milik <strong>${currentTicker}</strong>.`;
+          checkEl.classList.remove("hidden");
+        }
+
+        // Trade flow visual bar estimate banner (transparent, NOT auto-filled as HAKA/HAKI lots)
+        const barEl = document.getElementById("ocrBarHint");
+        if (barEst) {
+          barEl.className = "ocr-warn-box";
+          barEl.innerHTML = `<strong>Estimasi warna bar Trade Flow:</strong> Hijau ~<strong>${barEst.greenPct.toFixed(0)}%</strong> vs Merah ~<strong>${barEst.redPct.toFixed(0)}%</strong> (hanya indikasi visual dari piksel gambar, bukan bukti HAKA/HAKI resmi). Jika angka lot Buy/Sell tidak terisi otomatis, kamu boleh ketik manual di kolom di bawah.`;
+          barEl.classList.remove("hidden");
+        } else {
+          barEl.classList.add("hidden");
+        }
+
+        const combined = `EMITEN AKTIF: ${currentTicker}\n\n=== ORDERBOOK ===\n${obText || "(Tidak ada teks terbaca)"}\n\n=== TRADE FLOW (TIME / ALL TRADER / VOLUME) ===\n${tfText || "(Tidak ada teks terbaca)"}`;
         document.getElementById("ocrTextResult").value = combined;
         document.getElementById("ocrReview").classList.remove("hidden");
-        status.textContent = "OCR selesai. Periksa hasil teks. Belum ada angka yang otomatis diterapkan ke sinyal.";
+
+        // Automatically compute combined conclusion right away if we parsed at least one key Orderbook number!
+        if (obParsed.livePrice || (obParsed.totalBid && obParsed.totalOffer) || (tfParsed.haka && tfParsed.haki)) {
+          applyOcrAndConclude();
+          status.textContent = "Selesai! Angka sudah dibaca & digabungkan dengan data teknikal. Cek/koreksi jika ada angka yang kurang pas.";
+        } else {
+          status.textContent = "OCR selesai, tapi angka lot utama belum terbaca otomatis. Silakan isi angka dari screenshot di kolom di bawah lalu ketuk Gabungkan.";
+        }
       } catch (err) {
         console.error(err);
         status.textContent = "OCR gagal memproses gambar. Coba screenshot yang lebih jelas, tidak terpotong, dan tidak terlalu kecil.";
@@ -1474,6 +1777,76 @@ ${tf.data.text || "(Tidak ada teks terbaca)"}`;
         button.disabled = false;
         button.textContent = "Baca Kedua Screenshot";
       }
+    }
+
+    function applyOcrAndConclude() {
+      if (!currentTicker || !db || !db.stocks || !db.stocks[currentTicker]) {
+        alert("Pilih emiten dari Screener atau Analisis terlebih dahulu.");
+        return;
+      }
+      const getVal = (id) => {
+        const raw = document.getElementById(id).value.trim();
+        if (!raw) return null;
+        const n = Number(raw);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      };
+
+      const flowObj = {
+        bid: getVal("ocrBid"),
+        offer: getVal("ocrOffer"),
+        haka: getVal("ocrHaka"),
+        haki: getVal("ocrHaki"),
+        livePrice: getVal("ocrLivePrice"),
+        broker: document.getElementById("ocrBroker").value || "neutral"
+      };
+      flowByTicker[currentTicker] = flowObj;
+
+      // Sync to manual fallback inputs & update Analisis + Kalkulator tabs
+      syncFlowInputs(currentTicker);
+      analisaSaham(false);
+
+      // Render Combined Verdict Card directly inside Orderbook tab
+      const s = db.stocks[currentTicker];
+      const ev = evaluateByMode(s, selectedMode, flowObj);
+      const box = document.getElementById("ocrVerdictBox");
+      box.className = "verdict-box " + ev.cls;
+      document.getElementById("ocrVerdictMode").textContent = ev.fe.active
+        ? `Kesimpulan Gabungan (Teknikal + Screenshot) • ${currentTicker} • ${selectedMode}`
+        : `Kesimpulan Teknikal • ${currentTicker} • ${selectedMode}`;
+      const vt = document.getElementById("ocrVerdictTitle");
+      vt.textContent = ev.label;
+      vt.className = "verdict-title " + (ev.cls === "go" ? "green" : ev.cls === "wait" ? "yellow" : "red");
+      document.getElementById("ocrVerdictScore").textContent = ev.fe.active
+        ? `Skor Gabungan: ${ev.score}/100 (Tek ${ev.techScore})`
+        : `Skor ${selectedMode}: ${ev.score}/100`;
+
+      const fPill = document.getElementById("ocrVerdictFlow");
+      if (ev.fe.active) {
+        fPill.textContent = ev.fe.badgeText;
+        fPill.className = "score-pill " + ev.fe.badgeCls;
+      } else {
+        fPill.classList.add("hidden");
+      }
+      document.getElementById("ocrVerdictSub").textContent = ev.summary;
+
+      const pg = document.getElementById("ocrPlanGrid");
+      if (ev.showPlan) {
+        const entryLow = Math.max(1, Math.round(ev.entry * 0.99));
+        document.getElementById("ocrPlanEntry").textContent = `${fmtInt(entryLow)} – ${fmtInt(ev.entry)}`;
+        document.getElementById("ocrPlanSL").textContent = fmtInt(ev.sl);
+        document.getElementById("ocrPlanTP1").textContent = fmtInt(ev.tp1);
+        document.getElementById("ocrPlanTP2").textContent = fmtInt(ev.tp2);
+        pg.classList.remove("hidden");
+      } else {
+        pg.classList.add("hidden");
+      }
+
+      const reasonsHtml = ev.reasons.map((r) => `<li>${r}</li>`).join("");
+      document.getElementById("ocrCombinedNotes").innerHTML = `<strong>Alasan Perpaduan Data (${selectedMode}):</strong><ul>${reasonsHtml}</ul>`;
+
+      const outWrap = document.getElementById("ocrCombinedResult");
+      outWrap.classList.remove("hidden");
+      outWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     // --- Fraksi Harga Resmi BEI (Peraturan II-A) ---
