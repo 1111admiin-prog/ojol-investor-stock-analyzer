@@ -150,15 +150,15 @@
     .btn-tick:active { background: #e7f6ee; }
 
     header {
-      padding: 8px 4px 10px;
-      margin-bottom: 8px;
+      padding: 4px 4px 7px;
+      margin-bottom: 6px;
     }
     .bismillah {
       text-align: center;
-      font-size: 16.5px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--emerald-deep);
-      margin-bottom: 6px;
+      margin-bottom: 3px;
       letter-spacing: 0.4px;
     }
     .brand-row {
@@ -171,7 +171,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 21px;
+      font-size: 19.5px;
       font-weight: 800;
       color: var(--emerald-deep);
       letter-spacing: 0.4px;
@@ -180,8 +180,8 @@
     .subtitle { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
     .badge {
       display: inline-block;
-      margin-top: 7px;
-      padding: 3px 10px;
+      margin-top: 5px;
+      padding: 2px 9px;
       font-size: 10.5px;
       font-weight: 700;
       border-radius: 999px;
@@ -230,9 +230,9 @@
     }
     .reminder-btn:active { background: #e8f6ee; }
 
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 11px; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .mode-btn {
-      padding: 9px 6px;
+      padding: 7px 6px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: #ffffff;
@@ -288,16 +288,16 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .screener-list { display: flex; flex-direction: column; gap: 7px; }
+    .screener-list { display: flex; flex-direction: column; gap: 5px; }
     .scr-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       background: var(--row);
       border: 1px solid #d5e9de;
-      border-radius: 12px;
-      padding: 10px 10px;
+      border-radius: 11px;
+      padding: 7px 9px;
       cursor: pointer;
       transition: 0.14s ease;
     }
@@ -835,7 +835,7 @@
             <h2>Top 10 Screener Harian</h2>
             <button type="button" class="help-btn" onclick="openKamus()" title="Lihat Kamus Istilah">?</button>
           </div>
-          <div id="screenerSub" class="card-sub">Berubah otomatis tiap 17.00 WIB • Mode: Swing</div>
+          <div id="screenerSub" class="card-sub">Update sore ~18.15 WIB • Mode: Swing</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;">
           <button type="button" id="liqBtn" class="pill-gold" onclick="cycleLiquidity()" style="cursor:pointer;">Min. Rp 5M/hr</button>
@@ -845,8 +845,8 @@
       <div id="screenerList" class="screener-list">
         <div class="scr-empty">Memindai seluruh emiten BEI...</div>
       </div>
-      <div class="note">
-        <strong>Catatan:</strong> Default filter <strong>Min. Rp 5M/hr</strong> &amp; harga <strong>Rp 60 – 1.000</strong>. Ketuk tombol kanan atas untuk ubah likuiditas (Rp 1M / 5M / 20M / Semua) atau rentang harga (60–1.000 / 60–600 / Semua).
+      <div class="note" style="padding:7px 10px; font-size:11.5px;">
+        Ketuk tombol kanan atas untuk ubah filter likuiditas atau rentang harga.
       </div>
     </div>
 
@@ -972,12 +972,19 @@
               <input id="tradeflowShot" type="file" accept="image/*" onchange="previewStockbitImage('tradeflowShot','tradeflowPreview')" />
               <img id="tradeflowPreview" class="upload-preview" alt="Preview screenshot Trade Flow" />
             </div>
+            <div class="upload-slot">
+              <label for="broksumShot">3. Screenshot Broker Summary <span style="font-weight:600;color:var(--muted);">(opsional)</span></label>
+              <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">Cukup 1 layar kiri (<code>All Investor</code> • <code>Regular</code> • <code>Net ON</code> • Light Mode).</div>
+              <input id="broksumShot" type="file" accept="image/*" onchange="previewStockbitImage('broksumShot','broksumPreview')" />
+              <img id="broksumPreview" class="upload-preview" alt="Preview screenshot Broker Summary" />
+            </div>
             <button type="button" class="btn-primary" id="runOcrBtn" onclick="processStockbitOCR()">Baca &amp; Gabungkan ke Kesimpulan</button>
             <div id="ocrStatus" class="ocr-status" aria-live="polite">Belum ada screenshot yang diproses.</div>
 
             <div id="ocrReview" class="hidden">
               <div id="ocrTickerCheck" class="ocr-ok-box hidden"></div>
               <div id="ocrBarHint" class="ocr-warn-box hidden"></div>
+              <div id="ocrBroksumHint" class="ocr-ok-box hidden"></div>
               <div style="font-size:12px;font-weight:800;color:var(--emerald-deep);margin:8px 0 6px;">Koreksi Angka (bila ada yang kurang pas)</div>
               <div class="row">
                 <div>
@@ -985,13 +992,17 @@
                   <input id="ocrLivePrice" type="number" inputmode="decimal" placeholder="contoh: 171" />
                 </div>
                 <div>
-                  <label for="ocrBroker">Broker / Asing</label>
-                  <select id="ocrBroker">
-                    <option value="neutral">Netral / Tidak ada</option>
-                    <option value="acc">Net Buy / Akum</option>
-                    <option value="dist">Net Sell / Dist</option>
-                  </select>
+                  <label for="ocrAvg">Avg / VWAP <span id="tagAvg" class="ocr-badge-miss">Cek</span></label>
+                  <input id="ocrAvg" type="number" inputmode="decimal" placeholder="contoh: 170" />
                 </div>
+              </div>
+              <div style="margin-bottom:9px;">
+                <label for="ocrBroker">Broker / Asing <span id="tagBroker" class="ocr-badge-miss">Opsional</span></label>
+                <select id="ocrBroker">
+                  <option value="neutral">Netral / Tidak ada</option>
+                  <option value="acc">Net Buy / Akum</option>
+                  <option value="dist">Net Sell / Dist</option>
+                </select>
               </div>
               <div class="row">
                 <div>
@@ -1049,13 +1060,17 @@
                 <input id="flowLivePrice" type="number" inputmode="decimal" placeholder="ganti close harian" />
               </div>
               <div>
-                <label for="flowBroker">Broker / Asing</label>
-                <select id="flowBroker">
-                  <option value="neutral">Netral</option>
-                  <option value="acc">Net Buy / Akum</option>
-                  <option value="dist">Net Sell / Dist</option>
-                </select>
+                <label for="flowAvg">Avg / VWAP (opsional)</label>
+                <input id="flowAvg" type="number" inputmode="decimal" placeholder="dari Stockbit" />
               </div>
+            </div>
+            <div style="margin-bottom:9px;">
+              <label for="flowBroker">Broker / Asing</label>
+              <select id="flowBroker">
+                <option value="neutral">Netral</option>
+                <option value="acc">Net Buy / Akum</option>
+                <option value="dist">Net Sell / Dist</option>
+              </select>
             </div>
             <button type="button" class="btn-primary" onclick="terapkanFlow()">Gabungkan ke Kesimpulan</button>
             <button type="button" class="btn-secondary" onclick="resetFlow()">Reset Data Live</button>
@@ -1396,6 +1411,7 @@
       document.getElementById("flowHaka").value = saved.haka ?? "";
       document.getElementById("flowHaki").value = saved.haki ?? "";
       document.getElementById("flowLivePrice").value = saved.livePrice ?? "";
+      const favgEl = document.getElementById("flowAvg"); if (favgEl) favgEl.value = saved.avg ?? "";
       document.getElementById("flowBroker").value = saved.broker || "neutral";
       const info = document.getElementById("flowTickerInfo");
       if (ticker) {
@@ -1414,10 +1430,10 @@
       }
     }
 
-    function evaluateFlow(flow) {
+    function evaluateFlow(flow, refPrice) {
       if (!flow) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-pill-mid" };
 
-      const { bid, offer, haka, haki, broker } = flow;
+      const { bid, offer, haka, haki, broker, avg, livePrice } = flow;
       let hasAny = false;
       let adj = 0;
       const reasons = [];
@@ -1478,6 +1494,20 @@
         hasAny = true;
         adj -= 4;
         reasons.push("Broker/Asing: Indikasi awal Net Sell / distribusi.");
+      }
+
+      const cmpPrice = (livePrice && livePrice > 0) ? livePrice : (refPrice && refPrice > 0 ? refPrice : null);
+      if (avg !== null && avg > 0 && cmpPrice !== null) {
+        hasAny = true;
+        if (cmpPrice > avg) {
+          adj += 4;
+          reasons.push(`Avg/VWAP: Harga ${fmtInt(cmpPrice)} di atas Avg ${fmtInt(avg)} — pembeli hari ini rata-rata untung.`);
+        } else if (cmpPrice < avg) {
+          adj -= 4;
+          reasons.push(`Avg/VWAP: Harga ${fmtInt(cmpPrice)} di bawah Avg ${fmtInt(avg)} — pembeli hari ini rata-rata nyangkut.`);
+        } else {
+          reasons.push(`Avg/VWAP: Harga tepat di Avg ${fmtInt(avg)} (netral).`);
+        }
       }
 
       if (!hasAny) return { active: false, adj: 0, boRatio: null, hakaPct: null, hakiPct: null, reasons: [], badgeText: "", badgeCls: "flow-pill-mid" };
@@ -1548,6 +1578,7 @@
         haka: parseOptNum("flowHaka"),
         haki: parseOptNum("flowHaki"),
         livePrice: parseOptNum("flowLivePrice"),
+        avg: parseOptNum("flowAvg"),
         broker: document.getElementById("flowBroker").value
       };
       saveFlowStorage();
@@ -1736,6 +1767,97 @@
         out.totalBid = bidVal;
         out.totalOffer = offerVal;
       }
+      // Read Avg / VWAP from upper right of Stockbit Orderbook (e.g. "Avg  46" or "Avg  313")
+      const avgM = t.match(/\bAvg\b[^\d]{0,12}([\d.,]+)/i);
+      if (avgM) {
+        const av = parseCompactNum(avgM[1]);
+        if (av && av >= 1 && av <= 200000) out.avg = av;
+      } else {
+        out.avg = null;
+      }
+      return out;
+    }
+
+    // Detect purple marker position on Stockbit Light Mode "Broker Action" bar (Big Dist -> Neutral -> Big Acc)
+    function detectBrokerActionBar(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const w = Math.min(600, img.width);
+          const scale = w / Math.max(1, img.width);
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // Scan middle-upper region where the horizontal Broker Action bar resides (y: 28%..42%)
+          const y0 = Math.floor(h * 0.28);
+          const y1 = Math.floor(h * 0.42);
+          const imgData = ctx.getImageData(0, y0, w, Math.max(1, y1 - y0)).data;
+          const rw = w;
+          const rh = Math.max(1, y1 - y0);
+
+          // Find horizontal bar bounds (saturated red or green pixels) and vertical purple marker column
+          let barMinX = rw, barMaxX = 0;
+          const purpleColCounts = new Array(rw).fill(0);
+
+          for (let y = 0; y < rh; y++) {
+            for (let x = 0; x < rw; x++) {
+              const i = (y * rw + x) * 4;
+              const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+              // Horizontal red/green bar detection
+              if ((r > 180 && g < 130 && b < 130) || (g > 140 && r < 100 && b < 140)) {
+                if (x < barMinX) barMinX = x;
+                if (x > barMaxX) barMaxX = x;
+              }
+              // Vertical purple marker detection (e.g. Stockbit #7c3aed / indigo-purple pin)
+              if (b > 110 && r > 80 && g < 110 && (b - g) > 35) {
+                purpleColCounts[x]++;
+              }
+            }
+          }
+
+          if (barMaxX - barMinX < rw * 0.4) { resolve(null); return; }
+          let bestX = -1, bestCount = 0;
+          for (let x = barMinX - 8; x <= barMaxX + 8; x++) {
+            if (x < 0 || x >= rw) continue;
+            if (purpleColCounts[x] > bestCount) { bestCount = purpleColCounts[x]; bestX = x; }
+          }
+          if (bestX < 0 || bestCount < 4) { resolve(null); return; }
+
+          const pos = Math.max(0, Math.min(1, (bestX - barMinX) / (barMaxX - barMinX)));
+          let status = "neutral", label = "Neutral";
+          if (pos >= 0.62) { status = "acc"; label = pos >= 0.80 ? "Big Acc" : "Acc"; }
+          else if (pos <= 0.38) { status = "dist"; label = pos <= 0.20 ? "Big Dist" : "Dist"; }
+          resolve({ status, label, posPct: Math.round(pos * 100) });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    function parseStockbitBroksum(text) {
+      const out = { topBuyer: null, topBval: null, topBavg: null };
+      const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      // Look for first row after header containing a 2-letter broker code followed by value (K/M/B)
+      let startIdx = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (/\bB\.?val\b|\bB\.?avg\b/i.test(lines[i])) { startIdx = i + 1; break; }
+      }
+      for (let i = startIdx; i < Math.min(lines.length, startIdx + 6); i++) {
+        const ln = lines[i];
+        const m = ln.match(/^([A-Z]{2})\s+([\d.,]+\s*[KMB])\s+[\d.,]+\s*[KMB]?\s+[\d.,]+\s*[KMB]?\s+([\d.,]+)/i);
+        if (m) {
+          out.topBuyer = m[1].toUpperCase();
+          out.topBval = m[2].replace(/\s+/g, "").toUpperCase();
+          out.topBavg = parseCompactNum(m[3]);
+          break;
+        }
+      }
       return out;
     }
 
@@ -1806,10 +1928,11 @@
     async function processStockbitOCR() {
       const obFile = document.getElementById("orderbookShot").files[0];
       const tfFile = document.getElementById("tradeflowShot").files[0];
+      const bsFile = document.getElementById("broksumShot") ? document.getElementById("broksumShot").files[0] : null;
       const status = document.getElementById("ocrStatus");
       const button = document.getElementById("runOcrBtn");
       if (!currentTicker) { alert("Pilih emiten dari Screener atau Analisis terlebih dahulu."); return; }
-      if (!obFile || !tfFile) { alert("Upload kedua screenshot: Orderbook dan Trade Flow TIME → ALL TRADES → VOLUME."); return; }
+      if (!obFile || !tfFile) { alert("Upload minimal 2 screenshot: Orderbook dan Trade Flow TIME → ALL TRADES → VOLUME. Broker Summary opsional."); return; }
       if (!window.Tesseract) { status.textContent = "Library OCR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman."; return; }
 
       button.disabled = true;
@@ -1866,18 +1989,54 @@
         const obBotText = `[KIRI/BID] ${obLeftText}\n[KANAN/OFFER] ${obRightText}`;
         if (tfFullText) tfBotText += `\n[FULL]\n${tfFullText}`;
 
+        let bsAction = null;
+        let bsParsed = { topBuyer: null, topBval: null, topBavg: null };
+        let bsText = "";
+        if (bsFile) {
+          status.textContent = "Membaca meteran Broker Action & Top Buyer...";
+          const [bsActRes, bsCanvas] = await Promise.all([
+            detectBrokerActionBar(bsFile),
+            preprocessForOCR(bsFile, { yStartFrac: 0.35, yEndFrac: 0.60, maxW: 1200 })
+          ]);
+          bsAction = bsActRes;
+          try {
+            const bw = await Tesseract.createWorker("eng");
+            const br = await bw.recognize(bsCanvas);
+            await bw.terminate();
+            bsText = br.data.text || "";
+            bsParsed = parseStockbitBroksum(bsText);
+          } catch (e) {}
+        }
+
         document.getElementById("ocrLivePrice").value = obParsed.livePrice ?? "";
+        document.getElementById("ocrAvg").value = obParsed.avg ?? "";
         document.getElementById("ocrBid").value = obParsed.totalBid ?? "";
         document.getElementById("ocrOffer").value = obParsed.totalOffer ?? "";
         document.getElementById("ocrHaka").value = tfParsed.haka ?? "";
         document.getElementById("ocrHaki").value = tfParsed.haki ?? "";
-        document.getElementById("ocrBroker").value = "neutral";
+        document.getElementById("ocrBroker").value = bsAction ? bsAction.status : "neutral";
 
         setOcrTag("tagLive", obParsed.livePrice !== null);
+        setOcrTag("tagAvg", obParsed.avg !== null);
         setOcrTag("tagBid", obParsed.totalBid !== null);
         setOcrTag("tagOffer", obParsed.totalOffer !== null);
         setOcrTag("tagHaka", tfParsed.haka !== null);
         setOcrTag("tagHaki", tfParsed.haki !== null);
+        setOcrTag("tagBroker", bsAction !== null);
+
+        const bsHint = document.getElementById("ocrBroksumHint");
+        if (bsHint) {
+          if (bsAction || bsParsed.topBuyer) {
+            const parts = [];
+            if (bsAction) parts.push(`<strong>Broker Action: ${bsAction.label}</strong> (${bsAction.posPct}%)`);
+            if (bsParsed.topBuyer) parts.push(`Top Buyer: <strong>${bsParsed.topBuyer}</strong>${bsParsed.topBval ? ` (${bsParsed.topBval})` : ""}${bsParsed.topBavg ? ` • B.avg <strong>${fmtInt(bsParsed.topBavg)}</strong>` : ""}`);
+            bsHint.className = bsAction && bsAction.status === "dist" ? "ocr-warn-box" : "ocr-ok-box";
+            bsHint.innerHTML = parts.join(" &nbsp;•&nbsp; ") + " <span style='color:var(--muted);'>(cek sekilas bila perlu)</span>";
+            bsHint.classList.remove("hidden");
+          } else {
+            bsHint.classList.add("hidden");
+          }
+        }
 
         const checkEl = document.getElementById("ocrTickerCheck");
         if (obParsed.detectedTicker && obParsed.detectedTicker !== currentTicker) {
@@ -1905,11 +2064,11 @@
           barEl.classList.remove("hidden");
         }
 
-        const combined = `EMITEN AKTIF: ${currentTicker}\n\n=== ORDERBOOK ===\n${obText || "(Kosong)"}\n\n=== ORDERBOOK TOTAL (BAWAH KIRI/KANAN) ===\n${obBotText || "(Kosong)"}\n\n=== TRADE FLOW TOTAL (BAWAH) ===\n${tfBotText || "(Kosong)"}`;
+        const combined = `EMITEN AKTIF: ${currentTicker}\n\n=== ORDERBOOK ===\n${obText || "(Kosong)"}\n\n=== ORDERBOOK TOTAL (BAWAH KIRI/KANAN) ===\n${obBotText || "(Kosong)"}\n\n=== TRADE FLOW TOTAL (BAWAH) ===\n${tfBotText || "(Kosong)"}${bsText ? `\n\n=== BROKER SUMMARY ===\n${bsText}` : ""}`;
         document.getElementById("ocrTextResult").value = combined;
         document.getElementById("ocrReview").classList.remove("hidden");
 
-        if (obParsed.livePrice || (obParsed.totalBid && obParsed.totalOffer) || (tfParsed.haka && tfParsed.haki)) {
+        if (obParsed.livePrice || obParsed.avg || (obParsed.totalBid && obParsed.totalOffer) || (tfParsed.haka && tfParsed.haki) || bsAction) {
           applyOcrAndConclude(false);
           status.textContent = "Selesai! Kartu Kesimpulan Utama di atas sudah diperbarui. Cek angka di bawah kalau ada yang perlu dikoreksi.";
         } else {
@@ -1942,6 +2101,7 @@
         haka: getVal("ocrHaka"),
         haki: getVal("ocrHaki"),
         livePrice: getVal("ocrLivePrice"),
+        avg: getVal("ocrAvg"),
         broker: document.getElementById("ocrBroker").value || "neutral"
       };
 
@@ -2287,7 +2447,7 @@
       }
 
       techScore = Math.max(0, Math.min(100, techScore));
-      const fe = evaluateFlow(flow);
+      const fe = evaluateFlow(flow, close);
       const score = Math.max(0, Math.min(100, techScore + fe.adj));
 
       if (!fe.active && mode !== "Swing (2–10 Hari)") {
@@ -2498,13 +2658,24 @@
       }
     }
 
+    function formatShortUpdate(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
+      if (m) {
+        const bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+        const mm = bln[Math.max(0, Math.min(11, Number(m[2]) - 1))];
+        return `${Number(m[3])} ${mm} ${m[1]} • ${m[4]} WIB`;
+      }
+      return s || "data harian";
+    }
+
     function renderScreener() {
       const listEl = document.getElementById("screenerList");
       const subEl = document.getElementById("screenerSub");
       const shortMode = selectedMode.startsWith("Swing") ? "Swing" : selectedMode;
       const liq = LIQ_LEVELS[liqIdx];
       const pr = PRICE_LEVELS[priceIdx];
-      subEl.textContent = `Otomatis tiap 17.00 WIB • Mode: ${shortMode}`;
+      subEl.textContent = `Update sore ~18.15 WIB • Mode: ${shortMode}`;
 
       if (!db || !db.stocks) {
         listEl.innerHTML = '<div class="scr-empty">Data belum tersedia.</div>';
@@ -2582,7 +2753,8 @@
         if (!res.ok) throw new Error("data/stocks.json belum ditemukan");
         db = await res.json();
         badge.classList.remove("warn");
-        badge.textContent = `${db.count} emiten • Update: ${db.updated_at} (${db.data_status})`;
+        const shortUpd = formatShortUpdate(db.updated_at);
+        badge.textContent = `${db.count} emiten • ${shortUpd}`;
 
         const chips = document.getElementById("chipList");
         chips.innerHTML = "";
