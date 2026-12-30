@@ -2590,6 +2590,18 @@
         const losses = Number(md.losses ?? 0);
         const total = wins + losses;
         const wr = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
+        const maxDd = Number(md.max_drawdown_pct ?? 0);
+        const pfRaw = md.profit_factor;
+        const pfTxt = pfRaw !== null && pfRaw !== undefined ? Number(pfRaw).toFixed(2) : (wins > 0 && losses === 0 ? "∞" : "-");
+        const avgWin = Number(md.avg_win ?? 0);
+        const avgLoss = Number(md.avg_loss ?? 0);
+        const fmtShortRp = (v) => {
+          const a = Math.abs(v);
+          if (a >= 1e6) return (a / 1e6).toFixed(1) + "jt";
+          if (a >= 1e3) return Math.round(a / 1e3) + "rb";
+          return String(Math.round(a));
+        };
+        const avgWlTxt = total > 0 ? `+${fmtShortRp(avgWin)} / -${fmtShortRp(avgLoss)}` : "-";
         const isLead = m === bestMode && total > 0;
         const pnlCls = pnl >= 0 ? "green" : "red";
         const sign = pnl >= 0 ? "+" : "-";
@@ -2606,7 +2618,12 @@
               <div>Kas Bebas<strong>${rupiah(cash)}</strong></div>
               <div>Aktif<strong>${(md.open_positions || []).length} pos • ${rupiah(invested)}</strong></div>
             </div>
-            <div class="rk-meta">Dilewati (> Rp 600 / slot penuh / kas): ${md.skipped_count || 0} kali</div>
+            <div class="rk-stats" style="margin-top:6px;">
+              <div>Max DD<strong>-${maxDd.toFixed(2)}%</strong></div>
+              <div>Profit Factor<strong>${pfTxt}</strong></div>
+              <div>Avg W / L<strong>${avgWlTxt}</strong></div>
+            </div>
+            <div class="rk-meta">Dilewati (> Rp 1.000 / slot penuh / kas): ${md.skipped_count || 0} kali${backtestData.rules_version ? " • " + backtestData.rules_version : ""}</div>
           </div>
         `;
       }).join("");
