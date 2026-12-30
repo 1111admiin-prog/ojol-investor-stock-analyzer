@@ -1,19 +1,26 @@
+```python
 #!/usr/bin/env python3
 """
-Ojol Investor - Mesin Rekap Uji Kinerja Otomatis (3 Mode, Rp0)
+Ojol Investor - Mesin Rekap Uji Kinerja Otomatis (3 Mode, Rp0) — v1.2
 Membaca data/stocks.json dan memperbarui data/backtest.json secara otomatis
 tanpa mengubah scripts/update_data.py yang sudah ada.
 
-Aturan:
+Aturan v1.2 (selaras dengan index.html):
 - 3 akun simulasi modal awal Rp 10.000.000 per mode:
   1. Scalping : budget Rp 500.000/emiten, tutup di hari yang sama (maks 1 hari)
   2. Intraday : budget Rp 500.000/emiten, hold maks 2 hari bursa
   3. Swing    : budget Rp 1.000.000/emiten, hold maks 10 hari bursa (maks 10 slot aktif)
-- Filter Top 10 screener: NT >= Rp 5 miliar/hr dan harga >= Rp 60
-- Hanya membuka posisi dari jajaran Top 10 yang harganya <= Rp 600
+- Filter Top 10 screener: NT >= Rp 5 miliar/hr dan harga Rp 60 - Rp 1.000
+- Guardrail SL/TP dinamis berbasis ATR (di-snap ke fraksi BEI):
+  * Scalping : SL = min(0.6 x ATR, 3%), TP1 = 1.35R, TP2 = min(2.5R, +8%)
+  * Intraday : SL = min(1.0 x ATR, 5%), TP1 = 1.5R,  TP2 = min(2.2R, +12%)
+  * Swing    : SL = min(1.5 x ATR, 8%), TP1 = 1.5R,  TP2 = min(2.5R, +20%)
 - Fee broker estimasi: beli 0,15% & jual 0,25%
 - Konservatif: jika dalam 1 candle harian High kena TP dan Low kena SL sekaligus,
   dianggap kena SL duluan.
+- Metrik evaluasi tambahan: Max Drawdown, Profit Factor, Avg Win/Loss,
+  Expectancy, dan Win Rate.
+- Auto-reset bersih dari Rp 10.000.000 jika data/backtest.json lama bukan RULES_VERSION v1.2.
 """
 
 import json
@@ -23,13 +30,14 @@ from datetime import datetime, timezone, timedelta
 
 STOCKS_PATH = "data/stocks.json"
 OUT_PATH = "data/backtest.json"
+RULES_VERSION = "v1.2"
 
 INITIAL_CAPITAL = 10_000_000
 FEE_BUY = 0.0015
 FEE_SELL = 0.0025
 MIN_TX_VAL = 5_000_000_000
 MIN_PRICE = 60
-MAX_ENTRY_PRICE = 600
+MAX_ENTRY_PRICE = 1000
 MAX_CLOSED_HISTORY = 200
 
 MODE_CONFIG = {
@@ -152,11 +160,12 @@ def score_stock(s: dict, mode: str):
         elif rsi is not None and rsi > 75: score += 2; overext = True
         else: score += 3
 
+        # Guardrail Scalping v1.2: SL <= 3%, TP1 = 1.35R, TP2 <= +8%
         entry = close
-        risk = max(1.0, round(atr * 0.6))
+        risk = max(1.0, min(round(atr * 0.6), entry * 0.03))
         sl = max(1.0, entry - risk)
-        tp1 = entry + risk * 1.2
-        tp2 = entry + risk * 2.0
+        tp1 = entry + risk * 1.35
+        tp2 = entry + min(risk * 2.5, entry * 0.08)
 
     elif mode == "Intraday":
         if ma5 and ma20 and close > ma5 > ma20: score += 25
@@ -184,11 +193,12 @@ def score_stock(s: dict, mode: str):
         if chg <= -3 and rvol is not None and rvol >= 1.5:
             score -= 12; dist_warn = True
 
+        # Guardrail Intraday v1.2: SL <= 5%, TP1 = 1.5R, TP2 <= +12%
         entry = round(min(close, (close + ma5) / 2 if (ma5 and close > ma5) else close))
-        risk = max(1.0, round(atr * 1.0))
+        risk = max(1.0, min(round(atr * 1.0), entry * 0.05))
         sl = max(1.0, entry - risk)
         tp1 = entry + risk * 1.5
-        tp2 = entry + risk * 2.2
+        tp2 = entry + min(risk * 2.2, entry * 0.12)
 
     else:  # Swing
         if ma5 and ma20 and close > ma5 > ma20: score += 25
@@ -218,12 +228,15 @@ def score_stock(s: dict, mode: str):
         if chg <= -4 and rvol is not None and rvol >= 1.5:
             score -= 12; dist_warn = True
 
+        # Guardrail Swing v1.2: SL <= 8%, TP1 = 1.5R, TP2 <= +20%
         p = s.get("plan_swing") or {}
         entry = float(p.get("entry") or close)
-        sl = float(p.get("sl") or max(1.0, entry - atr * 1.5))
-        risk = max(1.0, entry - sl)
-        tp1 = float(p.get("tp1") or (entry + risk * 1.5))
-        tp2 = float(p.get("tp2") or (entry + risk * 2.5))
+        raw_sl = float(p["sl"]) if (p.get("sl") and float(p["sl"]) < entry) else (entry - atr * 1.5)
+        raw_risk = max(1.0, entry - raw_sl)
+        risk = max(1.0, min(raw_risk, entry * 0.08))
+        sl = max(1.0, entry - risk)
+        tp1 = entry + risk * 1.5
+        tp2 = entry + min(risk * 2.5, entry * 0.20)
 
     score = max(0, min(100, int(score)))
     entry, sl, tp1, tp2 = snap_plan_levels(entry, sl, tp1, tp2)
@@ -249,19 +262,51 @@ def init_state():
             "cash": INITIAL_CAPITAL,
             "invested": 0,
             "equity": INITIAL_CAPITAL,
+            "peak_equity": INITIAL_CAPITAL,
+            "max_drawdown_pct": 0.0,
             "wins": 0,
             "losses": 0,
+            "win_rate_pct": 0.0,
+            "gross_profit": 0,
+            "gross_loss": 0,
+            "profit_factor": None,
+            "avg_win": 0,
+            "avg_loss": 0,
+            "expectancy": 0,
             "skipped_count": 0,
             "open_positions": [],
             "closed_trades": [],
         }
     return {
+        "rules_version": RULES_VERSION,
+        "price_range": f"Rp {MIN_PRICE} - Rp {MAX_ENTRY_PRICE}",
         "initial_capital": INITIAL_CAPITAL,
         "updated_at": "",
         "last_candle_date": "",
         "days_tracked": 0,
         "modes": modes,
     }
+
+
+def refresh_metrics(md: dict):
+    wins = int(md.get("wins", 0))
+    losses = int(md.get("losses", 0))
+    total_trades = wins + losses
+    gross_profit = float(md.get("gross_profit", 0))
+    gross_loss = float(md.get("gross_loss", 0))
+    equity = float(md.get("equity", INITIAL_CAPITAL))
+
+    peak = max(float(md.get("peak_equity", INITIAL_CAPITAL)), equity)
+    dd = ((peak - equity) / peak * 100.0) if peak > 0 else 0.0
+    max_dd = max(float(md.get("max_drawdown_pct", 0.0)), dd)
+
+    md["peak_equity"] = round(peak)
+    md["max_drawdown_pct"] = round(max_dd, 2)
+    md["win_rate_pct"] = round((wins / total_trades) * 100.0, 1) if total_trades > 0 else 0.0
+    md["profit_factor"] = round(gross_profit / gross_loss, 2) if gross_loss > 0 else None
+    md["avg_win"] = round(gross_profit / wins) if wins > 0 else 0
+    md["avg_loss"] = round(-gross_loss / losses) if losses > 0 else 0
+    md["expectancy"] = round((gross_profit - gross_loss) / total_trades) if total_trades > 0 else 0
 
 
 def close_position(md: dict, pos: dict, exit_price: float, exit_date: str, reason: str):
@@ -275,9 +320,11 @@ def close_position(md: dict, pos: dict, exit_price: float, exit_date: str, reaso
 
     md["cash"] = round(md["cash"] + proceeds)
     if net_pnl >= 0:
-        md["wins"] += 1
+        md["wins"] = int(md.get("wins", 0)) + 1
+        md["gross_profit"] = round(float(md.get("gross_profit", 0)) + net_pnl)
     else:
-        md["losses"] += 1
+        md["losses"] = int(md.get("losses", 0)) + 1
+        md["gross_loss"] = round(float(md.get("gross_loss", 0)) + abs(net_pnl))
 
     md["closed_trades"].append({
         "ticker": pos["ticker"],
@@ -307,7 +354,15 @@ def run():
 
     if os.path.exists(OUT_PATH):
         with open(OUT_PATH, "r", encoding="utf-8") as f:
-            state = json.load(f)
+            existing = json.load(f)
+        if existing.get("rules_version") == RULES_VERSION:
+            state = existing
+        else:
+            print(
+                f"Versi aturan berubah ({existing.get('rules_version', 'legacy')} -> {RULES_VERSION}). "
+                f"Reset bersih modal awal Rp {INITIAL_CAPITAL:,}/mode."
+            )
+            state = init_state()
     else:
         state = init_state()
 
@@ -353,7 +408,7 @@ def run():
         for s in stocks.values():
             c = float(s.get("close") or 0)
             v = float(s.get("volume") or 0)
-            if c < MIN_PRICE or v <= 0 or (c * v) < MIN_TX_VAL:
+            if c < MIN_PRICE or c > MAX_ENTRY_PRICE or v <= 0 or (c * v) < MIN_TX_VAL:
                 continue
             ev = score_stock(s, mode)
             if ev:
@@ -366,9 +421,6 @@ def run():
 
         open_tickers = {p["ticker"] for p in md["open_positions"]}
         for ev in top10:
-            if ev["close"] > MAX_ENTRY_PRICE:
-                md["skipped_count"] = int(md.get("skipped_count", 0)) + 1
-                continue
             if len(md["open_positions"]) >= cfg["max_open"]:
                 md["skipped_count"] = int(md.get("skipped_count", 0)) + 1
                 continue
@@ -419,12 +471,14 @@ def run():
         invested = sum(p["buy_value"] + p["buy_fee"] for p in md["open_positions"])
         md["invested"] = round(invested)
         md["equity"] = round(md["cash"] + invested)
+        refresh_metrics(md)
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
-    print(f"Backtest diperbarui untuk candle {latest_date} -> {OUT_PATH}")
+    print(f"Backtest {RULES_VERSION} diperbarui untuk candle {latest_date} -> {OUT_PATH}")
 
 
 if __name__ == "__main__":
     run()
+```
