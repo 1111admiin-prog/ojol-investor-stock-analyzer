@@ -1,15 +1,16 @@
 ```python
 #!/usr/bin/env python3
 """
-Ojol Investor - Mesin Rekap Uji Kinerja Otomatis (3 Mode, Rp0) — v1.2
+Ojol Investor - Mesin Rekap Uji Kinerja Otomatis (3 Mode, Rp0) — v1.3
 Membaca data/stocks.json dan memperbarui data/backtest.json secara otomatis
 tanpa mengubah scripts/update_data.py yang sudah ada.
 
 Aturan v1.2 (selaras dengan index.html):
 - 3 akun simulasi modal awal Rp 10.000.000 per mode:
-  1. Scalping : budget Rp 500.000/emiten, tutup di hari yang sama (maks 1 hari)
-  2. Intraday : budget Rp 500.000/emiten, hold maks 2 hari bursa
-  3. Swing    : budget Rp 1.000.000/emiten, hold maks 10 hari bursa (maks 10 slot aktif)
+  1. Scalping : budget Rp 1.000.000/emiten, masuk sore T, dievaluasi candle T+1 (1 hr bursa)
+  2. Intraday : budget Rp 1.000.000/emiten, masuk sore T, dievaluasi candle T+1 (1 hr bursa)
+  3. Swing    : budget Rp 1.000.000/emiten, hold maks 5 hari kerja bursa (maks 10 slot aktif)
+- Ikut jam & hari libur bursa BEI: akhir pekan & tanggal candle duplikat otomatis di-skip.
 - Filter Top 10 screener: NT >= Rp 5 miliar/hr dan harga Rp 60 - Rp 1.000
 - Guardrail SL/TP dinamis berbasis ATR (di-snap ke fraksi BEI):
   * Scalping : SL = min(0.6 x ATR, 3%), TP1 = 1.35R, TP2 = min(2.5R, +8%)
@@ -30,7 +31,7 @@ from datetime import datetime, timezone, timedelta
 
 STOCKS_PATH = "data/stocks.json"
 OUT_PATH = "data/backtest.json"
-RULES_VERSION = "v1.2"
+RULES_VERSION = "v1.3"
 
 INITIAL_CAPITAL = 10_000_000
 FEE_BUY = 0.0015
@@ -42,22 +43,22 @@ MAX_CLOSED_HISTORY = 200
 
 MODE_CONFIG = {
     "Scalping": {
-        "budget": 500_000,
+        "budget": 1_000_000,
         "max_hold_days": 1,
         "max_open": 10,
-        "rule_label": "Rp500rb/emiten • 1 hr",
+        "rule_label": "Rp1jt/emiten • 1 hr bursa",
     },
     "Intraday": {
-        "budget": 500_000,
-        "max_hold_days": 2,
-        "max_open": 20,
-        "rule_label": "Rp500rb/emiten • maks 2 hr",
+        "budget": 1_000_000,
+        "max_hold_days": 1,
+        "max_open": 10,
+        "rule_label": "Rp1jt/emiten • 1 hr bursa",
     },
     "Swing": {
         "budget": 1_000_000,
-        "max_hold_days": 10,
+        "max_hold_days": 5,
         "max_open": 10,
-        "rule_label": "Rp1jt/emiten • maks 10 hr",
+        "rule_label": "Rp1jt/emiten • maks 5 hr bursa",
     },
 }
 
@@ -366,8 +367,16 @@ def run():
     else:
         state = init_state()
 
+    try:
+        latest_dt = datetime.strptime(latest_date, "%Y-%m-%d")
+        if latest_dt.weekday() >= 5:
+            print(f"Tanggal {latest_date} adalah akhir pekan (bursa libur). Skip.")
+            return
+    except ValueError:
+        pass
+
     if state.get("last_candle_date") == latest_date:
-        print(f"Candle {latest_date} sudah diproses sebelumnya. Skip.")
+        print(f"Candle {latest_date} sudah diproses sebelumnya (bursa libur / data sama). Skip.")
         return
 
     wib_now = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M WIB")
@@ -453,20 +462,10 @@ def run():
                 "buy_fee": round(buy_fee),
             }
 
-            if mode == "Scalping":
-                s_now = stocks.get(ev["ticker"]) or {}
-                high = float(s_now.get("high") or ev["close"])
-                low = float(s_now.get("low") or ev["close"])
-                close = float(s_now.get("close") or ev["close"])
-                if low <= pos["sl"]:
-                    close_position(md, pos, pos["sl"], latest_date, "SL")
-                elif high >= pos["tp1"]:
-                    close_position(md, pos, pos["tp1"], latest_date, "TP1")
-                else:
-                    close_position(md, pos, close, latest_date, "Close H0")
-            else:
-                md["open_positions"].append(pos)
-                open_tickers.add(ev["ticker"])
+            # Semua mode (termasuk Scalping) masuk open_positions pada candle T,
+            # lalu dievaluasi pada candle hari bursa berikutnya (T+1).
+            md["open_positions"].append(pos)
+            open_tickers.add(ev["ticker"])
 
         invested = sum(p["buy_value"] + p["buy_fee"] for p in md["open_positions"])
         md["invested"] = round(invested)
